@@ -104,8 +104,8 @@ def _convert_all_webp(manifest: Dict, manifest_2d: Dict) -> Tuple[int, float, fl
             dst_b += out.stat().st_size
             count += 1
 
-    # 32 张 2D 交互图 WebP（轻量秒开！）
-    for ctype in ("peptide", "ligand", "antibody", "ppi"):
+    # 32 张 2D 交互图 + _modes 跨形态预览图 WebP
+    for ctype in ("peptide", "ligand", "antibody", "ppi", "_modes"):
         sdir = GALLERY_2D_SRC / ctype
         ddir = GALLERY_2D_OUT / ctype
         ddir.mkdir(parents=True, exist_ok=True)
@@ -151,12 +151,18 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
         for key, v in manifest_2d.get("v2_demos", {}).items() if v.get("ok")
     }
 
+    mode_demos_web = {
+        key: {**v, "image": v.get("png", "").replace(".png", ".webp")}
+        for key, v in manifest_2d.get("mode_demos", {}).items() if v.get("ok")
+    }
+
     payload = {
         "styles": styles_list,
         "styles2d": styles_2d_list,
         "palettes": {k: {**v, "label_en": EN_PALETTE_LABELS.get(k, v.get("label", k))} for k, v in palettes_db["palettes"].items()},
         "results": results_web,
         "results2d": results_2d_web,
+        "modeDemos": mode_demos_web,
         "suite": suite_web,
         "v2Demos": v2_demos_web,
     }
@@ -340,6 +346,11 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
       <select id="style2dSel"></select>
     </div>
 
+    <div class="field">
+      <label id="lblMode2d"></label>
+      <select id="mode2dSel"></select>
+    </div>
+
     <details open>
       <summary id="sumRoles">自由配色（受体 / 伴侣 / 配体）</summary>
       <button class="reset-btn" id="resetRoleColors" style="margin-top:-18px;">重置</button>
@@ -410,11 +421,12 @@ const I18N = {{
     stageTitle:(c,l)=>`实时效果预览 · ${{c}} · ${{l}}`,
     badgeReal:"真实 PyMOL 多面板成图（点击放大）", badgeSingle:"真实 PyMOL 单图（点击放大）", badgeLive:"实时布局联动示意（3D+2D 可实时切换）",
     v2Title:"v2.0 新功能实测：贴近胶囊标注 · 自由取色 · 3D+2D 联拼主图",
-    g2dTitle:"2D 相互作用图风格画廊（点击切换 · 同步导出无损 SVG + 高清 PNG）",
-    lblLayout:"布局切换（立即预览效果）", lblPalette:"3D 配色板（15 套）", lblStyle2d:"2D 交互图风格（8 套）",
+    g2dTitle:"RDKit 出版级 2D 相互作用图画廊（Maestro / LigPlot+ / 接触热图 / 环形弦图 / 化学残基 · 双输出 SVG+PNG）",
+    lblLayout:"布局切换（立即预览效果）", lblPalette:"3D 配色板（15 套）", lblStyle2d:"2D 配色皮肤（8 套）", lblMode2d:"2D 图形态 (--mode-2d)",
+    modes2d:[["auto","自动推荐（Maestro/化学残基/热图）"],["maestro","Maestro 口袋色带 (小分子)"],["ligplot","经典 LigPlot+ 红睫毛 (小分子)"],["chem_res","RDKit 化学残基 DimPlot (大分子)"],["contact_map","界面接触矩阵热图 (大分子)"],["chord","环形弦图 Chord (大分子)"]],
     tabAgent:"Agent 口令", tabCli:"CLI 命令", copyAgent:"复制 Agent 定制口令", copyCli:"复制 CLI 终端命令",
     toast:"已复制到剪贴板！", defaultPal:"跟随风格默认",
-    v2Cap:{{v2_capsule_inline:"贴近残基防碰撞胶囊（1T46 琥珀配色）",v2_custom_colors:"自定义冰蓝受体/橙肽/藏青标签(A)",v2_dual_3d_2d:"双联 · 3D 口袋 + 2D LigPlot+",v2_triad_3d_2d:"三联 · 3D 总览 + 特写 + 2D 网络"}}
+    v2Cap:{{v2_capsule_inline:"贴近残基防碰撞胶囊（1T46 琥珀配色）",v2_custom_colors:"自定义冰蓝受体/橙肽/藏青标签(A)",v2_dual_3d_2d:"双联 · 3D 口袋 + RDKit 2D Maestro",v2_triad_3d_2d:"三联 · 3D 总览 + 特写 + RDKit DimPlot"}}
   }},
   en: {{
     subTitle:"30 3D Styles × 8 2D Vector Maps × Custom Color Pickers × Callout & Capsule Labels",
@@ -426,18 +438,19 @@ const I18N = {{
     stageTitle:(c,l)=>`Live Preview · ${{c}} · ${{l}}`,
     badgeReal:"Real PyMOL Multi-Panel Render (click to zoom)", badgeSingle:"Real PyMOL Single Render (click to zoom)", badgeLive:"Live Linked Mockup (3D + 2D)",
     v2Title:"v2.0 Highlights: Inline Capsules · Custom Colors · 3D + 2D Composite Figures",
-    g2dTitle:"2D Interaction Diagram Gallery (Click to Select · Dual SVG + PNG Output)",
-    lblLayout:"Layout (Instant Preview)", lblPalette:"3D Palette (15 sets)", lblStyle2d:"2D Diagram Style (8 sets)",
+    g2dTitle:"RDKit Publication-Grade 2D Gallery (Maestro / LigPlot+ / Contact Map / Chord / ChemRes · SVG + PNG)",
+    lblLayout:"Layout (Instant Preview)", lblPalette:"3D Palette (15 sets)", lblStyle2d:"2D Theme (8 sets)", lblMode2d:"2D Representation (--mode-2d)",
+    modes2d:[["auto","Auto (Maestro / ChemRes / Heatmap)"],["maestro","Maestro Pocket Ribbon (ligand)"],["ligplot","Classic LigPlot+ (ligand)"],["chem_res","RDKit ChemRes DimPlot (macro)"],["contact_map","Contact Map Heatmap (macro)"],["chord","Circular Chord Diagram (macro)"]],
     tabAgent:"Agent Prompt", tabCli:"CLI Command", copyAgent:"Copy Agent Prompt", copyCli:"Copy CLI Command",
     toast:"Copied to clipboard!", defaultPal:"Style default",
-    v2Cap:{{v2_capsule_inline:"Inline Collision-Free Capsules (1T46)",v2_custom_colors:"Custom Receptor/Peptide/Label Colors",v2_dual_3d_2d:"2-Panel · 3D Pocket + 2D LigPlot+",v2_triad_3d_2d:"3-Panel · 3D + Close-up + 2D Map"}}
+    v2Cap:{{v2_capsule_inline:"Inline Collision-Free Capsules (1T46)",v2_custom_colors:"Custom Receptor/Peptide/Label Colors",v2_dual_3d_2d:"2-Panel · 3D Pocket + RDKit Maestro 2D",v2_triad_3d_2d:"3-Panel · 3D + Close-up + RDKit DimPlot"}}
   }}
 }};
 
 let lang = localStorage.getItem("pcs_lang") || (navigator.language.startsWith("zh") ? "zh" : "en");
 let state = {{
   ctype:"ligand", group:"all", tag:"all", q:"", selected:"jmc_medchem_pocket",
-  style2d:"jmc_ligplot_2d", palette:"", layout:"dual_3d_2d", dpi:"300",
+  style2d:"nature_crisp_2d", mode2d:"auto", palette:"", layout:"dual_3d_2d", dpi:"300",
   overlays:new Set(["hbonds","saltbridge","pi_stack","labels"]), codeMode:"agent",
   roleColors:{{receptor:null, partner:null, ligand:null, hotspot:null}},
   labelMode:"capsule_inline", labelFormat:"short",
@@ -456,6 +469,7 @@ function renderStatic() {{
   document.getElementById("lblLayout").textContent = T().lblLayout;
   document.getElementById("lblPalette").textContent = T().lblPalette;
   document.getElementById("lblStyle2d").textContent = T().lblStyle2d;
+  document.getElementById("lblMode2d").textContent = T().lblMode2d;
   document.getElementById("tabAgent").textContent = T().tabAgent;
   document.getElementById("tabCli").textContent = T().tabCli;
   document.getElementById("copyBtn").textContent = state.codeMode==="agent"?T().copyAgent:T().copyCli;
@@ -475,6 +489,10 @@ function renderStatic() {{
   const s2Sel = document.getElementById("style2dSel");
   s2Sel.innerHTML = DATA.styles2d.map(s=>`<option value="${{s.id}}" ${{state.style2d===s.id?'selected':''}}>${{sName(s)}} (${{s.id}})</option>`).join("");
   s2Sel.onchange = ()=>{{state.style2d=s2Sel.value; render2dGallery(); renderStage(); updatePrompt();}};
+
+  const m2Sel = document.getElementById("mode2dSel");
+  m2Sel.innerHTML = T().modes2d.map(([k,l])=>`<option value="${{k}}" ${{state.mode2d===k?'selected':''}}>${{l}}</option>`).join("");
+  m2Sel.onchange = ()=>{{state.mode2d=m2Sel.value; renderStage(); updatePrompt();}};
 
   const ovG = document.getElementById("ovGrid");
   ovG.innerHTML = T().ov.map(([id,l])=>`<label class="ov-item"><input type="checkbox" value="${{id}}" ${{state.overlays.has(id)?'checked':''}}/><span>${{l}}</span></label>`).join("");
@@ -498,17 +516,18 @@ function renderStage() {{
   const sk = `${{state.ctype}}__${{state.layout}}`;
   const realMp = DATA.suite[sk];
   const sRes = (DATA.results[state.ctype]||{{}})[state.selected] || {{}};
-  const r2d = (DATA.results2d[state.ctype]||{{}})[state.style2d] || {{}};
+  const modeDemo = state.mode2d !== "auto" ? (DATA.modeDemos||{{}})[`${{state.ctype}}__${{state.mode2d}}`] : null;
+  const r2d = modeDemo || (DATA.results2d[state.ctype]||{{}})[state.style2d] || {{}};
 
   if (state.layout === "single") {{
     badge.className="pill real"; badge.textContent=T().badgeSingle;
     screen.innerHTML = sRes.image ? `<img class="real-mp" src="${{sRes.image}}" onclick="zoom('${{sRes.image}}','${{sName(st)}}')"/>` : "";
-  }} else if (state.layout === "dual_3d_2d" && state.ctype === "ligand" && state.selected === "jmc_medchem_pocket" && DATA.v2Demos.v2_dual_3d_2d) {{
+  }} else if (state.layout === "dual_3d_2d" && state.ctype === "ligand" && state.selected === "jmc_medchem_pocket" && state.mode2d === "auto" && DATA.v2Demos.v2_dual_3d_2d) {{
     badge.className="pill real"; badge.textContent=T().badgeReal;
-    screen.innerHTML = `<img class="real-mp" src="${{DATA.v2Demos.v2_dual_3d_2d}}" onclick="zoom('${{DATA.v2Demos.v2_dual_3d_2d}}','3D Pocket + 2D LigPlot+')"/>`;
-  }} else if (state.layout === "triad_3d_2d" && state.ctype === "peptide" && state.selected === "baker_rfd" && DATA.v2Demos.v2_triad_3d_2d) {{
+    screen.innerHTML = `<img class="real-mp" src="${{DATA.v2Demos.v2_dual_3d_2d}}" onclick="zoom('${{DATA.v2Demos.v2_dual_3d_2d}}','3D Pocket + RDKit Maestro 2D')"/>`;
+  }} else if (state.layout === "triad_3d_2d" && state.ctype === "peptide" && state.selected === "baker_rfd" && state.mode2d === "auto" && DATA.v2Demos.v2_triad_3d_2d) {{
     badge.className="pill real"; badge.textContent=T().badgeReal;
-    screen.innerHTML = `<img class="real-mp" src="${{DATA.v2Demos.v2_triad_3d_2d}}" onclick="zoom('${{DATA.v2Demos.v2_triad_3d_2d}}','3D + Close-up + 2D Map')"/>`;
+    screen.innerHTML = `<img class="real-mp" src="${{DATA.v2Demos.v2_triad_3d_2d}}" onclick="zoom('${{DATA.v2Demos.v2_triad_3d_2d}}','3D + Close-up + RDKit DimPlot')"/>`;
   }} else if (realMp && realMp.style === state.selected) {{
     badge.className="pill real"; badge.textContent=T().badgeReal;
     screen.innerHTML = `<img class="real-mp" src="${{realMp.image}}" onclick="zoom('${{realMp.image}}','${{realMp.title}}')"/>`;
@@ -604,7 +623,7 @@ function updatePrompt() {{
     `--style ${{state.selected}} --palette ${{pal}} --type ${{state.ctype}} --layout ${{state.layout}}`,
     `--overlays ${{ov}} --label-mode ${{state.labelMode}} --label-format ${{state.labelFormat}} --label-size ${{state.labelScale}}`
   ];
-  if (want2d) cliParts.push(`--diagram-2d --style-2d ${{state.style2d}}`);
+  if (want2d) cliParts.push(`--diagram-2d --style-2d ${{state.style2d}} --mode-2d ${{state.mode2d}}`);
   if (rc.receptor) cliParts.push(`--receptor-color "${{rc.receptor}}"`);
   if (rc.partner) cliParts.push(`--partner-color "${{rc.partner}}"`);
   if (rc.ligand) cliParts.push(`--ligand-color "${{rc.ligand}}"`);
@@ -619,7 +638,7 @@ function updatePrompt() {{
     `风格: ${{state.selected}}`, `配色: ${{pal}}`, `类型: ${{state.ctype}}`, `布局: ${{state.layout}}`,
     `叠加: ${{ov}}`, `标注: ${{state.labelMode}}(${{state.labelFormat}}, x${{state.labelScale}})`,
   ];
-  if (want2d) kv.push(`2D风格: ${{state.style2d}}`);
+  if (want2d) kv.push(`2D风格: ${{state.style2d}} (${{state.mode2d}})`);
   const customC = Object.entries(rc).filter(([,v])=>v).map(([k,v])=>`${{k}}=${{v}}`);
   const customL = Object.entries(lc).filter(([,v])=>v).map(([k,v])=>`lbl_${{k}}=${{v}}`);
   if (customC.length) kv.push(`角色色: ${{customC.join(",")}}`);

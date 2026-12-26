@@ -5,57 +5,57 @@
         "ok": true,
         "png": "gallery_2d/peptide/nature_crisp_2d.png",
         "svg": "gallery_2d/peptide/nature_crisp_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "jmc_ligplot_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/jmc_ligplot_2d.png",
         "svg": "gallery_2d/peptide/jmc_ligplot_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "baker_pastel_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/baker_pastel_2d.png",
         "svg": "gallery_2d/peptide/baker_pastel_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "morandi_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/morandi_2d.png",
         "svg": "gallery_2d/peptide/morandi_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "okabe_colorblind_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/okabe_colorblind_2d.png",
         "svg": "gallery_2d/peptide/okabe_colorblind_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "dark_cover_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/dark_cover_2d.png",
         "svg": "gallery_2d/peptide/dark_cover_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "blueprint_cyanotype_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/blueprint_cyanotype_2d.png",
         "svg": "gallery_2d/peptide/blueprint_cyanotype_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       },
       "monochrome_ink_2d": {
         "ok": true,
         "png": "gallery_2d/peptide/monochrome_ink_2d.png",
         "svg": "gallery_2d/peptide/monochrome_ink_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 17
+        "mode": "chem_res",
+        "edges": 7
       }
     },
     "ligand": {
@@ -63,57 +63,57 @@
         "ok": true,
         "png": "gallery_2d/ligand/nature_crisp_2d.png",
         "svg": "gallery_2d/ligand/nature_crisp_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       },
       "jmc_ligplot_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/jmc_ligplot_2d.png",
         "svg": "gallery_2d/ligand/jmc_ligplot_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "ligplot",
+        "edges": 8
       },
       "baker_pastel_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/baker_pastel_2d.png",
         "svg": "gallery_2d/ligand/baker_pastel_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       },
       "morandi_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/morandi_2d.png",
         "svg": "gallery_2d/ligand/morandi_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       },
       "okabe_colorblind_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/okabe_colorblind_2d.png",
         "svg": "gallery_2d/ligand/okabe_colorblind_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       },
       "dark_cover_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/dark_cover_2d.png",
         "svg": "gallery_2d/ligand/dark_cover_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       },
       "blueprint_cyanotype_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/blueprint_cyanotype_2d.png",
         "svg": "gallery_2d/ligand/blueprint_cyanotype_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       },
       "monochrome_ink_2d": {
         "ok": true,
         "png": "gallery_2d/ligand/monochrome_ink_2d.png",
         "svg": "gallery_2d/ligand/monochrome_ink_2d.svg",
-        "mode": "ligand_2d",
-        "edges": 26
+        "mode": "maestro",
+        "edges": 8
       }
     },
     "antibody": {
@@ -121,57 +121,57 @@
         "ok": true,
         "png": "gallery_2d/antibody/nature_crisp_2d.png",
         "svg": "gallery_2d/antibody/nature_crisp_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "jmc_ligplot_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/jmc_ligplot_2d.png",
         "svg": "gallery_2d/antibody/jmc_ligplot_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "baker_pastel_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/baker_pastel_2d.png",
         "svg": "gallery_2d/antibody/baker_pastel_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "morandi_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/morandi_2d.png",
         "svg": "gallery_2d/antibody/morandi_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "okabe_colorblind_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/okabe_colorblind_2d.png",
         "svg": "gallery_2d/antibody/okabe_colorblind_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "dark_cover_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/dark_cover_2d.png",
         "svg": "gallery_2d/antibody/dark_cover_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "blueprint_cyanotype_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/blueprint_cyanotype_2d.png",
         "svg": "gallery_2d/antibody/blueprint_cyanotype_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       },
       "monochrome_ink_2d": {
         "ok": true,
         "png": "gallery_2d/antibody/monochrome_ink_2d.png",
         "svg": "gallery_2d/antibody/monochrome_ink_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 14
+        "mode": "contact_map",
+        "edges": 24
       }
     },
     "ppi": {
@@ -179,58 +179,116 @@
         "ok": true,
         "png": "gallery_2d/ppi/nature_crisp_2d.png",
         "svg": "gallery_2d/ppi/nature_crisp_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "jmc_ligplot_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/jmc_ligplot_2d.png",
         "svg": "gallery_2d/ppi/jmc_ligplot_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "baker_pastel_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/baker_pastel_2d.png",
         "svg": "gallery_2d/ppi/baker_pastel_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "morandi_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/morandi_2d.png",
         "svg": "gallery_2d/ppi/morandi_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "okabe_colorblind_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/okabe_colorblind_2d.png",
         "svg": "gallery_2d/ppi/okabe_colorblind_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "dark_cover_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/dark_cover_2d.png",
         "svg": "gallery_2d/ppi/dark_cover_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "blueprint_cyanotype_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/blueprint_cyanotype_2d.png",
         "svg": "gallery_2d/ppi/blueprint_cyanotype_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       },
       "monochrome_ink_2d": {
         "ok": true,
         "png": "gallery_2d/ppi/monochrome_ink_2d.png",
         "svg": "gallery_2d/ppi/monochrome_ink_2d.svg",
-        "mode": "bipartite_2d",
-        "edges": 22
+        "mode": "contact_map",
+        "edges": 30
       }
+    }
+  },
+  "mode_demos": {
+    "ligand__maestro": {
+      "ok": true,
+      "ctype": "ligand",
+      "mode": "maestro",
+      "style_2d": "nature_crisp_2d",
+      "png": "gallery_2d/_modes/ligand__maestro.png",
+      "svg": "gallery_2d/_modes/ligand__maestro.svg"
+    },
+    "ligand__ligplot": {
+      "ok": true,
+      "ctype": "ligand",
+      "mode": "ligplot",
+      "style_2d": "jmc_ligplot_2d",
+      "png": "gallery_2d/_modes/ligand__ligplot.png",
+      "svg": "gallery_2d/_modes/ligand__ligplot.svg"
+    },
+    "peptide__chem_res": {
+      "ok": true,
+      "ctype": "peptide",
+      "mode": "chem_res",
+      "style_2d": "baker_pastel_2d",
+      "png": "gallery_2d/_modes/peptide__chem_res.png",
+      "svg": "gallery_2d/_modes/peptide__chem_res.svg"
+    },
+    "peptide__contact_map": {
+      "ok": true,
+      "ctype": "peptide",
+      "mode": "contact_map",
+      "style_2d": "nature_crisp_2d",
+      "png": "gallery_2d/_modes/peptide__contact_map.png",
+      "svg": "gallery_2d/_modes/peptide__contact_map.svg"
+    },
+    "peptide__chord": {
+      "ok": true,
+      "ctype": "peptide",
+      "mode": "chord",
+      "style_2d": "okabe_colorblind_2d",
+      "png": "gallery_2d/_modes/peptide__chord.png",
+      "svg": "gallery_2d/_modes/peptide__chord.svg"
+    },
+    "antibody__chord": {
+      "ok": true,
+      "ctype": "antibody",
+      "mode": "chord",
+      "style_2d": "nature_crisp_2d",
+      "png": "gallery_2d/_modes/antibody__chord.png",
+      "svg": "gallery_2d/_modes/antibody__chord.svg"
+    },
+    "ppi__chord": {
+      "ok": true,
+      "ctype": "ppi",
+      "mode": "chord",
+      "style_2d": "okabe_colorblind_2d",
+      "png": "gallery_2d/_modes/ppi__chord.png",
+      "svg": "gallery_2d/_modes/ppi__chord.svg"
     }
   },
   "v2_demos": {
@@ -247,12 +305,12 @@
     "v2_dual_3d_2d": {
       "ok": true,
       "final_figure": "assets/gallery/_demos/v2_dual_3d_2d_panel_dual_3d_2d.png",
-      "elapsed_sec": 37.78
+      "elapsed_sec": 39.9
     },
     "v2_triad_3d_2d": {
       "ok": true,
       "final_figure": "assets/gallery/_demos/v2_triad_3d_2d_panel_triad_3d_2d.png",
-      "elapsed_sec": 14.98
+      "elapsed_sec": 16.38
     }
   }
 }

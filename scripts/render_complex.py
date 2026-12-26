@@ -44,6 +44,7 @@ def parse_args():
     p.add_argument("--input", required=True, help="输入 PDB / mmCIF 文件路径")
     p.add_argument("--style", default="nature_crisp", help="3D 风格 ID（见 config/styles.json）")
     p.add_argument("--style-2d", dest="style_2d", default=None, help="2D 交互图风格 ID（默认跟随 3D 风格自动配对）")
+    p.add_argument("--mode-2d", dest="mode_2d", default="auto", choices=["auto", "maestro", "ligplot", "contact_map", "chord", "chem_res"], help="2D 图形态：小分子 maestro/ligplot；大分子 contact_map/chord/chem_res")
     p.add_argument("--palette", default=None, help="配色板 ID（留空使用风格默认）")
     p.add_argument("--layout", default="single", choices=["single", "global_inset", "triad_openbook", "quad_full", "dual_3d_2d", "triad_3d_2d"])
     p.add_argument("--diagram-2d", dest="diagram_2d", action="store_true", help="即使在非 2D 布局中也额外导出独立 2D 交互图 (.svg/.png)")
@@ -230,6 +231,7 @@ def render_one(args) -> dict:
                 style_2d_id=style_2d_id,
                 title=f"{in_path.stem} · 2D Interaction Map",
                 label_format=label_format,
+                mode_2d=getattr(args, "mode_2d", "auto"),
                 width=1000,
                 height=750,
             )

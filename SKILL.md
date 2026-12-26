@@ -47,7 +47,7 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
    - `--label-mode <callout_outer|capsule_inline|native|none>` (outer elbow leaders vs inline collision-avoiding capsules)
    - `--label-format <short|chain|oneletter>` (`Leu54` / `Leu54(A)` / `L54`)
    - `--label-color "#0F172A" --label-bg "#FEF3C7EE" --label-border "#D97706" --label-line-color "#B45309" --label-size 1.0`
-   - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d>` (dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)
+   - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d> --mode-2d <auto|maestro|ligplot|chem_res|contact_map|chord>` (RDKit 2D chemistry for ligand Maestro/LigPlot+ & peptide DimPlot; Contact Map heatmap & Circular Chord for antibody/PPI; dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)
 
    Optional manual role flags:
    - `--receptor A --partner B` (peptide / PPI)
