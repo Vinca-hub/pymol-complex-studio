@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>pymol-complex-studio · Publication-Ready PyMOL Style Gallery</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #141923;
+    --muted: #5a6577;
+    --border: #dce2ea;
+    --accent: #0b6bcb;
+    --accent-soft: #e8f1fb;
+    --ok: #137333;
+    --ok-bg: #e6f4ea;
+    --warn: #a05a00;
+    --warn-bg: #fef7e0;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(20,25,35,0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; background: #eaeff5; padding: 3px; border-radius: 10px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; padding: 6px 11px; border-radius: 7px;
+    font-size: 12.5px; color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .lang-btn, .gh-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 6px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .gh-btn { background: #141923; color: #fff; border-color: #141923; }
+  input[type="search"] {
+    border: 1px solid var(--border); border-radius: 9px; padding: 6px 11px;
+    font-size: 12.5px; background: #fff; min-width: 170px; outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  .workspace {
+    display: grid; grid-template-columns: 1fr 365px; gap: 20px;
+    padding: 20px 22px 48px; max-width: 1680px; margin: 0 auto; align-items: start;
+  }
+  @media (max-width: 1140px) { .workspace { grid-template-columns: 1fr; } .sidebar { position: static !important; } }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
+  .chip {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .compare-btn {
+    margin-left: auto; border: 1px solid var(--accent); background: var(--accent-soft);
+    color: var(--accent); padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .compare-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 2px solid transparent; border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow); cursor: pointer;
+    display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20,25,35,0.10); }
+  .card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .thumb { position: relative; aspect-ratio: 4/3; background: #fff; overflow: hidden; }
+  .thumb.dark { background: #090d16; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .badge-l, .badge-r {
+    position: absolute; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .badge-l { left: 8px; background: rgba(20,25,35,0.78); color: #fff; }
+  .badge-r { right: 8px; background: var(--ok-bg); color: var(--ok); }
+  .badge-r.warn { background: var(--warn-bg); color: var(--warn); }
+  .cbody { padding: 12px 14px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .ctitle { font-size: 14.5px; font-weight: 700; margin: 0; }
+  .cid { font-size: 11px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .cref { font-size: 11.5px; color: var(--accent); font-weight: 500; }
+  .cdesc { font-size: 12px; color: var(--muted); line-height: 1.48; flex: 1; margin: 2px 0; }
+  .cfoot {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #eef1f5; padding-top: 8px; font-size: 12px;
+  }
+  .detail-link { color: var(--accent); font-size: 11.5px; font-weight: 600; cursor: pointer; background: none; border: 0; padding: 0; }
+  /* 侧栏 */
+  .sidebar {
+    position: sticky; top: 76px; background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  .sidebar h2 { margin: 0 0 3px; font-size: 15.5px; }
+  .sidebar .sub { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .field select { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12.5px; }
+  .swatches { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+  .swatch { width: 17px; height: 17px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.12); }
+  .ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .ov-item { display: flex; align-items: center; gap: 5px; font-size: 12px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; }
+  .code-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .code-tabs button {
+    flex: 1; padding: 5px 8px; font-size: 12px; border: 1px solid var(--border);
+    background: #f5f7fa; border-radius: 7px; cursor: pointer; font-weight: 600; color: var(--muted);
+  }
+  .code-tabs button.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .prompt-box {
+    width: 100%; min-height: 104px; padding: 9px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.48;
+    border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; color: #141923; resize: vertical;
+  }
+  .copy-btn {
+    margin-top: 8px; width: 100%; padding: 10px; border: 0; border-radius: 10px;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .copy-btn:hover { background: #0959a8; }
+  /* Before / After 拖动滑块 */
+  .section-box {
+    margin-top: 24px; background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .section-box h3 { margin: 0 0 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .ba-wrap {
+    position: relative; width: 100%; max-width: 780px; aspect-ratio: 4/3;
+    margin: 0 auto; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background: #fff;
+    user-select: none;
+  }
+  .ba-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .ba-top { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 50% 0 0); background: #fff; }
+  .ba-handle {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--accent);
+    pointer-events: none;
+  }
+  .ba-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .ba-tag {
+    position: absolute; top: 10px; background: rgba(20,25,35,0.72); color: #fff;
+    padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  }
+  .ba-tag.l { left: 10px; } .ba-tag.r { right: 10px; }
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .demo-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .demo-card img { width: 100%; display: block; background: #fff; cursor: zoom-in; }
+  .demo-card .dcap { padding: 8px 11px; font-size: 12px; color: var(--muted); }
+  /* 弹窗 */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(10,14,20,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; max-width: 1260px; width: 100%; max-height: 90vh; overflow: auto; padding: 18px 20px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .close-btn { border: 0; background: #edf0f4; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
+  .detail-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .detail-layout { grid-template-columns: 1fr; } }
+  .detail-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; }
+  pre.cfg-box { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; font-size: 11.5px; overflow: auto; max-height: 360px; }
+  .cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .cmp-col { border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
+  .cmp-col img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #f4f6f9; display: block; }
+  .cmp-col .cap { padding: 9px 11px; font-size: 12px; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #141923; color: #fff; padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 80;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>pymol-complex-studio</h1>
+    <p id="subTitle">15 种顶刊实测 PyMOL 风格 × 4 类复合物 · 外环引线零遮挡标注</p>
+  </div>
+  <div class="top-actions">
+    <div class="seg" id="typeSeg"></div>
+    <input type="search" id="searchBox" placeholder="Search / 搜索风格..." />
+    <button class="lang-btn" id="langBtn">EN / 中文</button>
+    <a class="gh-btn" id="ghLink" href="https://github.com/Vinca-hub/pymol-complex-studio" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<div class="workspace">
+  <main>
+    <div class="tags-row" id="tagBar"></div>
+    <div class="grid" id="styleGrid"></div>
+
+    <section class="section-box">
+      <h3>
+        <span id="baTitle">Before / After 风格对比滑块</span>
+        <span style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:12px;">
+          <select id="baLeft" style="padding:4px 8px;border-radius:7px;border:1px solid var(--border);"></select>
+          vs
+          <select id="baRight" style="padding:4px 8px;border-radius:7px;border:1px solid var(--border);"></select>
+        </span>
+      </h3>
+      <div class="ba-wrap" id="baWrap">
+        <img id="baImgR" alt="right" />
+        <div class="ba-top" id="baTop"><img id="baImgL" alt="left" /></div>
+        <div class="ba-handle" id="baHandle"><div class="ba-knob">↔</div></div>
+        <span class="ba-tag l" id="baTagL"></span>
+        <span class="ba-tag r" id="baTagR"></span>
+      </div>
+    </section>
+
+    <section class="section-box" id="demoSection">
+      <h3 id="demoTitle">自动多面板主图实测样例（Global+Inset / Open-book / Quad Full）</h3>
+      <div class="demo-grid" id="demoGrid"></div>
+    </section>
+  </main>
+
+  <aside class="sidebar">
+    <h2 id="selTitle"></h2>
+    <p class="sub" id="selSub"></p>
+
+    <div class="field">
+      <label id="lblPalette"></label>
+      <select id="paletteSel"></select>
+      <div class="swatches" id="swatchRow"></div>
+    </div>
+
+    <div class="field">
+      <label id="lblLayout"></label>
+      <select id="layoutSel"></select>
+    </div>
+
+    <div class="field">
+      <label id="lblBgDpi"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="bgSel"></select>
+        <select id="dpiSel">
+          <option value="300">300 DPI</option>
+          <option value="600">600 DPI</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="lblOverlays"></label>
+      <div class="ov-grid" id="ovGrid"></div>
+    </div>
+
+    <div class="field">
+      <div class="code-tabs">
+        <button id="tabAgent" class="active"></button>
+        <button id="tabCli"></button>
+      </div>
+      <textarea class="prompt-box" id="promptBox" readonly></textarea>
+      <button class="copy-btn" id="copyBtn"></button>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-bg" id="cmpModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="cmpTitle"></h3><button class="close-btn" id="closeCmp">×</button></div>
+    <div class="cmp-grid" id="cmpGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="detTitle"></h3><button class="close-btn" id="closeDet">×</button></div>
+    <div class="detail-layout">
+      <img class="detail-img" id="detImg" />
+      <div>
+        <p id="detRef" style="color:var(--accent);font-weight:600;margin:0 0 6px;font-size:13px;"></p>
+        <p id="detDesc" style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px;"></p>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;" id="detCfgLbl">PyMOL Settings JSON</div>
+        <pre class="cfg-box" id="detCfg"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"repo_url": "https://github.com/Vinca-hub/pymol-complex-studio", "styles": [{"id": "nature_crisp", "order": 1, "name_cn": "Nature 锐利描边风", "name_en": "Nature Crisp", "reference": "Nature / Science / NSMB", "category": ["crisp", "outline", "general"], "summary": "纯白背景、自然明快光影、利落黑色描边与适度投影，几乎通杀所有正文主图。", "recommended_for": ["peptide", "ligand", "antibody", "ppi"], "default_palette": "npg", "coloring_mode": "role", "representation": "hybrid_ribbon_surface", "surface_transparency": 0.62, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "saltbridge", "labels"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.14, "ray_trace_color": "gray15", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.42, "direct": 0.58, "reflect": 0.35, "specular": 0.25, "spec_reflect": 0.25, "spec_power": 50, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_fancy_helices": 0, "cartoon_cylindrical_helices": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "cartoon_highlight_color": "grey85", "cartoon_side_chain_helper": 1, "surface_quality": 1, "stick_radius": 0.16, "sphere_scale": 0.28, "orthoscopic": 1}, "summary_en": "Pure white background, balanced shading, crisp dark outlines, and subtle shadows for general manuscript figures."}, {"id": "baker_rfd", "order": 2, "name_cn": "Baker Lab 剪纸哑光风", "name_en": "Baker Cutout", "reference": "Baker Lab / IPD / RFdiffusion", "category": ["matte", "outline", "pastel"], "summary": "暖沙色靶标哑光质感、柔和粉彩配体/肽、活力橙锚定热点与零塑料高光的剪纸轮廓。", "recommended_for": ["peptide", "ppi", "antibody", "ligand"], "default_palette": "baker_pastel", "coloring_mode": "role", "representation": "hybrid_ribbon_surface", "surface_transparency": 0.45, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "hotspots", "labels"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.18, "ray_trace_color": "gray20", "ray_shadow": 0, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.55, "direct": 0.45, "reflect": 0.15, "specular": 0.0, "spec_reflect": 0.0, "spec_power": 20, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 1, "ambient_occlusion_scale": 18.0, "cartoon_fancy_helices": 0, "cartoon_cylindrical_helices": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "cartoon_highlight_color": -1, "cartoon_side_chain_helper": 1, "surface_quality": 1, "stick_radius": 0.17, "sphere_scale": 0.3, "orthoscopic": 1}, "summary_en": "Matte pastel surfaces, zero plastic glare, warm-sand receptor, orange hotspots, and charcoal ligands (RFdiffusion vibe)."}, {"id": "chimerax_soft", "order": 3, "name_cn": "ChimeraX 柔光陶泥风", "name_en": "ChimeraX Soft", "reference": "UCSF ChimeraX / Cryo-EM 顶刊", "category": ["matte", "ao", "soft"], "summary": "强环境光遮蔽（AO）与极低镜面反射，让裂缝、凹槽和界面呈现柔哑陶泥般的深邃立体感。", "recommended_for": ["ppi", "antibody", "peptide", "ligand"], "default_palette": "morandi", "coloring_mode": "role", "representation": "surface_focus", "surface_transparency": 0.25, "cartoon_transparency": 0.0, "default_overlays": ["hbonds"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.08, "ray_trace_color": "gray30", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.5, "direct": 0.42, "reflect": 0.18, "specular": 0.08, "spec_reflect": 0.08, "spec_power": 30, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 1, "ambient_occlusion_scale": 25.0, "cartoon_fancy_helices": 1, "cartoon_cylindrical_helices": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "cartoon_side_chain_helper": 1, "surface_quality": 1, "stick_radius": 0.16, "sphere_scale": 0.3, "orthoscopic": 1}, "summary_en": "Strong ambient occlusion with low specular highlights for soft clay-like depth across complex crevices."}, {"id": "goodsell", "order": 4, "name_cn": "Goodsell 水彩插画风", "name_en": "Goodsell Toon", "reference": "David Goodsell · Molecule of the Month", "category": ["illustration", "outline", "pastel"], "summary": "色块量化平涂、零阴影、零高光、醒目黑轮廓搭配全原子球体，极具标志性的科普与综述手绘风。", "recommended_for": ["ppi", "antibody", "peptide", "ligand"], "default_palette": "soft_pastel", "coloring_mode": "role", "representation": "spacefill_vdw", "surface_transparency": 0.0, "cartoon_transparency": 0.0, "default_overlays": [], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 3, "ray_trace_gain": 0.45, "ray_trace_color": "black", "ray_trace_disco_factor": 0.9, "ray_shadow": 0, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.92, "direct": 0.18, "reflect": 0.0, "specular": 0.0, "spec_reflect": 0.0, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "sphere_scale": 0.98, "sphere_quality": 2, "stick_radius": 0.2, "orthoscopic": 1}, "summary_en": "Quantized cel-shaded fills, zero shadows, bold ink silhouettes, and space-filling atoms inspired by Molecule of the Month."}, {"id": "cell_cylindrical", "order": 5, "name_cn": "Cell 圆柱螺旋莫兰迪风", "name_en": "Cell Cylindrical", "reference": "Cell / Molecular Cell", "category": ["geometric", "matte", "outline"], "summary": "α-螺旋呈硬朗干净的圆柱体，结合莫兰迪低饱和灰调，视觉秩序感极强。", "recommended_for": ["peptide", "ppi", "ligand", "antibody"], "default_palette": "morandi", "coloring_mode": "role", "representation": "cylindrical_cartoon", "surface_transparency": 0.72, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "labels"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.15, "ray_trace_color": "gray20", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.48, "direct": 0.5, "reflect": 0.25, "specular": 0.15, "spec_reflect": 0.15, "spec_power": 40, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_cylindrical_helices": 1, "cartoon_helix_radius": 2.05, "cartoon_fancy_helices": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "cartoon_tube_radius": 0.35, "cartoon_side_chain_helper": 1, "surface_quality": 1, "stick_radius": 0.16, "orthoscopic": 1}, "summary_en": "Clean cylindrical alpha-helices paired with muted Morandi tones for structured, modern Cell-style figures."}, {"id": "alabaster_porcelain", "order": 6, "name_cn": "白瓷极简聚焦风", "name_en": "Alabaster Focus", "reference": "Nature / Cell 综述极简图", "category": ["minimal", "ao", "focus"], "summary": "整条受体压制为纯净灰白瓷感，仅将结合配体、多肽、表位或关键热点以单一鲜明色点亮。", "recommended_for": ["ligand", "peptide", "antibody", "ppi"], "default_palette": "alabaster", "coloring_mode": "role", "representation": "surface_focus", "surface_transparency": 0.12, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "hotspots", "labels"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.09, "ray_trace_color": "gray35", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.5, "direct": 0.45, "reflect": 0.22, "specular": 0.18, "spec_reflect": 0.15, "spec_power": 55, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 1, "ambient_occlusion_scale": 22.0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "surface_quality": 1, "stick_radius": 0.17, "sphere_scale": 0.3, "orthoscopic": 1}, "summary_en": "Minimalist porcelain-white receptor background putting full visual focus on a single accent ligand or interface."}, {"id": "frosted_glass", "order": 7, "name_cn": "磨砂玻璃透视风", "name_en": "Frosted Glass", "reference": "结构生物学包络透视标准", "category": ["transparent", "soft", "focus"], "summary": "双面打光半透明磨砂外壳不发黑，清晰透出内部实心骨架、锚定残基与深埋配体。", "recommended_for": ["ligand", "peptide", "antibody", "ppi"], "default_palette": "okabe_ito", "coloring_mode": "role", "representation": "frosted_envelope", "surface_transparency": 0.65, "cartoon_transparency": 0.15, "default_overlays": ["hbonds", "saltbridge", "labels"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 0, "ray_shadow": 0, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.48, "direct": 0.52, "reflect": 0.35, "specular": 0.35, "spec_reflect": 0.32, "spec_power": 45, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_fancy_helices": 1, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "cartoon_side_chain_helper": 1, "surface_quality": 1, "stick_radius": 0.18, "orthoscopic": 1}, "summary_en": "Two-sided frosted translucent envelope revealing crisp internal cartoons, pocket sticks, and buried ligands."}, {"id": "dark_cover_glow", "order": 8, "name_cn": "暗黑封面微光风", "name_en": "Dark Cover Glow", "reference": "Nature / Cell Cover & Posters", "category": ["dark", "glossy", "cover"], "summary": "深空暗黑背景上点亮高对比电光青与琥珀金/品红热点，适合期刊封面、海报和汇报开篇。", "recommended_for": ["ppi", "peptide", "ligand", "antibody"], "default_palette": "dark_neon", "coloring_mode": "role", "representation": "frosted_envelope", "surface_transparency": 0.55, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "hotspots"], "bg_color": "#090D16", "settings": {"ray_trace_mode": 0, "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.35, "direct": 0.8, "reflect": 0.55, "specular": 0.38, "spec_reflect": 0.35, "spec_power": 22, "shininess": 35, "depth_cue": 1, "fog": 0.28, "fog_start": 0.58, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_fancy_helices": 1, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "surface_quality": 1, "stick_radius": 0.2, "orthoscopic": 0, "field_of_view": 22.0}, "summary_en": "Deep-space dark canvas with glowing neon cyan, amber, and magenta interface accents tailored for covers and posters."}, {"id": "glossy_studio", "order": 9, "name_cn": "光泽摄影棚 3D 风", "name_en": "Glossy Studio", "reference": "顶刊 TOC / 发布会 / PPT 主视觉", "category": ["glossy", "3d", "cover"], "summary": "无黑边自然渲染，饱满镜面高光与圆润立体过渡，呈现精致高端的棚拍塑料/玻璃质感。", "recommended_for": ["ligand", "peptide", "ppi", "antibody"], "default_palette": "aaas", "coloring_mode": "role", "representation": "hybrid_ribbon_surface", "surface_transparency": 0.42, "cartoon_transparency": 0.0, "default_overlays": ["hbonds"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 0, "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.3, "direct": 0.68, "reflect": 0.5, "specular": 0.95, "spec_reflect": 0.75, "spec_power": 65, "shininess": 60, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_fancy_helices": 1, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "surface_quality": 2, "stick_radius": 0.18, "sphere_scale": 0.3, "orthoscopic": 0, "field_of_view": 20.0}, "summary_en": "Borderless high-specular studio lighting with smooth highlights ideal for TOC graphics and presentations."}, {"id": "jmc_medchem_pocket", "order": 10, "name_cn": "JMC 药化口袋精绘风", "name_en": "JMC MedChem", "reference": "J. Med. Chem. / ACS Med. Chem. Lett.", "category": ["crisp", "ligand", "interactions"], "summary": "纯白无重影、低噪灰卡通底衬、高对比配体球棍，并以彩色分类虚线清晰展现氢键、盐桥、疏水与 π-π 作用。", "recommended_for": ["ligand", "peptide", "ppi", "antibody"], "default_palette": "jmc_clean", "coloring_mode": "role", "representation": "pocket_detail", "surface_transparency": 0.8, "cartoon_transparency": 0.35, "default_overlays": ["hbonds", "saltbridge", "pi_stack", "labels"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.12, "ray_trace_color": "gray20", "ray_shadow": 0, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.56, "direct": 0.44, "reflect": 0.2, "specular": 0.2, "spec_reflect": 0.18, "spec_power": 50, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "cartoon_side_chain_helper": 1, "surface_quality": 1, "stick_radius": 0.14, "stick_ball": 1, "stick_ball_ratio": 1.65, "orthoscopic": 1}, "summary_en": "Clean medicinal-chemistry pocket view with ball-and-stick ligand and color-coded H-bond, salt-bridge, and pi-pi dashes."}, {"id": "yrb_interface", "order": 11, "name_cn": "YRB 疏水-电荷联合风", "name_en": "YRB Interface", "reference": "Hagemans et al. (2015) Front. Mol. Biosci.", "category": ["surface", "functional", "interface"], "summary": "原子级着色：黄=纯碳疏水斑块、红=负电 Asp/Glu、蓝=正电 Arg/Lys、白=极性骨架，PPI/抗体/多肽互补分析神器。", "recommended_for": ["ppi", "antibody", "peptide", "ligand"], "default_palette": "yrb_standard", "coloring_mode": "yrb", "representation": "solid_surface_partner_cartoon", "surface_transparency": 0.0, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "saltbridge"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.1, "ray_trace_color": "gray25", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.5, "direct": 0.45, "reflect": 0.18, "specular": 0.1, "spec_reflect": 0.1, "spec_power": 30, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 1, "ambient_occlusion_scale": 18.0, "surface_quality": 1, "stick_radius": 0.16, "orthoscopic": 1}, "summary_en": "Hagemans (2015) atom-level scheme: yellow hydrophobic carbons, red Glu/Asp, blue Arg/Lys, white polar backbone."}, {"id": "apbs_electrostatic", "order": 12, "name_cn": "APBS 真实静电势风", "name_en": "APBS Electrostatic", "reference": "Nature / Cell / NSMB 静电互补标准", "category": ["surface", "functional", "electrostatic"], "summary": "红（负电 -5 kT/e）→ 白 → 蓝（正电 +5 kT/e）表面静电势图，自动调用本地 APBS/PDB2PQR，失败时安全降级真空静电势。", "recommended_for": ["ppi", "antibody", "peptide", "ligand"], "default_palette": "npg", "coloring_mode": "apbs", "representation": "solid_surface_partner_cartoon", "surface_transparency": 0.0, "cartoon_transparency": 0.0, "default_overlays": ["colorbar_elec"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.08, "ray_trace_color": "gray30", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.48, "direct": 0.46, "reflect": 0.18, "specular": 0.12, "spec_reflect": 0.12, "spec_power": 35, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "surface_quality": 1, "stick_radius": 0.16, "orthoscopic": 1}, "summary_en": "Smooth red-to-blue surface electrostatic potential (-5/+5 kT/e via APBS, or AMBER PQR Coulomb fallback)."}, {"id": "alphafold_plddt", "order": 13, "name_cn": "AlphaFold 置信度风", "name_en": "AlphaFold pLDDT", "reference": "AlphaFold DB / ColabFold / AF3", "category": ["functional", "confidence", "crisp"], "summary": "按 B-factor 自动适配 pLDDT（0-100 或 0-1）四段官方置信度配色，晶体结构则直观映射局部柔性热图。", "recommended_for": ["peptide", "ppi", "antibody", "ligand"], "default_palette": "alphafold_plddt", "coloring_mode": "plddt", "representation": "cartoon_plus_ligand", "surface_transparency": 0.0, "cartoon_transparency": 0.0, "default_overlays": ["colorbar_plddt"], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.14, "ray_trace_color": "gray20", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.45, "direct": 0.55, "reflect": 0.25, "specular": 0.2, "spec_reflect": 0.2, "spec_power": 45, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_fancy_helices": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "stick_radius": 0.16, "orthoscopic": 1}, "summary_en": "Official four-band AlphaFold pLDDT confidence colors (auto-detects 0-100 / 0-1 or falls back to B-factor gradient)."}, {"id": "spotlight_cutaway", "order": 14, "name_cn": "聚光灯剖面透视风", "name_en": "Spotlight Cutaway", "reference": "Nature / Cell 深埋口袋与通道切面", "category": ["cutaway", "focus", "surface"], "summary": "用 clip slab 切开前方遮挡表面并填充实心截面颜色，让深埋结合腔、配体或锚定肽清晰暴露。", "recommended_for": ["ligand", "peptide", "ppi", "antibody"], "default_palette": "baker_pastel", "coloring_mode": "role", "representation": "cutaway_surface", "surface_transparency": 0.0, "cartoon_transparency": 0.0, "default_overlays": ["hbonds", "hotspots"], "bg_color": "#FFFFFF", "cutaway_slab": 16.0, "settings": {"ray_trace_mode": 1, "ray_trace_gain": 0.14, "ray_trace_color": "gray20", "ray_shadow": 1, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.5, "direct": 0.45, "reflect": 0.2, "specular": 0.1, "spec_reflect": 0.1, "spec_power": 30, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 1, "ambient_occlusion_scale": 20.0, "surface_quality": 1, "stick_radius": 0.17, "sphere_scale": 0.3, "orthoscopic": 1}, "summary_en": "Slab cutaway surface with solid interior capping exposing deeply buried binding cavities and ligands."}, {"id": "ink_blueprint", "order": 15, "name_cn": "纯黑白钢笔线稿风", "name_en": "Ink Blueprint", "reference": "教科书 / 专利 / 机制草图", "category": ["sketch", "outline", "minimal"], "summary": "去色纯黑白轮廓线稿（ray_trace_mode=2），干净极简，适合论文示意图、专利附图及矢量后期描摹。", "recommended_for": ["ppi", "antibody", "peptide", "ligand"], "default_palette": "monochrome_ink", "coloring_mode": "role", "representation": "hybrid_ribbon_surface", "surface_transparency": 0.55, "cartoon_transparency": 0.0, "default_overlays": [], "bg_color": "#FFFFFF", "settings": {"ray_trace_mode": 2, "ray_trace_gain": 0.22, "ray_trace_color": "black", "ray_trace_disco_factor": 0.85, "ray_shadow": 0, "ray_opaque_background": 1, "antialias": 3, "ambient": 0.85, "direct": 0.15, "reflect": 0.0, "specular": 0.0, "spec_reflect": 0.0, "depth_cue": 0, "two_sided_lighting": 1, "ambient_occlusion_mode": 0, "cartoon_flat_sheets": 1, "cartoon_smooth_loops": 1, "surface_quality": 1, "stick_radius": 0.16, "orthoscopic": 1}, "summary_en": "Pure monochrome black-and-white silhouette sketch (ray_trace_mode=2) ideal for schematics and vector tracing."}], "palettes": {"baker_pastel": {"label": "Baker Lab 暖沙粉彩", "description": "RFdiffusion / ProteinMPNN 经典低饱和柔暖配色：暖沙受体 + 柔和青蓝/淡紫靶标 + 活力橙热点 + 深炭灰配体", "tags": ["pastel", "matte", "peptide", "ppi"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#E5D8C0", "partner": "#8CB8D6", "partner_alt": "#B9A7D4", "ligand": "#3D405B", "peptide": "#73A9AD", "antibody_h": "#D9DFE8", "antibody_l": "#C5CDD8", "antigen": "#E8D7C1", "cdr": "#3D6FA8", "paratope": "#E07A5F", "epitope": "#F2A65A", "hotspot": "#E76F51", "pocket": "#D4C2A5", "interior": "#C9B99F", "hbond": "#2A6F97", "saltbridge": "#B5446E", "hydrophobic": "#D9A05B", "pi_stack": "#7B5EA7", "covalent": "#C1121F", "outline": "#262626"}, "series": ["#8CB8D6", "#E76F51", "#73A9AD", "#B9A7D4", "#F2A65A", "#E5D8C0", "#3D405B"], "label_en": "Baker Lab Pastel"}, "okabe_ito": {"label": "Okabe-Ito 色盲友好", "description": "Nature / Science / Cell 首推无障碍 8 色分类方案", "tags": ["colorblind", "journal", "categorical"], "colorblind_safe": true, "bg_default": "#FFFFFF", "roles": {"receptor": "#D9DEE4", "partner": "#56B4E9", "partner_alt": "#009E73", "ligand": "#E69F00", "peptide": "#009E73", "antibody_h": "#E2E6EB", "antibody_l": "#CDD5DE", "antigen": "#F0E442", "cdr": "#0072B2", "paratope": "#D55E00", "epitope": "#CC79A7", "hotspot": "#D55E00", "pocket": "#C6D3E0", "interior": "#B5BEC7", "hbond": "#0072B2", "saltbridge": "#D55E00", "hydrophobic": "#E69F00", "pi_stack": "#CC79A7", "covalent": "#D55E00", "outline": "#1F2328"}, "series": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#56B4E9", "#CC79A7", "#F0E442"], "label_en": "Okabe-Ito (Colorblind-Safe)"}, "morandi": {"label": "Cell / Morandi 莫兰迪", "description": "低饱和高级灰调，适合优雅克制的 Cell / Molecular Cell 风格", "tags": ["morandi", "muted", "cell"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#CBC5BC", "partner": "#798896", "partner_alt": "#9EA995", "ligand": "#C68B59", "peptide": "#8A828F", "antibody_h": "#D4D8DC", "antibody_l": "#BCC3C9", "antigen": "#D7CEC1", "cdr": "#6B7E8F", "paratope": "#C07A57", "epitope": "#B6959B", "hotspot": "#C07A57", "pocket": "#BEB6AB", "interior": "#A9A197", "hbond": "#4C6A82", "saltbridge": "#9E5B61", "hydrophobic": "#B89B6E", "pi_stack": "#7A6A82", "covalent": "#A44A3F", "outline": "#32302E"}, "series": ["#798896", "#C68B59", "#9EA995", "#8A828F", "#B6959B", "#B7A99A", "#6B7E8F"], "label_en": "Cell / Morandi Muted"}, "npg": {"label": "NPG Nature 经典系", "description": "与 R ggsci::pal_npg() 完全一致的 Nature Publishing Group 标志色", "tags": ["nature", "journal", "crisp"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#DCDFE4", "partner": "#4DBBD5", "partner_alt": "#00A087", "ligand": "#E64B35", "peptide": "#00A087", "antibody_h": "#E3E7EC", "antibody_l": "#CFD6DE", "antigen": "#F39B7F", "cdr": "#3C5488", "paratope": "#E64B35", "epitope": "#F39B7F", "hotspot": "#E64B35", "pocket": "#C5CCD6", "interior": "#AEB6C2", "hbond": "#3C5488", "saltbridge": "#DC0000", "hydrophobic": "#E69F00", "pi_stack": "#7E6148", "covalent": "#B09C85", "outline": "#1C2126"}, "series": ["#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F", "#8491B4", "#91D1C2"], "label_en": "NPG (Nature Publishing)"}, "aaas": {"label": "AAAS Science 经典系", "description": "与 Science 正文统计图色系统一的清晰高对比配色", "tags": ["science", "journal", "contrast"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#DDE0E5", "partner": "#3B4992", "partner_alt": "#008B45", "ligand": "#EE0000", "peptide": "#008280", "antibody_h": "#E1E4E9", "antibody_l": "#CBD0D8", "antigen": "#E8B4A0", "cdr": "#3B4992", "paratope": "#BB0021", "epitope": "#EE7600", "hotspot": "#BB0021", "pocket": "#C6CBD4", "interior": "#AEB4BF", "hbond": "#3B4992", "saltbridge": "#BB0021", "hydrophobic": "#D99100", "pi_stack": "#631879", "covalent": "#EE0000", "outline": "#1A1A1A"}, "series": ["#3B4992", "#EE0000", "#008B45", "#631879", "#008280", "#BB0021", "#5F559B"], "label_en": "AAAS (Science)"}, "jmc_clean": {"label": "JMC 药化口袋精绘", "description": "Journal of Medicinal Chemistry 经典洁净白底 + 翠绿/海蓝配体 + 明确非共价虚线色", "tags": ["ligand", "medchem", "jmc", "clean"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#D8DCE0", "partner": "#90B4CE", "partner_alt": "#A3C4BC", "ligand": "#2E9E6B", "peptide": "#4A89AA", "antibody_h": "#DDE1E5", "antibody_l": "#C7CDD4", "antigen": "#E6D8C8", "cdr": "#2B5B84", "paratope": "#D95D39", "epitope": "#F0A202", "hotspot": "#D95D39", "pocket": "#E6E8EB", "interior": "#C0C5CB", "hbond": "#1D6FA5", "saltbridge": "#C83E4D", "hydrophobic": "#E09F3E", "pi_stack": "#7A4988", "covalent": "#B5179E", "outline": "#222222"}, "series": ["#2E9E6B", "#1D6FA5", "#D95D39", "#7A4988", "#E09F3E", "#4A89AA"], "label_en": "JMC MedChem Clean"}, "soft_pastel": {"label": "Goodsell 柔和马卡龙", "description": "适合 Goodsell 水彩插画风与多亚基科普展示的明快粉彩", "tags": ["goodsell", "pastel", "illustration"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#CFE2F3", "partner": "#F9CB9C", "partner_alt": "#B6D7A8", "ligand": "#EA9999", "peptide": "#F6B26B", "antibody_h": "#D9EAD3", "antibody_l": "#CFE2F3", "antigen": "#F4CCCC", "cdr": "#8E7CC3", "paratope": "#E06666", "epitope": "#F6B26B", "hotspot": "#E06666", "pocket": "#D0E0E3", "interior": "#B4C7DC", "hbond": "#3D85C6", "saltbridge": "#CC4125", "hydrophobic": "#F1C232", "pi_stack": "#8E7CC3", "covalent": "#A61C00", "outline": "#2D2D2D"}, "series": ["#CFE2F3", "#F9CB9C", "#B6D7A8", "#EA9999", "#FFE599", "#B4A7D6", "#A2C4C9"], "label_en": "Goodsell Soft Pastel"}, "alabaster": {"label": "白瓷极简留白", "description": "主体极浅灰白瓷感，仅以低噪单一强调色锁定配体与关键残基", "tags": ["minimal", "porcelain", "focus"], "colorblind_safe": true, "bg_default": "#FFFFFF", "roles": {"receptor": "#ECEEEF", "partner": "#D8DEE3", "partner_alt": "#C9D0D6", "ligand": "#C84B31", "peptide": "#2D6A8A", "antibody_h": "#ECEEEF", "antibody_l": "#E1E4E7", "antigen": "#D5D9DC", "cdr": "#2D6A8A", "paratope": "#C84B31", "epitope": "#E07A5F", "hotspot": "#C84B31", "pocket": "#E0E4E8", "interior": "#CBD1D6", "hbond": "#2D6A8A", "saltbridge": "#C84B31", "hydrophobic": "#B8860B", "pi_stack": "#6C5B7B", "covalent": "#9E2A2B", "outline": "#42464A"}, "series": ["#C84B31", "#2D6A8A", "#D8DEE3", "#ECEEEF", "#E07A5F"], "label_en": "Alabaster Minimal"}, "dark_neon": {"label": "Dark Cover 暗黑霓虹", "description": "纯黑背景 + 电光青/琥珀金/荧光品红，适合封面、海报、路演", "tags": ["dark", "cover", "neon", "glow"], "colorblind_safe": false, "bg_default": "#090D16", "roles": {"receptor": "#3C4C63", "partner": "#00E5FF", "partner_alt": "#7B61FF", "ligand": "#FF9F1C", "peptide": "#00F5D4", "antibody_h": "#4A5A70", "antibody_l": "#344154", "antigen": "#9B5DE5", "cdr": "#00E5FF", "paratope": "#FF3D81", "epitope": "#FFD166", "hotspot": "#FF3D81", "pocket": "#546A87", "interior": "#1C2536", "hbond": "#00F5FF", "saltbridge": "#FF3D81", "hydrophobic": "#FFD166", "pi_stack": "#C77DFF", "covalent": "#FF595E", "outline": "#0B101B"}, "series": ["#00E5FF", "#FF9F1C", "#FF3D81", "#00F5D4", "#FFD166", "#9B5DE5"], "label_en": "Dark Cover Neon"}, "monochrome_ink": {"label": "Ink Blueprint 黑白线稿", "description": "极简黑白墨线与灰阶，用于示意图、草图、黑白印刷或蓝图风", "tags": ["mono", "ink", "sketch", "blueprint"], "colorblind_safe": true, "bg_default": "#FFFFFF", "roles": {"receptor": "#F2F2F2", "partner": "#CCCCCC", "partner_alt": "#B3B3B3", "ligand": "#4D4D4D", "peptide": "#666666", "antibody_h": "#EFEFEF", "antibody_l": "#DCDCDC", "antigen": "#C4C4C4", "cdr": "#595959", "paratope": "#262626", "epitope": "#8C8C8C", "hotspot": "#262626", "pocket": "#D9D9D9", "interior": "#BFBFBF", "hbond": "#1A1A1A", "saltbridge": "#333333", "hydrophobic": "#666666", "pi_stack": "#404040", "covalent": "#000000", "outline": "#111111"}, "series": ["#262626", "#666666", "#999999", "#CCCCCC", "#E6E6E6"], "label_en": "Ink Blueprint Mono"}, "yrb_standard": {"label": "YRB 疏水-电荷联合", "description": "Hagemans (2015) 标准：黄=纯碳疏水、红=负电 Asp/Glu、蓝=正电 Arg/Lys、白=极性骨架", "tags": ["yrb", "surface", "interface", "functional"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#FFFFFF", "partner": "#7FB3D5", "ligand": "#2A9D8F", "peptide": "#2A9D8F", "antibody_h": "#FFFFFF", "antibody_l": "#FFFFFF", "antigen": "#FFFFFF", "cdr": "#457B9D", "paratope": "#E76F51", "epitope": "#F4A261", "hotspot": "#E63946", "pocket": "#FFFFFF", "interior": "#DCDCDC", "hbond": "#1D3557", "saltbridge": "#9B2226", "hydrophobic": "#E9C46A", "pi_stack": "#6D597A", "covalent": "#B5179E", "outline": "#222222", "yrb_hydrophobic": "#F2E500", "yrb_negative": "#D9362F", "yrb_positive": "#2B6CB0", "yrb_neutral": "#F5F5F5"}, "series": ["#F2E500", "#D9362F", "#2B6CB0", "#2A9D8F", "#F5F5F5"], "label_en": "YRB Hydrophobic/Charge"}, "alphafold_plddt": {"label": "AlphaFold 官方 pLDDT", "description": "DeepMind / ColabFold / AF3 置信度标准四段色", "tags": ["alphafold", "plddt", "confidence", "functional"], "colorblind_safe": false, "bg_default": "#FFFFFF", "roles": {"receptor": "#0053D6", "partner": "#65CBF3", "ligand": "#3D405B", "peptide": "#65CBF3", "hotspot": "#FF7D45", "interior": "#C5CDD8", "hbond": "#1F2937", "saltbridge": "#B91C1C", "hydrophobic": "#D97706", "pi_stack": "#6D28D9", "covalent": "#DC2626", "outline": "#1E293B", "plddt_very_high": "#0053D6", "plddt_confident": "#65CBF3", "plddt_low": "#FFDB13", "plddt_very_low": "#FF7D45"}, "series": ["#0053D6", "#65CBF3", "#FFDB13", "#FF7D45"], "label_en": "AlphaFold pLDDT"}}, "layouts": {"single": {"label": "单图高清", "description": "输出单张高分辨率成图，适合单栏配图或 PPT 插图", "panels": ["overview"], "aspect_ratio": 1.333, "default_width_cm": 12.5, "slots": [{"id": "overview", "label": "", "x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}], "draw_inset_box": false, "label_en": "Single High-Res"}, "global_inset": {"label": "双联 · 总览 + 放大", "description": "Nature/Cell 最经典主图结构：a 整体复合物（带虚线放大框）+ b 口袋/界面局部相互作用特写", "panels": ["overview", "zoom"], "aspect_ratio": 2.05, "default_width_cm": 17.5, "slots": [{"id": "overview", "label": "a", "title": "Overall Complex", "x": 0.0, "y": 0.0, "w": 0.49, "h": 1.0}, {"id": "zoom", "label": "b", "title": "Interface Close-up", "x": 0.51, "y": 0.0, "w": 0.49, "h": 1.0}], "draw_inset_box": true, "label_en": "2-Panel · Global + Inset"}, "triad_openbook": {"label": "三联 · 总览 + 翻书双面", "description": "a 整体复合物 + b 受体侧界面足迹 + c 结合伴侣侧界面足迹（Open-book 翻书展开）", "panels": ["overview", "openbook_a", "openbook_b"], "aspect_ratio": 2.2, "default_width_cm": 17.5, "slots": [{"id": "overview", "label": "a", "title": "Complex Overview", "x": 0.0, "y": 0.0, "w": 0.46, "h": 1.0}, {"id": "openbook_a", "label": "b", "title": "Receptor Footprint", "x": 0.48, "y": 0.0, "w": 0.25, "h": 1.0}, {"id": "openbook_b", "label": "c", "title": "Partner Footprint", "x": 0.75, "y": 0.0, "w": 0.25, "h": 1.0}], "draw_inset_box": false, "label_en": "3-Panel · Overview + Open-book"}, "quad_full": {"label": "四联 · 顶刊完整主图", "description": "a 整体复合物 + b 局部相互作用放大 + c 受体界面足迹 + d 结合伴侣界面足迹（Open-book）", "panels": ["overview", "zoom", "openbook_a", "openbook_b"], "aspect_ratio": 1.25, "default_width_cm": 17.5, "slots": [{"id": "overview", "label": "a", "title": "Overall Complex", "x": 0.0, "y": 0.0, "w": 0.49, "h": 0.49}, {"id": "zoom", "label": "b", "title": "Interaction Detail", "x": 0.51, "y": 0.0, "w": 0.49, "h": 0.49}, {"id": "openbook_a", "label": "c", "title": "Receptor Interface", "x": 0.0, "y": 0.51, "w": 0.49, "h": 0.49}, {"id": "openbook_b", "label": "d", "title": "Partner Interface", "x": 0.51, "y": 0.51, "w": 0.49, "h": 0.49}], "draw_inset_box": true, "label_en": "4-Panel · Full Manuscript Figure"}}, "results": {"peptide": {"nature_crisp": {"ok": true, "image": "gallery/peptide/nature_crisp.webp", "elapsed_sec": 3.03, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "baker_rfd": {"ok": true, "image": "gallery/peptide/baker_rfd.webp", "elapsed_sec": 2.71, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "chimerax_soft": {"ok": true, "image": "gallery/peptide/chimerax_soft.webp", "elapsed_sec": 4.75, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": ["ambient_occlusion_discrete"], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "goodsell": {"ok": true, "image": "gallery/peptide/goodsell.webp", "elapsed_sec": 0.35, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "cell_cylindrical": {"ok": true, "image": "gallery/peptide/cell_cylindrical.webp", "elapsed_sec": 0.5, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "alabaster_porcelain": {"ok": true, "image": "gallery/peptide/alabaster_porcelain.webp", "elapsed_sec": 4.18, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "frosted_glass": {"ok": true, "image": "gallery/peptide/frosted_glass.webp", "elapsed_sec": 2.81, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "dark_cover_glow": {"ok": true, "image": "gallery/peptide/dark_cover_glow.webp", "elapsed_sec": 3.67, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "glossy_studio": {"ok": true, "image": "gallery/peptide/glossy_studio.webp", "elapsed_sec": 2.63, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "jmc_medchem_pocket": {"ok": true, "image": "gallery/peptide/jmc_medchem_pocket.webp", "elapsed_sec": 2.85, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "yrb_interface": {"ok": true, "image": "gallery/peptide/yrb_interface.webp", "elapsed_sec": 2.41, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "apbs_electrostatic": {"ok": true, "image": "gallery/peptide/apbs_electrostatic.webp", "elapsed_sec": 5.82, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": "coulomb_pqr_fallback", "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)", "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "alphafold_plddt": {"ok": true, "image": "gallery/peptide/alphafold_plddt.webp", "elapsed_sec": 0.47, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": false, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "spotlight_cutaway": {"ok": true, "image": "gallery/peptide/spotlight_cutaway.webp", "elapsed_sec": 2.34, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}, "ink_blueprint": {"ok": true, "image": "gallery/peptide/ink_blueprint.webp", "elapsed_sec": 2.95, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["受体链 A (85 aa) · 多肽链 B (13 aa)"]}}, "ligand": {"nature_crisp": {"ok": true, "image": "gallery/ligand/nature_crisp.webp", "elapsed_sec": 7.97, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "baker_rfd": {"ok": true, "image": "gallery/ligand/baker_rfd.webp", "elapsed_sec": 6.86, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "chimerax_soft": {"ok": true, "image": "gallery/ligand/chimerax_soft.webp", "elapsed_sec": 9.65, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": ["ambient_occlusion_discrete"], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "goodsell": {"ok": true, "image": "gallery/ligand/goodsell.webp", "elapsed_sec": 0.44, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "cell_cylindrical": {"ok": true, "image": "gallery/ligand/cell_cylindrical.webp", "elapsed_sec": 0.7, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "alabaster_porcelain": {"ok": true, "image": "gallery/ligand/alabaster_porcelain.webp", "elapsed_sec": 8.07, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "frosted_glass": {"ok": true, "image": "gallery/ligand/frosted_glass.webp", "elapsed_sec": 6.15, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "dark_cover_glow": {"ok": true, "image": "gallery/ligand/dark_cover_glow.webp", "elapsed_sec": 7.88, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "glossy_studio": {"ok": true, "image": "gallery/ligand/glossy_studio.webp", "elapsed_sec": 7.95, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "jmc_medchem_pocket": {"ok": true, "image": "gallery/ligand/jmc_medchem_pocket.webp", "elapsed_sec": 11.28, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "yrb_interface": {"ok": true, "image": "gallery/ligand/yrb_interface.webp", "elapsed_sec": 6.0, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "apbs_electrostatic": {"ok": true, "image": "gallery/ligand/apbs_electrostatic.webp", "elapsed_sec": 32.65, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": "coulomb_pqr_fallback", "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)", "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "alphafold_plddt": {"ok": true, "image": "gallery/ligand/alphafold_plddt.webp", "elapsed_sec": 0.76, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": false, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "spotlight_cutaway": {"ok": true, "image": "gallery/ligand/spotlight_cutaway.webp", "elapsed_sec": 5.8, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}, "ink_blueprint": {"ok": true, "image": "gallery/ligand/ink_blueprint.webp", "elapsed_sec": 7.6, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["自动选定配体: chain=A, resn=STI, resi=3"]}}, "antibody": {"nature_crisp": {"ok": true, "image": "gallery/antibody/nature_crisp.webp", "elapsed_sec": 4.63, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "baker_rfd": {"ok": true, "image": "gallery/antibody/baker_rfd.webp", "elapsed_sec": 4.27, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "chimerax_soft": {"ok": true, "image": "gallery/antibody/chimerax_soft.webp", "elapsed_sec": 9.86, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": ["ambient_occlusion_discrete"], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "goodsell": {"ok": true, "image": "gallery/antibody/goodsell.webp", "elapsed_sec": 0.36, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "cell_cylindrical": {"ok": true, "image": "gallery/antibody/cell_cylindrical.webp", "elapsed_sec": 0.7, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "alabaster_porcelain": {"ok": true, "image": "gallery/antibody/alabaster_porcelain.webp", "elapsed_sec": 9.93, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "frosted_glass": {"ok": true, "image": "gallery/antibody/frosted_glass.webp", "elapsed_sec": 6.59, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "dark_cover_glow": {"ok": true, "image": "gallery/antibody/dark_cover_glow.webp", "elapsed_sec": 8.81, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "glossy_studio": {"ok": true, "image": "gallery/antibody/glossy_studio.webp", "elapsed_sec": 5.06, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "jmc_medchem_pocket": {"ok": true, "image": "gallery/antibody/jmc_medchem_pocket.webp", "elapsed_sec": 4.35, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "yrb_interface": {"ok": true, "image": "gallery/antibody/yrb_interface.webp", "elapsed_sec": 4.34, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "apbs_electrostatic": {"ok": true, "image": "gallery/antibody/apbs_electrostatic.webp", "elapsed_sec": 18.78, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": "coulomb_pqr_fallback", "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)", "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "alphafold_plddt": {"ok": true, "image": "gallery/antibody/alphafold_plddt.webp", "elapsed_sec": 0.71, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": true, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "spotlight_cutaway": {"ok": true, "image": "gallery/antibody/spotlight_cutaway.webp", "elapsed_sec": 3.98, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}, "ink_blueprint": {"ok": true, "image": "gallery/antibody/ink_blueprint.webp", "elapsed_sec": 4.99, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"]}}, "ppi": {"nature_crisp": {"ok": true, "image": "gallery/ppi/nature_crisp.webp", "elapsed_sec": 3.0, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "baker_rfd": {"ok": true, "image": "gallery/ppi/baker_rfd.webp", "elapsed_sec": 2.77, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "chimerax_soft": {"ok": true, "image": "gallery/ppi/chimerax_soft.webp", "elapsed_sec": 7.02, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": ["ambient_occlusion_discrete"], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "goodsell": {"ok": true, "image": "gallery/ppi/goodsell.webp", "elapsed_sec": 0.5, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "cell_cylindrical": {"ok": true, "image": "gallery/ppi/cell_cylindrical.webp", "elapsed_sec": 0.63, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "alabaster_porcelain": {"ok": true, "image": "gallery/ppi/alabaster_porcelain.webp", "elapsed_sec": 5.87, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "frosted_glass": {"ok": true, "image": "gallery/ppi/frosted_glass.webp", "elapsed_sec": 4.21, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "dark_cover_glow": {"ok": true, "image": "gallery/ppi/dark_cover_glow.webp", "elapsed_sec": 5.54, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "glossy_studio": {"ok": true, "image": "gallery/ppi/glossy_studio.webp", "elapsed_sec": 3.12, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "jmc_medchem_pocket": {"ok": true, "image": "gallery/ppi/jmc_medchem_pocket.webp", "elapsed_sec": 2.97, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "yrb_interface": {"ok": true, "image": "gallery/ppi/yrb_interface.webp", "elapsed_sec": 2.85, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "apbs_electrostatic": {"ok": true, "image": "gallery/ppi/apbs_electrostatic.webp", "elapsed_sec": 7.76, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": "coulomb_pqr_fallback", "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)", "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "alphafold_plddt": {"ok": true, "image": "gallery/ppi/alphafold_plddt.webp", "elapsed_sec": 0.67, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": false, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "spotlight_cutaway": {"ok": true, "image": "gallery/ppi/spotlight_cutaway.webp", "elapsed_sec": 2.19, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}, "ink_blueprint": {"ok": true, "image": "gallery/ppi/ink_blueprint.webp", "elapsed_sec": 3.19, "pymol_version": "3.0.3", "pse_exists": true, "pml_exists": true, "skipped_settings": [], "electrostatics_method": null, "electrostatics_fallback": null, "plddt_is_true": null, "notes": ["检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。", "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"]}}}, "demos": {"global_inset": {"ok": true, "final_figure": "assets/gallery/_demos/demo_global_inset_panel_global_inset.png", "pse": "assets/gallery/_demos/demo_global_inset.pse", "pml": "assets/gallery/_demos/demo_global_inset.pml", "pse_reload_ok": true, "pse_atoms": 4813, "elapsed_sec": 59.42, "image": "gallery/_demos/demo_global_inset_panel_global_inset.webp"}, "triad_openbook": {"ok": true, "final_figure": "assets/gallery/_demos/demo_triad_openbook_panel_triad_openbook.png", "pse": "assets/gallery/_demos/demo_triad_openbook.pse", "pml": "assets/gallery/_demos/demo_triad_openbook.pml", "pse_reload_ok": true, "pse_atoms": 1523, "elapsed_sec": 13.56, "image": "gallery/_demos/demo_triad_openbook_panel_triad_openbook.webp"}, "quad_full": {"ok": true, "final_figure": "assets/gallery/_demos/demo_quad_full_panel_quad_full.png", "pse": "assets/gallery/_demos/demo_quad_full.pse", "pml": "assets/gallery/_demos/demo_quad_full.pml", "pse_reload_ok": true, "pse_atoms": 5518, "elapsed_sec": 24.08, "image": "gallery/_demos/demo_quad_full_panel_quad_full.webp"}}};
+const I18N = {
+  zh: {
+    subTitle: "15 种顶刊实测 PyMOL 风格 × 4 类复合物 · 外环引线零遮挡标注",
+    types: [["peptide","蛋白-多肽 (1YCR)"],["ligand","小分子 (1T46)"],["antibody","抗体-抗原 (1VFB)"],["ppi","蛋白-蛋白 (1BRS)"]],
+    tags: {all:"全部 (15)",outline:"描边",matte:"哑光",ao:"AO 柔光",glossy:"光泽",dark:"暗黑封面",surface:"功能表面",functional:"属性映射",transparent:"透明透视",cutaway:"剖面切面",minimal:"极简",illustration:"插画",sketch:"线稿"},
+    ov: [["hbonds","氢键虚线"],["saltbridge","盐桥虚线"],["pi_stack","π-π 堆积"],["hydrophobic","疏水接触"],["hotspots","热点残基"],["labels","外环引线标签"]],
+    bg: [["style_default","跟随风格默认"],["#FFFFFF","纯白背景"],["transparent","透明背景"],["#090D16","暗黑封面底"]],
+    lblPalette: "配色板（覆盖风格默认）",
+    lblLayout: "构图与多面板拼图",
+    lblBgDpi: "背景与分辨率",
+    lblOverlays: "相互作用与标签叠加层",
+    tabAgent: "Agent 口令",
+    tabCli: "CLI 命令",
+    copyAgent: "复制 Agent 定制口令",
+    copyCli: "复制 CLI 终端命令",
+    compareBtn: n => `并排对比 (${n}/4)`,
+    cmpTitle: "风格并排对比",
+    cmpLabel: "对比",
+    detailBtn: "参数详情",
+    baTitle: "Before / After 拖动对比滑块",
+    demoTitle: "自动多面板主图实测样例（Global+Inset / Open-book / Quad Full）",
+    badgeOk: s => `实测通过 · ${s}s`,
+    badgeEsp: s => `库仑ESP · ${s}s`,
+    toastCopied: "已复制到剪贴板！",
+    toastMaxCmp: "最多同时对比 4 个风格",
+    defaultPal: "跟随风格默认",
+    cbStar: " ★色盲友好",
+    detCfgLbl: "核心 PyMOL 参数（styles.json）",
+    demos: {
+      global_inset: "双联 · Global + Inset（1T46 · JMC 药化风）",
+      triad_openbook: "三联 · 总览 + Open-book 翻书双面（1YCR · Baker 风）",
+      quad_full: "四联 · 顶刊完整主图（1BRS · YRB 界面风）"
+    }
+  },
+  en: {
+    subTitle: "15 Verified Publication-Ready PyMOL Styles × 4 Complex Types · Zero-Overlap Callout Labels",
+    types: [["peptide","Peptide (1YCR)"],["ligand","Ligand (1T46)"],["antibody","Antibody (1VFB)"],["ppi","PPI (1BRS)"]],
+    tags: {all:"All (15)",outline:"Outline",matte:"Matte",ao:"AO Soft",glossy:"Glossy",dark:"Dark Cover",surface:"Surface",functional:"Property Map",transparent:"Glass",cutaway:"Cutaway",minimal:"Minimal",illustration:"Illustration",sketch:"Sketch"},
+    ov: [["hbonds","H-bonds"],["saltbridge","Salt bridges"],["pi_stack","π-π stacking"],["hydrophobic","Hydrophobic"],["hotspots","Hotspots"],["labels","Callout labels"]],
+    bg: [["style_default","Style default"],["#FFFFFF","Pure white"],["transparent","Transparent"],["#090D16","Dark cover"]],
+    lblPalette: "Color Palette (override default)",
+    lblLayout: "Layout & Multi-Panel Composition",
+    lblBgDpi: "Background & DPI",
+    lblOverlays: "Interaction & Label Overlays",
+    tabAgent: "Agent Prompt",
+    tabCli: "CLI Command",
+    copyAgent: "Copy Agent Prompt",
+    copyCli: "Copy CLI Command",
+    compareBtn: n => `Compare (${n}/4)`,
+    cmpTitle: "Side-by-Side Comparison",
+    cmpLabel: "Compare",
+    detailBtn: "Details",
+    baTitle: "Before / After Style Slider",
+    demoTitle: "Automated Multi-Panel Composition Demos (PNG + .pse + .pml)",
+    badgeOk: s => `Verified · ${s}s`,
+    badgeEsp: s => `Coulomb ESP · ${s}s`,
+    toastCopied: "Copied to clipboard!",
+    toastMaxCmp: "Compare up to 4 styles at once",
+    defaultPal: "Style default",
+    cbStar: " ★CB-safe",
+    detCfgLbl: "PyMOL Settings (styles.json)",
+    demos: {
+      global_inset: "2-Panel · Global + Inset (1T46 · JMC MedChem)",
+      triad_openbook: "3-Panel · Overview + Open-book (1YCR · Baker Cutout)",
+      quad_full: "4-Panel · Full Manuscript Figure (1BRS · YRB Interface)"
+    }
+  }
+};
+
+let lang = localStorage.getItem("pcs_lang") || (navigator.language.startsWith("zh") ? "zh" : "en");
+let state = {
+  ctype: "peptide",
+  tag: "all",
+  q: "",
+  selected: "baker_rfd",
+  compare: new Set(),
+  palette: "",
+  layout: "global_inset",
+  bg: "style_default",
+  dpi: "300",
+  overlays: new Set(["hbonds", "hotspots", "labels"]),
+  codeMode: "agent",
+  baL: "nature_crisp",
+  baR: "dark_cover_glow"
+};
+
+const T = () => I18N[lang];
+const styleName = s => lang === "zh" ? s.name_cn : s.name_en;
+const styleDesc = s => lang === "zh" ? s.summary : s.summary_en;
+
+function renderStaticText() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.getElementById("subTitle").textContent = T().subTitle;
+  document.getElementById("lblPalette").textContent = T().lblPalette;
+  document.getElementById("lblLayout").textContent = T().lblLayout;
+  document.getElementById("lblBgDpi").textContent = T().lblBgDpi;
+  document.getElementById("lblOverlays").textContent = T().lblOverlays;
+  document.getElementById("tabAgent").textContent = T().tabAgent;
+  document.getElementById("tabCli").textContent = T().tabCli;
+  document.getElementById("copyBtn").textContent = state.codeMode === "agent" ? T().copyAgent : T().copyCli;
+  document.getElementById("cmpTitle").textContent = T().cmpTitle;
+  document.getElementById("baTitle").textContent = T().baTitle;
+  document.getElementById("demoTitle").textContent = T().demoTitle;
+  document.getElementById("detCfgLbl").textContent = T().detCfgLbl;
+
+  // Type seg
+  const ts = document.getElementById("typeSeg");
+  ts.innerHTML = T().types.map(([k, l]) => `<button data-type="${k}" class="${state.ctype===k?'active':''}">${l}</button>`).join("");
+  ts.querySelectorAll("button").forEach(b => b.onclick = () => { state.ctype = b.dataset.type; renderAll(); });
+
+  // Palette select
+  const pSel = document.getElementById("paletteSel");
+  pSel.innerHTML = `<option value="">${T().defaultPal}</option>` + Object.entries(DATA.palettes).map(([id, p]) =>
+    `<option value="${id}" ${state.palette===id?'selected':''}>${lang==='zh'?p.label:p.label_en}${p.colorblind_safe?T().cbStar:''}</option>`
+  ).join("");
+  pSel.onchange = () => { state.palette = pSel.value; renderSwatches(); updatePrompt(); };
+
+  // Layout select
+  const lSel = document.getElementById("layoutSel");
+  lSel.innerHTML = Object.entries(DATA.layouts).map(([id, l]) =>
+    `<option value="${id}" ${state.layout===id?'selected':''}>${lang==='zh'?l.label:l.label_en}</option>`
+  ).join("");
+  lSel.onchange = () => { state.layout = lSel.value; updatePrompt(); };
+
+  // Bg select
+  const bSel = document.getElementById("bgSel");
+  bSel.innerHTML = T().bg.map(([k, l]) => `<option value="${k}" ${state.bg===k?'selected':''}>${l}</option>`).join("");
+  bSel.onchange = () => { state.bg = bSel.value; updatePrompt(); };
+
+  // Overlays
+  const ovG = document.getElementById("ovGrid");
+  ovG.innerHTML = T().ov.map(([id, l]) => `
+    <label class="ov-item"><input type="checkbox" value="${id}" ${state.overlays.has(id)?'checked':''} /><span>${l}</span></label>
+  `).join("");
+  ovG.querySelectorAll("input").forEach(cb => cb.onchange = () => {
+    cb.checked ? state.overlays.add(cb.value) : state.overlays.delete(cb.value);
+    updatePrompt();
+  });
+
+  // BA selects
+  ["baLeft","baRight"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const cur = i === 0 ? state.baL : state.baR;
+    el.innerHTML = DATA.styles.map(s => `<option value="${s.id}" ${s.id===cur?'selected':''}>${styleName(s)}</option>`).join("");
+    el.onchange = () => { if (i===0) state.baL = el.value; else state.baR = el.value; renderSlider(); };
+  });
+}
+
+function renderTags() {
+  const bar = document.getElementById("tagBar");
+  bar.innerHTML = Object.entries(T().tags).map(([k, l]) =>
+    `<button class="chip ${state.tag===k?'active':''}" data-tag="${k}">${l}</button>`
+  ).join("") + `<button class="compare-btn" id="openCmpBtn" ${state.compare.size<2?'disabled':''}>${T().compareBtn(state.compare.size)}</button>`;
+  bar.querySelectorAll(".chip").forEach(b => b.onclick = () => { state.tag = b.dataset.tag; renderTags(); renderGrid(); });
+  document.getElementById("openCmpBtn").onclick = openCompare;
+}
+
+function renderGrid() {
+  const q = state.q.trim().toLowerCase();
+  const list = DATA.styles.filter(s => {
+    if (state.tag !== "all" && !(s.category||[]).includes(state.tag)) return false;
+    if (q && !`${s.id} ${s.name_cn} ${s.name_en} ${s.reference} ${s.summary} ${s.summary_en}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const grid = document.getElementById("styleGrid");
+  grid.innerHTML = list.map(s => {
+    const res = ((DATA.results[state.ctype]||{})[s.id]) || {};
+    const dark = (s.bg_color||"").toLowerCase() === "#090d16";
+    const badge = res.ok
+      ? (res.electrostatics_fallback ? `<span class="badge-r warn">${T().badgeEsp(res.elapsed_sec)}</span>` : `<span class="badge-r">${T().badgeOk(res.elapsed_sec)}</span>`)
+      : "";
+    return `
+      <div class="card ${state.selected===s.id?'selected':''}" data-id="${s.id}">
+        <div class="thumb ${dark?'dark':''}">
+          ${res.image ? `<img src="${res.image}" alt="${s.name_en}" loading="lazy" />` : ""}
+          <span class="badge-l">#${s.order}</span>${badge}
+        </div>
+        <div class="cbody">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+            <h3 class="ctitle">${styleName(s)}</h3>
+            <span class="cid">${s.id}</span>
+          </div>
+          <div class="cref">${s.reference}</div>
+          <p class="cdesc">${styleDesc(s)}</p>
+          <div class="cfoot">
+            <button class="detail-link" data-det="${s.id}">${T().detailBtn}</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;color:var(--muted);cursor:pointer;" onclick="event.stopPropagation()">
+              <input type="checkbox" class="cmp-cb" data-id="${s.id}" ${state.compare.has(s.id)?'checked':''} />
+              ${T().cmpLabel}
+            </label>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  grid.querySelectorAll(".card").forEach(card => card.onclick = () => {
+    state.selected = card.dataset.id;
+    const st = DATA.styles.find(x => x.id === state.selected);
+    if (st) {
+      const allowed = new Set(T().ov.map(x => x[0]));
+      state.overlays = new Set((st.default_overlays||[]).filter(x => allowed.has(x)));
+      document.querySelectorAll("#ovGrid input").forEach(cb => cb.checked = state.overlays.has(cb.value));
+    }
+    renderGrid(); updateSidebar();
+  });
+  grid.querySelectorAll("[data-det]").forEach(btn => btn.onclick = e => {
+    e.stopPropagation(); openDetail(btn.dataset.det);
+  });
+  grid.querySelectorAll(".cmp-cb").forEach(cb => cb.onchange = () => {
+    if (cb.checked) {
+      if (state.compare.size >= 4) { cb.checked = false; showToast(T().toastMaxCmp); return; }
+      state.compare.add(cb.dataset.id);
+    } else state.compare.delete(cb.dataset.id);
+    renderTags();
+  });
+}
+
+function renderSwatches() {
+  const st = DATA.styles.find(s => s.id === state.selected);
+  const pid = state.palette || (st ? st.default_palette : "baker_pastel");
+  const p = DATA.palettes[pid];
+  document.getElementById("swatchRow").innerHTML = p ? (p.series||[]).slice(0,8).map(hx => `<span class="swatch" style="background:${hx}" title="${hx}"></span>`).join("") : "";
+}
+
+function updateSidebar() {
+  const st = DATA.styles.find(s => s.id === state.selected);
+  if (!st) return;
+  document.getElementById("selTitle").textContent = `#${st.order} ${styleName(st)}`;
+  document.getElementById("selSub").textContent = `${st.id} · ${st.reference}`;
+  renderSwatches();
+  updatePrompt();
+}
+
+function updatePrompt() {
+  const st = DATA.styles.find(s => s.id === state.selected);
+  const pal = state.palette || (st ? st.default_palette : "baker_pastel");
+  const ov = state.overlays.size ? Array.from(state.overlays).join(",") : "none";
+  const bg = state.bg === "style_default" ? (st ? st.bg_color : "#FFFFFF") : state.bg;
+  let txt = "";
+  if (state.codeMode === "agent") {
+    txt = lang === "zh"
+      ? `使用 pymol-complex-studio 渲染：
+风格: ${state.selected} | 配色: ${pal} | 类型: ${state.ctype} | 布局: ${state.layout} | 叠加: ${ov} | 标签: callout_outer | 背景: ${bg} | 导出: png+pse+pml, ${state.dpi}dpi`
+      : `Render with pymol-complex-studio:
+style: ${state.selected} | palette: ${pal} | type: ${state.ctype} | layout: ${state.layout} | overlays: ${ov} | label_mode: callout_outer | bg: ${bg} | export: png+pse+pml, ${state.dpi}dpi`;
+  } else {
+    txt = `$(python scripts/find_pymol.py) scripts/render_complex.py \
+  --input YOUR_COMPLEX.pdb \
+  --style ${state.selected} --palette ${pal} \
+  --type ${state.ctype} --layout ${state.layout} \
+  --overlays ${ov} --label-mode callout_outer \
+  --bg "${bg}" --dpi ${state.dpi} --outdir ./pymol_output`;
+  }
+  document.getElementById("promptBox").value = txt;
+}
+
+function renderSlider() {
+  const rL = (DATA.results[state.ctype]||{})[state.baL] || {};
+  const rR = (DATA.results[state.ctype]||{})[state.baR] || {};
+  const sL = DATA.styles.find(x => x.id === state.baL);
+  const sR = DATA.styles.find(x => x.id === state.baR);
+  document.getElementById("baImgL").src = rL.image || "";
+  document.getElementById("baImgR").src = rR.image || "";
+  document.getElementById("baTagL").textContent = sL ? styleName(sL) : state.baL;
+  document.getElementById("baTagR").textContent = sR ? styleName(sR) : state.baR;
+  document.getElementById("baTop").style.background = (sL && (sL.bg_color||"").toLowerCase()==="#090d16") ? "#090d16" : "#fff";
+  document.getElementById("baWrap").style.background = (sR && (sR.bg_color||"").toLowerCase()==="#090d16") ? "#090d16" : "#fff";
+}
+
+function renderDemos() {
+  const grid = document.getElementById("demoGrid");
+  const entries = Object.entries(DATA.demos || {}).filter(([, v]) => v && v.image);
+  grid.innerHTML = entries.map(([lid, v]) => `
+    <div class="demo-card">
+      <img src="${v.image}" alt="${lid}" loading="lazy" onclick="window.open('${v.image}','_blank')" />
+      <div class="dcap"><strong>${T().demos[lid] || lid}</strong></div>
+    </div>
+  `).join("");
+}
+
+function openCompare() {
+  const grid = document.getElementById("cmpGrid");
+  grid.innerHTML = Array.from(state.compare).map(id => {
+    const s = DATA.styles.find(x => x.id === id);
+    const res = (DATA.results[state.ctype]||{})[id] || {};
+    return `<div class="cmp-col"><img src="${res.image||''}" /><div class="cap"><strong>#${s.order} ${styleName(s)}</strong><br/><span style="color:var(--muted)">${s.id} · ${s.reference}</span></div></div>`;
+  }).join("");
+  document.getElementById("cmpModal").classList.add("open");
+}
+
+function openDetail(id) {
+  const s = DATA.styles.find(x => x.id === id);
+  const res = (DATA.results[state.ctype]||{})[id] || {};
+  document.getElementById("detTitle").textContent = `#${s.order} ${styleName(s)} (${s.id})`;
+  document.getElementById("detImg").src = res.image || "";
+  document.getElementById("detRef").textContent = s.reference;
+  document.getElementById("detDesc").textContent = styleDesc(s);
+  document.getElementById("detCfg").textContent = JSON.stringify({
+    representation: s.representation,
+    coloring_mode: s.coloring_mode,
+    default_palette: s.default_palette,
+    default_overlays: s.default_overlays,
+    bg_color: s.bg_color,
+    settings: s.settings
+  }, null, 2);
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// 拖动滑块交互
+(function initSlider() {
+  const wrap = document.getElementById("baWrap");
+  const top = document.getElementById("baTop");
+  const handle = document.getElementById("baHandle");
+  let drag = false;
+  function setPct(clientX) {
+    const r = wrap.getBoundingClientRect();
+    const pct = Math.max(2, Math.min(98, ((clientX - r.left) / r.width) * 100));
+    top.style.clipPath = `inset(0 ${100-pct}% 0 0)`;
+    handle.style.left = pct + "%";
+  }
+  wrap.addEventListener("pointerdown", e => { drag = true; wrap.setPointerCapture(e.pointerId); setPct(e.clientX); });
+  wrap.addEventListener("pointermove", e => { if (drag) setPct(e.clientX); });
+  wrap.addEventListener("pointerup", () => { drag = false; });
+})();
+
+function renderAll() {
+  renderStaticText(); renderTags(); renderGrid(); updateSidebar(); renderSlider(); renderDemos();
+}
+
+document.getElementById("langBtn").onclick = () => { lang = lang === "zh" ? "en" : "zh"; localStorage.setItem("pcs_lang", lang); renderAll(); };
+document.getElementById("searchBox").oninput = e => { state.q = e.target.value; renderGrid(); };
+document.getElementById("dpiSel").onchange = e => { state.dpi = e.target.value; updatePrompt(); };
+document.getElementById("tabAgent").onclick = () => {
+  state.codeMode = "agent";
+  document.getElementById("tabAgent").classList.add("active");
+  document.getElementById("tabCli").classList.remove("active");
+  document.getElementById("copyBtn").textContent = T().copyAgent;
+  updatePrompt();
+};
+document.getElementById("tabCli").onclick = () => {
+  state.codeMode = "cli";
+  document.getElementById("tabCli").classList.add("active");
+  document.getElementById("tabAgent").classList.remove("active");
+  document.getElementById("copyBtn").textContent = T().copyCli;
+  updatePrompt();
+};
+document.getElementById("closeCmp").onclick = () => document.getElementById("cmpModal").classList.remove("open");
+document.getElementById("closeDet").onclick = () => document.getElementById("detailModal").classList.remove("open");
+document.getElementById("cmpModal").onclick = e => { if (e.target.id === "cmpModal") e.target.classList.remove("open"); };
+document.getElementById("detailModal").onclick = e => { if (e.target.id === "detailModal") e.target.classList.remove("open"); };
+document.getElementById("copyBtn").onclick = async () => {
+  const val = document.getElementById("promptBox").value;
+  try { await navigator.clipboard.writeText(val); } catch { document.getElementById("promptBox").select(); document.execCommand("copy"); }
+  showToast(T().toastCopied);
+};
+
+renderAll();
+</script>
+</body>
+</html>

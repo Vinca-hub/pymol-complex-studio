@@ -1,0 +1,78 @@
+# pymol-complex-studio（PyMOL 美化作图）
+
+> **面向顶刊标准的 PyMOL 分子对接与复合物美化作图 Skill & CLI 工具箱**。全覆盖 **蛋白-多肽 / 小分子对接 / 抗体-抗原 / 蛋白-蛋白** 四类复合物，内置 **15 种本地实测招牌风格**、**12 套顶刊配色板**、**2D 外环引线零遮挡残基标注**、**多面板主图自动拼接**，每次运行同步导出 **高清 PNG + 可手调 `.pse` + 可复现 `.pml`**。
+
+[English](README.md) · **简体中文**
+
+[![PyMOL](https://img.shields.io/badge/PyMOL-2.5%2B%20%2F%203.x-0b6bcb)](https://pymol.org/)
+[![Styles](https://img.shields.io/badge/实测风格-15%20×%204%20类复合物-137333)](docs/index.html)
+[![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
+
+👉 **[在线中英双语交互风格展台](https://vinca-hub.github.io/pymol-complex-studio/)** ·（[本地文件：`docs/index.html`](docs/index.html)）
+
+![15 种顶刊实测 PyMOL 风格总览](docs/hero_grid.png)
+
+---
+
+## 核心特性
+
+- **4 类复合物自动识别**：蛋白-多肽（`1YCR`）、小分子对接（`1T46`）、抗体-抗原（`1VFB`）、蛋白-蛋白（`1BRS`），自动过滤缓冲液/离子并聚焦多拷贝对称结构中最紧的结合链对。
+- **15 种招牌风格 × 12 套顶刊配色板**：涵盖 Nature 锐利描边、Baker Lab 剪纸哑光、ChimeraX 柔光陶泥、Goodsell 水彩插画、Cell 圆柱螺旋莫兰迪、JMC 药化口袋精绘、YRB 疏水-电荷联合、静电势表面、AlphaFold pLDDT、聚光灯剖面切面、暗黑封面微光与纯黑白钢笔线稿；内置 Okabe-Ito 色盲友好方案。
+- **外环引线式零遮挡残基标注（`smart_labels.py`）**：经本地实测校验的 PyMOL 正交/透视 3D→2D 精确投影（最大误差 ≤ 1.5 px），自动按分子轮廓左右外环分栏排布，2× 超采样抗锯齿折线引导线，双联/四联默认仅在局部放大图上标注；导出的 `.pse` 中仍保留可手工拖动微调的 PyMOL 原生标签。
+- **多面板主图自动拼接**：内置 `single`、`global_inset`（双联）、`triad_openbook`（三联翻书）、`quad_full`（四联主图），自动绘制虚线放大框、面板标号 `a`–`d` 与底部色标图例。
+- **可复现交付**：同步生成高清 PNG、多面板主图、`.pse` 会话、`.pml` 脚本和 `metadata.json`。
+
+![多面板自动拼图实测效果](docs/hero_multipanel.png)
+
+---
+
+## 快速上手
+
+### 1. 作为 AI Agent Skill 使用
+
+将本项目放到对应 Agent 的 skills 目录：
+
+- **Antigravity**：`~/.gemini/config/skills/pymol-complex-studio`（或 `<工作区>/.agents/skills/pymol-complex-studio`）
+- **Claude Code**：`~/.claude/skills/pymol-complex-studio`
+- **Codex**：`~/.codex/skills/pymol-complex-studio`
+
+用浏览器打开 `docs/index.html`（或本地 `assets/panel.html`）浏览并对比风格，点击 **「复制 Agent 定制口令」**，连同你的 `.pdb / .cif` 路径发给 Agent 即可。
+
+### 2. 直接命令行运行（无需 Agent）
+
+```powershell
+# 自动探测本地 PyMOL Python（也可通过环境变量 PYMOL_PYTHON 指定）
+$pymolPy = python scripts/find_pymol.py
+
+& $pymolPy scripts/render_complex.py `
+  --input assets/sample_pdbs/1T46.pdb `
+  --style jmc_medchem_pocket `
+  --layout global_inset `
+  --type ligand `
+  --label-mode callout_outer `
+  --dpi 300 `
+  --outdir ./pymol_output
+```
+
+### 3. 重新生成画廊与 GitHub 展台
+
+```powershell
+& $pymolPy scripts/build_gallery.py
+python scripts/build_showcase.py
+```
+
+---
+
+## 透明性说明
+
+- **APBS 降级披露**：当本机 `apbs` 无法启动（如 Windows 缺 `MSVCR120.dll`）时，自动切换为 `pdb2pqr`（AMBER 部分电荷）+ NumPy 连续库仑静电势 OpenDX 网格，并在 `metadata.json`、面板徽章和底部色标条中明确标注 `coulomb_pqr_fallback`。
+- **AlphaFold pLDDT**：对于晶体结构（非 pLDDT 置信度），`metadata.json` 中 `plddt_is_true` 为 `false`，按 B-factor 连续渐变着色。
+- **抗体 CDR 范围**：自动高亮使用常见 Kabat/Chothia 窗口近似，正式投稿前请结合 ANARCI / IMGT 编号在 `.pse`/`.pml` 中精修。
+
+---
+
+## 致谢与协议
+
+- 样例结构来自公开 **RCSB PDB**：`1YCR`、`1T46`、`1VFB`、`1BRS`。
+- YRB 原子级着色参考 **Hagemans et al. (2015)**, *Front. Mol. Biosci.* 2:56。
+- 采用 [MIT License](LICENSE) 开源。

@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "description": "多面板自动拼图布局模板（基于 Pillow 合成，尺寸按顶刊栏宽与 300/600 DPI 计算）",
+  "journal_widths_cm": {
+    "single_col": 8.5,
+    "one_half_col": 12.5,
+    "double_col": 17.5,
+    "slide_wide": 24.0
+  },
+  "layouts": {
+    "single": {
+      "label": "单图高清",
+      "description": "输出单张高分辨率成图，适合单栏配图或 PPT 插图",
+      "panels": ["overview"],
+      "aspect_ratio": 1.333,
+      "default_width_cm": 12.5,
+      "slots": [
+        { "id": "overview", "label": "", "x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0 }
+      ],
+      "draw_inset_box": false
+    },
+    "global_inset": {
+      "label": "双联 · 总览 + 放大",
+      "description": "Nature/Cell 最经典主图结构：a 整体复合物（带虚线放大框）+ b 口袋/界面局部相互作用特写",
+      "panels": ["overview", "zoom"],
+      "aspect_ratio": 2.05,
+      "default_width_cm": 17.5,
+      "slots": [
+        { "id": "overview", "label": "a", "title": "Overall Complex", "x": 0.0, "y": 0.0, "w": 0.49, "h": 1.0 },
+        { "id": "zoom", "label": "b", "title": "Interface Close-up", "x": 0.51, "y": 0.0, "w": 0.49, "h": 1.0 }
+      ],
+      "draw_inset_box": true
+    },
+    "triad_openbook": {
+      "label": "三联 · 总览 + 翻书双面",
+      "description": "a 整体复合物 + b 受体侧界面足迹 + c 结合伴侣侧界面足迹（Open-book 翻书展开）",
+      "panels": ["overview", "openbook_a", "openbook_b"],
+      "aspect_ratio": 2.2,
+      "default_width_cm": 17.5,
+      "slots": [
+        { "id": "overview", "label": "a", "title": "Complex Overview", "x": 0.0, "y": 0.0, "w": 0.46, "h": 1.0 },
+        { "id": "openbook_a", "label": "b", "title": "Receptor Footprint", "x": 0.48, "y": 0.0, "w": 0.25, "h": 1.0 },
+        { "id": "openbook_b", "label": "c", "title": "Partner Footprint", "x": 0.75, "y": 0.0, "w": 0.25, "h": 1.0 }
+      ],
+      "draw_inset_box": false
+    },
+    "quad_full": {
+      "label": "四联 · 顶刊完整主图",
+      "description": "a 整体复合物 + b 局部相互作用放大 + c 受体界面足迹 + d 结合伴侣界面足迹（Open-book）",
+      "panels": ["overview", "zoom", "openbook_a", "openbook_b"],
+      "aspect_ratio": 1.25,
+      "default_width_cm": 17.5,
+      "slots": [
+        { "id": "overview", "label": "a", "title": "Overall Complex", "x": 0.0, "y": 0.0, "w": 0.49, "h": 0.49 },
+        { "id": "zoom", "label": "b", "title": "Interaction Detail", "x": 0.51, "y": 0.0, "w": 0.49, "h": 0.49 },
+        { "id": "openbook_a", "label": "c", "title": "Receptor Interface", "x": 0.0, "y": 0.51, "w": 0.49, "h": 0.49 },
+        { "id": "openbook_b", "label": "d", "title": "Partner Interface", "x": 0.51, "y": 0.51, "w": 0.49, "h": 0.49 }
+      ],
+      "draw_inset_box": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# 渲染临时与大体积会话输出（仓库保留轻量的 docs/ 展台与核心画廊）
+pymol_output/
+output/
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 保留 _demos 中的展示拼图与 docs/gallery 轻量 WebP，忽略本地中间元数据/重复大图（可由 build_gallery.py 重建）
+assets/gallery/*/*_metadata.json
+assets/gallery/*/*.png
+assets/gallery/_demos/*.pse
+assets/gallery/_demos/*_overview.png
+assets/gallery/_demos/*_zoom.png
+assets/gallery/_demos/*_openbook_*.png
+assets/gallery/_demos/*_metadata.json
+assets/gallery/_demos/*.png

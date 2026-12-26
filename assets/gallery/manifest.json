@@ -1,0 +1,983 @@
+{
+  "generated_at": "2026-12-26 14:29:04",
+  "results": {
+    "peptide": {
+      "nature_crisp": {
+        "ok": true,
+        "image": "gallery/peptide/nature_crisp.png",
+        "elapsed_sec": 3.03,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "baker_rfd": {
+        "ok": true,
+        "image": "gallery/peptide/baker_rfd.png",
+        "elapsed_sec": 2.71,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "chimerax_soft": {
+        "ok": true,
+        "image": "gallery/peptide/chimerax_soft.png",
+        "elapsed_sec": 4.75,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [
+          "ambient_occlusion_discrete"
+        ],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "goodsell": {
+        "ok": true,
+        "image": "gallery/peptide/goodsell.png",
+        "elapsed_sec": 0.35,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "cell_cylindrical": {
+        "ok": true,
+        "image": "gallery/peptide/cell_cylindrical.png",
+        "elapsed_sec": 0.5,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "alabaster_porcelain": {
+        "ok": true,
+        "image": "gallery/peptide/alabaster_porcelain.png",
+        "elapsed_sec": 4.18,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "frosted_glass": {
+        "ok": true,
+        "image": "gallery/peptide/frosted_glass.png",
+        "elapsed_sec": 2.81,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "dark_cover_glow": {
+        "ok": true,
+        "image": "gallery/peptide/dark_cover_glow.png",
+        "elapsed_sec": 3.67,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "glossy_studio": {
+        "ok": true,
+        "image": "gallery/peptide/glossy_studio.png",
+        "elapsed_sec": 2.63,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "jmc_medchem_pocket": {
+        "ok": true,
+        "image": "gallery/peptide/jmc_medchem_pocket.png",
+        "elapsed_sec": 2.85,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "yrb_interface": {
+        "ok": true,
+        "image": "gallery/peptide/yrb_interface.png",
+        "elapsed_sec": 2.41,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "apbs_electrostatic": {
+        "ok": true,
+        "image": "gallery/peptide/apbs_electrostatic.png",
+        "elapsed_sec": 5.82,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": "coulomb_pqr_fallback",
+        "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)",
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "alphafold_plddt": {
+        "ok": true,
+        "image": "gallery/peptide/alphafold_plddt.png",
+        "elapsed_sec": 0.47,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": false,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "spotlight_cutaway": {
+        "ok": true,
+        "image": "gallery/peptide/spotlight_cutaway.png",
+        "elapsed_sec": 2.34,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      },
+      "ink_blueprint": {
+        "ok": true,
+        "image": "gallery/peptide/ink_blueprint.png",
+        "elapsed_sec": 2.95,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "受体链 A (85 aa) · 多肽链 B (13 aa)"
+        ]
+      }
+    },
+    "ligand": {
+      "nature_crisp": {
+        "ok": true,
+        "image": "gallery/ligand/nature_crisp.png",
+        "elapsed_sec": 7.97,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "baker_rfd": {
+        "ok": true,
+        "image": "gallery/ligand/baker_rfd.png",
+        "elapsed_sec": 6.86,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "chimerax_soft": {
+        "ok": true,
+        "image": "gallery/ligand/chimerax_soft.png",
+        "elapsed_sec": 9.65,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [
+          "ambient_occlusion_discrete"
+        ],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "goodsell": {
+        "ok": true,
+        "image": "gallery/ligand/goodsell.png",
+        "elapsed_sec": 0.44,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "cell_cylindrical": {
+        "ok": true,
+        "image": "gallery/ligand/cell_cylindrical.png",
+        "elapsed_sec": 0.7,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "alabaster_porcelain": {
+        "ok": true,
+        "image": "gallery/ligand/alabaster_porcelain.png",
+        "elapsed_sec": 8.07,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "frosted_glass": {
+        "ok": true,
+        "image": "gallery/ligand/frosted_glass.png",
+        "elapsed_sec": 6.15,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "dark_cover_glow": {
+        "ok": true,
+        "image": "gallery/ligand/dark_cover_glow.png",
+        "elapsed_sec": 7.88,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "glossy_studio": {
+        "ok": true,
+        "image": "gallery/ligand/glossy_studio.png",
+        "elapsed_sec": 7.95,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "jmc_medchem_pocket": {
+        "ok": true,
+        "image": "gallery/ligand/jmc_medchem_pocket.png",
+        "elapsed_sec": 11.28,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "yrb_interface": {
+        "ok": true,
+        "image": "gallery/ligand/yrb_interface.png",
+        "elapsed_sec": 6.0,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "apbs_electrostatic": {
+        "ok": true,
+        "image": "gallery/ligand/apbs_electrostatic.png",
+        "elapsed_sec": 32.65,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": "coulomb_pqr_fallback",
+        "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)",
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "alphafold_plddt": {
+        "ok": true,
+        "image": "gallery/ligand/alphafold_plddt.png",
+        "elapsed_sec": 0.76,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": false,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "spotlight_cutaway": {
+        "ok": true,
+        "image": "gallery/ligand/spotlight_cutaway.png",
+        "elapsed_sec": 5.8,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      },
+      "ink_blueprint": {
+        "ok": true,
+        "image": "gallery/ligand/ink_blueprint.png",
+        "elapsed_sec": 7.6,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "自动选定配体: chain=A, resn=STI, resi=3"
+        ]
+      }
+    },
+    "antibody": {
+      "nature_crisp": {
+        "ok": true,
+        "image": "gallery/antibody/nature_crisp.png",
+        "elapsed_sec": 4.63,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "baker_rfd": {
+        "ok": true,
+        "image": "gallery/antibody/baker_rfd.png",
+        "elapsed_sec": 4.27,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "chimerax_soft": {
+        "ok": true,
+        "image": "gallery/antibody/chimerax_soft.png",
+        "elapsed_sec": 9.86,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [
+          "ambient_occlusion_discrete"
+        ],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "goodsell": {
+        "ok": true,
+        "image": "gallery/antibody/goodsell.png",
+        "elapsed_sec": 0.36,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "cell_cylindrical": {
+        "ok": true,
+        "image": "gallery/antibody/cell_cylindrical.png",
+        "elapsed_sec": 0.7,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "alabaster_porcelain": {
+        "ok": true,
+        "image": "gallery/antibody/alabaster_porcelain.png",
+        "elapsed_sec": 9.93,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "frosted_glass": {
+        "ok": true,
+        "image": "gallery/antibody/frosted_glass.png",
+        "elapsed_sec": 6.59,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "dark_cover_glow": {
+        "ok": true,
+        "image": "gallery/antibody/dark_cover_glow.png",
+        "elapsed_sec": 8.81,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "glossy_studio": {
+        "ok": true,
+        "image": "gallery/antibody/glossy_studio.png",
+        "elapsed_sec": 5.06,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "jmc_medchem_pocket": {
+        "ok": true,
+        "image": "gallery/antibody/jmc_medchem_pocket.png",
+        "elapsed_sec": 4.35,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "yrb_interface": {
+        "ok": true,
+        "image": "gallery/antibody/yrb_interface.png",
+        "elapsed_sec": 4.34,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "apbs_electrostatic": {
+        "ok": true,
+        "image": "gallery/antibody/apbs_electrostatic.png",
+        "elapsed_sec": 18.78,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": "coulomb_pqr_fallback",
+        "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)",
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "alphafold_plddt": {
+        "ok": true,
+        "image": "gallery/antibody/alphafold_plddt.png",
+        "elapsed_sec": 0.71,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": true,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "spotlight_cutaway": {
+        "ok": true,
+        "image": "gallery/antibody/spotlight_cutaway.png",
+        "elapsed_sec": 3.98,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      },
+      "ink_blueprint": {
+        "ok": true,
+        "image": "gallery/antibody/ink_blueprint.png",
+        "elapsed_sec": 4.99,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "抗体链 H=['B'] L=['A'] · 抗原链=['C']（CDR 使用 Kabat/Chothia 常见编号窗口近似高亮）"
+        ]
+      }
+    },
+    "ppi": {
+      "nature_crisp": {
+        "ok": true,
+        "image": "gallery/ppi/nature_crisp.png",
+        "elapsed_sec": 3.0,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "baker_rfd": {
+        "ok": true,
+        "image": "gallery/ppi/baker_rfd.png",
+        "elapsed_sec": 2.77,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "chimerax_soft": {
+        "ok": true,
+        "image": "gallery/ppi/chimerax_soft.png",
+        "elapsed_sec": 7.02,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [
+          "ambient_occlusion_discrete"
+        ],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "goodsell": {
+        "ok": true,
+        "image": "gallery/ppi/goodsell.png",
+        "elapsed_sec": 0.5,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "cell_cylindrical": {
+        "ok": true,
+        "image": "gallery/ppi/cell_cylindrical.png",
+        "elapsed_sec": 0.63,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "alabaster_porcelain": {
+        "ok": true,
+        "image": "gallery/ppi/alabaster_porcelain.png",
+        "elapsed_sec": 5.87,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "frosted_glass": {
+        "ok": true,
+        "image": "gallery/ppi/frosted_glass.png",
+        "elapsed_sec": 4.21,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "dark_cover_glow": {
+        "ok": true,
+        "image": "gallery/ppi/dark_cover_glow.png",
+        "elapsed_sec": 5.54,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "glossy_studio": {
+        "ok": true,
+        "image": "gallery/ppi/glossy_studio.png",
+        "elapsed_sec": 3.12,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "jmc_medchem_pocket": {
+        "ok": true,
+        "image": "gallery/ppi/jmc_medchem_pocket.png",
+        "elapsed_sec": 2.97,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "yrb_interface": {
+        "ok": true,
+        "image": "gallery/ppi/yrb_interface.png",
+        "elapsed_sec": 2.85,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "apbs_electrostatic": {
+        "ok": true,
+        "image": "gallery/ppi/apbs_electrostatic.png",
+        "elapsed_sec": 7.76,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": "coulomb_pqr_fallback",
+        "electrostatics_fallback": "apbs exit=0xc0000135 (可能缺少系统运行库 MSVCR120.dll)",
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "alphafold_plddt": {
+        "ok": true,
+        "image": "gallery/ppi/alphafold_plddt.png",
+        "elapsed_sec": 0.67,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": false,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "spotlight_cutaway": {
+        "ok": true,
+        "image": "gallery/ppi/spotlight_cutaway.png",
+        "elapsed_sec": 2.19,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      },
+      "ink_blueprint": {
+        "ok": true,
+        "image": "gallery/ppi/ink_blueprint.png",
+        "elapsed_sec": 3.19,
+        "pymol_version": "3.0.3",
+        "pse_exists": true,
+        "pml_exists": true,
+        "skipped_settings": [],
+        "electrostatics_method": null,
+        "electrostatics_fallback": null,
+        "plddt_is_true": null,
+        "notes": [
+          "检测到 6 条蛋白链（可能含多套生物单元/对称拷贝），已自动聚焦接触最紧的链对 B 与 E；可用 --keep-all-chains 保留全部。",
+          "蛋白-蛋白互作对: B (110 aa) ↔ E (86 aa)"
+        ]
+      }
+    }
+  },
+  "samples": {
+    "peptide": {
+      "pdb": "1YCR.pdb",
+      "label": "MDM2–p53 (1YCR)"
+    },
+    "ligand": {
+      "pdb": "1T46.pdb",
+      "label": "c-Kit–Imatinib (1T46)"
+    },
+    "antibody": {
+      "pdb": "1VFB.pdb",
+      "label": "D1.3 Fv–Lysozyme (1VFB)"
+    },
+    "ppi": {
+      "pdb": "1BRS.pdb",
+      "label": "Barnase–Barstar (1BRS)"
+    }
+  },
+  "multipanel_demos": {
+    "global_inset": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/demo_global_inset_panel_global_inset.png",
+      "pse": "assets/gallery/_demos/demo_global_inset.pse",
+      "pml": "assets/gallery/_demos/demo_global_inset.pml",
+      "pse_reload_ok": true,
+      "pse_atoms": 4813,
+      "elapsed_sec": 59.42
+    },
+    "triad_openbook": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/demo_triad_openbook_panel_triad_openbook.png",
+      "pse": "assets/gallery/_demos/demo_triad_openbook.pse",
+      "pml": "assets/gallery/_demos/demo_triad_openbook.pml",
+      "pse_reload_ok": true,
+      "pse_atoms": 1523,
+      "elapsed_sec": 13.56
+    },
+    "quad_full": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/demo_quad_full_panel_quad_full.png",
+      "pse": "assets/gallery/_demos/demo_quad_full.pse",
+      "pml": "assets/gallery/_demos/demo_quad_full.pml",
+      "pse_reload_ok": true,
+      "pse_atoms": 5518,
+      "elapsed_sec": 24.08
+    }
+  }
+}
