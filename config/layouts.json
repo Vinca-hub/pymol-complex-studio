@@ -57,6 +57,31 @@
         { "id": "openbook_b", "label": "d", "title": "Partner Interface", "x": 0.51, "y": 0.51, "w": 0.49, "h": 0.49 }
       ],
       "draw_inset_box": true
+    },
+    "dual_3d_2d": {
+      "label": "双联 · 3D 结构 + 2D 交互图",
+      "description": "顶刊药物化学/多肽最常用双联：a 3D 结合界面视图 + b 2D 相互作用平面图（同步导出矢量 SVG）",
+      "panels": ["overview", "diagram2d"],
+      "aspect_ratio": 2.05,
+      "default_width_cm": 17.5,
+      "slots": [
+        { "id": "overview", "label": "a", "title": "3D Binding View", "x": 0.0, "y": 0.0, "w": 0.49, "h": 1.0 },
+        { "id": "diagram2d", "label": "b", "title": "2D Interaction Map", "x": 0.51, "y": 0.0, "w": 0.49, "h": 1.0 }
+      ],
+      "draw_inset_box": false
+    },
+    "triad_3d_2d": {
+      "label": "三联 · 3D 总览 + 3D 特写 + 2D 图",
+      "description": "论文主力三联组合：a 3D 整体复合物 + b 3D 口袋特写 + c 2D 相互作用图",
+      "panels": ["overview", "zoom", "diagram2d"],
+      "aspect_ratio": 2.45,
+      "default_width_cm": 19.5,
+      "slots": [
+        { "id": "overview", "label": "a", "title": "3D Overview", "x": 0.0, "y": 0.0, "w": 0.30, "h": 1.0 },
+        { "id": "zoom", "label": "b", "title": "3D Close-up", "x": 0.315, "y": 0.0, "w": 0.325, "h": 1.0 },
+        { "id": "diagram2d", "label": "c", "title": "2D Interaction Map", "x": 0.655, "y": 0.0, "w": 0.345, "h": 1.0 }
+      ],
+      "draw_inset_box": true
     }
   }
 }

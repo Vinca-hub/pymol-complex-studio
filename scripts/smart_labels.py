@@ -1,12 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-2D 精确投影 + 外环引线式（callout_outer）零遮挡残基标注引擎：
-1. 根据实测校验过的 PyMOL get_view() 矩阵（正交/透视误差 <= 1.5 px），
-   将候选关键残基 CA 3D 坐标精确投影到 2D 像素坐标 (px, py)；
-2. 提取分子前景掩码（支持纯色背景与透明背景），自动沿左右外环留白区分布，
-   按 Y 坐标单调排序避免引导线交叉，并做纵向最小间距松弛防重叠；
-3. 若遇到满屏特写（外环留白不足），自动为标签加半透明柔光底衬胶囊并避让核心区；
-4. 采用 2x 超采样绘制折线引导线（elbow leader）与描边圆点锚点，锐利无锯齿。
+2D 精确投影 + 双模式智能零遮挡残基标注引擎（全样式自定义）：
+- callout_outer : 外环分栏 + 2x 超采样折线引线（默认，绝不遮蛋白核心）
+- capsule_inline: 贴近残基的防碰撞圆角胶囊式（8 方向螺旋候选位点 + AABB 碰撞避让）
+支持自由覆盖：文字色、胶囊背景色、边框色、引线色、字号倍率、标签格式（short/chain/oneletter）
 """
 
 from pathlib import Path
@@ -22,13 +19,7 @@ def project_points(
     width: int,
     height: int,
 ) -> List[Tuple[float, float]]:
-    """
-    将 3D 世界坐标精确投影为 PyMOL ray(width, height) 图像像素坐标 (px, py)。
-    经本地 PyMOL 3.0.3 实测验证：
-      - view[17] > 0 为 orthoscopic=1（正交），深度统一取 -t[2]
-      - view[17] < 0 为 orthoscopic=0（透视），深度逐点取 -pc[2]
-      - 旋转矩阵需转置：pc = R.T @ (p - origin) + t
-    """
+    """将 3D 坐标精确投影为 PyMOL ray(width, height) 像素坐标 (px, py)（误差 <= 1.5 px）。"""
     if not coords:
         return []
     R = np.asarray(view[0:9], dtype=np.float64).reshape(3, 3).T
@@ -52,10 +43,24 @@ def project_points(
     return out
 
 
+def _parse_hex_rgba(hex_str: Optional[str], default: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+    if not hex_str:
+        return default
+    s = hex_str.strip().lower()
+    if s in ("transparent", "none"):
+        return (0, 0, 0, 0)
+    h = s.lstrip("#")
+    if len(h) == 6:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), default[3])
+    if len(h) == 8:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), int(h[6:8], 16))
+    return default
+
+
 def _hex_to_rgb(hex_str: str) -> Tuple[int, int, int]:
-    if not hex_str or hex_str.lower() == "transparent":
+    if not hex_str or hex_str.lower() in ("transparent", "none"):
         return (255, 255, 255)
-    h = hex_str.lstrip("#")
+    h = hex_str.lstrip("#")[:6]
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
@@ -92,16 +97,12 @@ def _fg_mask_from_image(im_rgba: Image.Image, bg_hex: str) -> np.ndarray:
 
 
 def _relax_column_y(items: List[Dict], min_gap: float, y_min: float, y_max: float) -> None:
-    """保证同列标签垂直单调不重叠且不超出画布边界（原地修改 item['box_y']）。"""
     if not items:
         return
     items.sort(key=lambda d: d["ay"])
     for it in items:
         it["cy"] = max(y_min + it["bh"] / 2, min(y_max - it["bh"] / 2, it["ay"]))
-
-    # 多轮双向松弛
     for _ in range(12):
-        # 向下推开
         for i in range(1, len(items)):
             prev, curr = items[i - 1], items[i]
             need = (prev["cy"] + prev["bh"] / 2) + min_gap + curr["bh"] / 2
@@ -109,7 +110,6 @@ def _relax_column_y(items: List[Dict], min_gap: float, y_min: float, y_max: floa
                 shift = need - curr["cy"]
                 curr["cy"] += shift * 0.65
                 prev["cy"] -= shift * 0.35
-        # 边界钳位（从上往回压）
         if items[0]["cy"] - items[0]["bh"] / 2 < y_min:
             items[0]["cy"] = y_min + items[0]["bh"] / 2
         for i in range(1, len(items)):
@@ -117,7 +117,6 @@ def _relax_column_y(items: List[Dict], min_gap: float, y_min: float, y_max: floa
             need = (prev["cy"] + prev["bh"] / 2) + min_gap + curr["bh"] / 2
             if curr["cy"] < need:
                 curr["cy"] = need
-        # 底部钳位并反向推回
         if items[-1]["cy"] + items[-1]["bh"] / 2 > y_max:
             items[-1]["cy"] = y_max - items[-1]["bh"] / 2
         for i in range(len(items) - 2, -1, -1):
@@ -128,21 +127,26 @@ def _relax_column_y(items: List[Dict], min_gap: float, y_min: float, y_max: floa
 
 
 def _row_outer_edges(fg_mask: np.ndarray, y0: int, y1: int, fallback_x0: int, fallback_x1: int) -> Tuple[int, int]:
-    """返回指定垂直高度带 [y0, y1] 内分子的真实最左、最右前景像素 x。"""
-    h, w = fg_mask.shape
+    h, _ = fg_mask.shape
     ya = max(0, min(h - 1, y0))
     yb = max(ya + 1, min(h, y1))
-    band = fg_mask[ya:yb, :]
-    cols = np.where(band.any(axis=0))[0]
+    cols = np.where(fg_mask[ya:yb, :].any(axis=0))[0]
     if cols.size == 0:
         return fallback_x0, fallback_x1
     return int(cols.min()), int(cols.max())
 
 
+def _rect_overlap_area(a: Tuple[float, float, float, float], b: Tuple[float, float, float, float], pad: float = 4.0) -> float:
+    ax0, ay0, ax1, ay1 = a[0] - pad, a[1] - pad, a[2] + pad, a[3] + pad
+    bx0, by0, bx1, by1 = b[0], b[1], b[2], b[3]
+    ox = max(0.0, min(ax1, bx1) - max(ax0, bx0))
+    oy = max(0.0, min(ay1, by1) - max(ay0, by0))
+    return ox * oy
+
+
 def _measure_pill(draw: ImageDraw.ImageDraw, text: str, font, pad_x: int, pad_y: int) -> Tuple[int, int]:
     bb = draw.textbbox((0, 0), text, font=font)
-    tw, th = bb[2] - bb[0], bb[3] - bb[1]
-    return tw + pad_x * 2, th + pad_y * 2
+    return (bb[2] - bb[0]) + pad_x * 2, (bb[3] - bb[1]) + pad_y * 2
 
 
 def annotate_image_with_callouts(
@@ -152,24 +156,37 @@ def annotate_image_with_callouts(
     rect: Optional[Tuple[int, int, int, int]] = None,
     font_size: Optional[int] = None,
     accent_hex: Optional[str] = None,
+    mode: str = "callout_outer",
+    label_style: Optional[Dict] = None,
 ) -> Image.Image:
     """
-    在给定的 RGBA 图像（或其子区域 rect=(x0,y0,x1,y1)）上绘制外环引线式零遮挡残基标签。
-    anchors: [{"text": "Leu54", "px": 320.5, "py": 210.2, "score": 25}, ...]
-             其中 px, py 已映射到 canvas_rgba 坐标系（或 rect 内相对坐标系? 约定为 canvas_rgba 全局坐标！）
+    在 RGBA 画布（或子区域 rect）上绘制零重叠残基标注。
+    mode: "callout_outer"（外环引线式） | "capsule_inline"（贴近残基防碰撞胶囊式）
+    label_style: {
+      "color": "#111827",       # 文字色
+      "bg": "#FFFFFFEE",        # 胶囊底色 / "transparent"
+      "border": "#BCC4CE",      # 边框色 / "none"
+      "line_color": "#343C48",  # 引线与锚点圆点色
+      "scale": 1.0              # 字号倍率
+    }
     """
-    if not anchors:
+    if not anchors or mode == "none":
         return canvas_rgba
 
+    ls = label_style or {}
     rx0, ry0, rx1, ry1 = rect or (0, 0, canvas_rgba.width, canvas_rgba.height)
     rw, rh = max(1, rx1 - rx0), max(1, ry1 - ry0)
     bg_rgb = _hex_to_rgb(bg_hex)
     bg_dark = _is_dark_rgb(bg_rgb)
 
+    scale_mul = float(ls.get("scale") or 1.0)
     if font_size is None:
-        font_size = int(max(15, min(38, round(rw * 0.025))))
-    pad_x = max(7, int(round(font_size * 0.42)))
-    pad_y = max(4, int(round(font_size * 0.24)))
+        font_size = int(max(13, min(46, round(rw * 0.025 * scale_mul))))
+    else:
+        font_size = int(max(12, min(52, round(font_size * scale_mul))))
+
+    pad_x = max(7, int(round(font_size * 0.44)))
+    pad_y = max(4, int(round(font_size * 0.25)))
     edge_margin = max(10, int(round(rw * 0.022)))
     outer_gap = max(14, int(round(rw * 0.032)))
     min_vgap = max(8, int(round(font_size * 0.48)))
@@ -177,20 +194,17 @@ def annotate_image_with_callouts(
     font = _load_font(font_size, bold=True)
     tmp_draw = ImageDraw.Draw(canvas_rgba)
 
-    # 提取当前面板区域的前景掩码
     sub_im = canvas_rgba.crop((rx0, ry0, rx1, ry1))
     fg_mask = _fg_mask_from_image(sub_im, bg_hex)
     ys_all, xs_all = np.where(fg_mask)
     if xs_all.size > 0:
         fx0, fx1 = int(xs_all.min()), int(xs_all.max())
-        fy0, fy1 = int(ys_all.min()), int(ys_all.max())
         mol_cx = 0.5 * (fx0 + fx1)
+        mol_cy = 0.5 * (int(ys_all.min()) + int(ys_all.max()))
     else:
         fx0, fx1 = int(rw * 0.25), int(rw * 0.75)
-        fy0, fy1 = int(rh * 0.2), int(rh * 0.8)
-        mol_cx = 0.5 * rw
+        mol_cx, mol_cy = 0.5 * rw, 0.5 * rh
 
-    # 构建待排布标签列表（过滤跑到子框外的点）
     items: List[Dict] = []
     for a in anchors:
         ax = float(a["px"]) - rx0
@@ -198,137 +212,176 @@ def annotate_image_with_callouts(
         if not (0 <= ax <= rw and 0 <= ay <= rh):
             continue
         bw, bh = _measure_pill(tmp_draw, a["text"], font, pad_x, pad_y)
-        items.append({
-            "text": a["text"],
-            "ax": ax,
-            "ay": ay,
-            "bw": bw,
-            "bh": bh,
-            "score": a.get("score", 0),
-        })
-
+        items.append({"text": a["text"], "ax": ax, "ay": ay, "bw": bw, "bh": bh, "score": a.get("score", 0)})
     if not items:
         return canvas_rgba
 
-    # 左右分栏：按相对分子水平中心分左右，并平衡防止全堆一侧
-    left_col: List[Dict] = []
-    right_col: List[Dict] = []
-    for it in items:
-        if it["ax"] < mol_cx:
-            left_col.append(it)
-        else:
-            right_col.append(it)
+    # 自定义色彩（兼容深浅底默认）
+    def_line = _hex_to_rgb(accent_hex) if accent_hex else ((0, 229, 255) if bg_dark else (52, 60, 72))
+    line_col = _parse_hex_rgba(ls.get("line_color"), (*def_line, 215))
+    halo_col = (10, 14, 22, 230) if bg_dark else (255, 255, 255, 238)
+    pill_fill = _parse_hex_rgba(
+        ls.get("bg"),
+        (14, 20, 32, 220) if bg_dark else (255, 255, 255, 235),
+    )
+    border_raw = (ls.get("border") or "").strip().lower()
+    if border_raw == "none":
+        pill_outline = None
+    elif border_raw:
+        pill_outline = _parse_hex_rgba(ls.get("border"), (*line_col[:3], 210))
+    else:
+        pill_outline = (*line_col[:3], 150) if bg_dark else (180, 188, 200, 220)
+    text_col = _parse_hex_rgba(
+        ls.get("color"),
+        (244, 247, 252, 255) if bg_dark else (22, 26, 32, 255),
+    )
 
-    if len(items) >= 2:
-        if len(left_col) == 0:
-            right_col.sort(key=lambda d: d["ax"])
-            left_col.append(right_col.pop(0))
-        elif len(right_col) == 0:
-            left_col.sort(key=lambda d: d["ax"], reverse=True)
-            right_col.append(left_col.pop(0))
+    all_placed: List[Dict] = []
 
-    # 纵向松弛防重叠（同列按 ay 排序，引导线绝不交叉）
-    y_min = edge_margin
-    y_max = rh - edge_margin
-    _relax_column_y(left_col, min_vgap, y_min, y_max)
-    _relax_column_y(right_col, min_vgap, y_min, y_max)
+    if mode == "capsule_inline":
+        # 贴近残基的胶囊式：在锚点周围 3 圈 × 12 方向螺旋搜索最低碰撞/最小遮挡槽位！
+        items.sort(key=lambda d: d["score"], reverse=True)
+        placed_boxes: List[Tuple[float, float, float, float]] = []
+        angles = [k * (math.pi / 6.0) for k in range(12)]
+        radii = [font_size * 1.45, font_size * 2.55, font_size * 3.75]
 
-    # 判断外环是否有充足空白（按全图最小/最大留白与标签宽比较）
-    left_space = fx0 - edge_margin
-    right_space = (rw - fx1) - edge_margin
-    max_lw = max((it["bw"] for it in left_col), default=0)
-    max_rw = max((it["bw"] for it in right_col), default=0)
-    use_column_align = (left_space >= max_lw + 10) and (right_space >= max_rw + 10)
+        for it in items:
+            ax, ay, bw, bh = it["ax"], it["ay"], it["bw"], it["bh"]
+            # 倾向于向外远离分子中心一点点
+            out_dx, out_dy = ax - mol_cx, ay - mol_cy
+            out_len = max(1e-3, math.hypot(out_dx, out_dy))
+            out_ux, out_uy = out_dx / out_len, out_dy / out_len
 
-    # 为每个标签计算精确外环矩形框 (bx0, by0, bx1, by1) 和引线折点
-    for side, col in (("left", left_col), ("right", right_col)):
-        for it in col:
-            cy = it["cy"]
-            by0 = cy - it["bh"] / 2
-            by1 = cy + it["bh"] / 2
-            # 读取该高度带上的分子真实外缘，使标签紧跟轮廓形成优美外环！
-            row_l, row_r = _row_outer_edges(fg_mask, int(by0 - 4), int(by1 + 4), fx0, fx1)
-            if side == "left":
-                if use_column_align:
-                    # 留白充足：右对齐到统一外列，如 Nature 精修图般工整！
-                    target_right = max(edge_margin + it["bw"], min(row_l - outer_gap, fx0 - outer_gap * 0.55))
-                    bx1 = min(target_right, fx0 - 8)
-                    bx0 = bx1 - it["bw"]
-                    if bx0 < edge_margin:
-                        bx0 = edge_margin
+            best_box = None
+            best_cost = float("inf")
+            for rad in radii:
+                for ang in angles:
+                    cx = ax + math.cos(ang) * (rad + bw * 0.30)
+                    cy = ay + math.sin(ang) * (rad + bh * 0.25)
+                    bx0, by0 = cx - bw / 2, cy - bh / 2
+                    bx1, by1 = bx0 + bw, by0 + bh
+                    if bx0 < edge_margin or bx1 > rw - edge_margin or by0 < edge_margin or by1 > rh - edge_margin:
+                        continue
+                    box = (bx0, by0, bx1, by1)
+                    # 与已放胶囊碰撞重罚
+                    ov_pen = sum(_rect_overlap_area(box, pb, pad=6.0) for pb in placed_boxes) * 50.0
+                    # 与其他残基锚点太近惩罚
+                    anc_pen = 0.0
+                    for ot in items:
+                        if ot is it:
+                            continue
+                        if bx0 - 4 <= ot["ax"] <= bx1 + 4 and by0 - 4 <= ot["ay"] <= by1 + 4:
+                            anc_pen += 8000.0
+                    # 偏好靠近自身前景占比低的空白处
+                    ix0, iy0, ix1, iy1 = max(0, int(bx0)), max(0, int(by0)), min(rw, int(bx1)), min(rh, int(by1))
+                    fg_ratio = float(fg_mask[iy0:iy1, ix0:ix1].mean()) if (ix1 > ix0 and iy1 > iy0) else 0.0
+                    # 轻微外向偏置
+                    align = ((cx - ax) * out_ux + (cy - ay) * out_uy) / max(1.0, rad)
+                    cost = ov_pen + anc_pen + fg_ratio * 220.0 + rad * 1.15 - align * 18.0
+                    if cost < best_cost:
+                        best_cost = cost
+                        best_box = box
+            if best_box is None:
+                cx = max(edge_margin + bw / 2, min(rw - edge_margin - bw / 2, ax + bw * 0.6))
+                cy = max(edge_margin + bh / 2, min(rh - edge_margin - bh / 2, ay - bh * 0.9))
+                best_box = (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
+            placed_boxes.append(best_box)
+            it["box"] = best_box
+            it["side"] = "inline"
+            all_placed.append(it)
+    else:
+        # callout_outer 外环分栏引线式
+        left_col = [it for it in items if it["ax"] < mol_cx]
+        right_col = [it for it in items if it["ax"] >= mol_cx]
+        if len(items) >= 2:
+            if not left_col:
+                right_col.sort(key=lambda d: d["ax"])
+                left_col.append(right_col.pop(0))
+            elif not right_col:
+                left_col.sort(key=lambda d: d["ax"], reverse=True)
+                right_col.append(left_col.pop(0))
+
+        _relax_column_y(left_col, min_vgap, edge_margin, rh - edge_margin)
+        _relax_column_y(right_col, min_vgap, edge_margin, rh - edge_margin)
+
+        left_space = fx0 - edge_margin
+        right_space = (rw - fx1) - edge_margin
+        max_lw = max((it["bw"] for it in left_col), default=0)
+        max_rw = max((it["bw"] for it in right_col), default=0)
+        use_column_align = (left_space >= max_lw + 10) and (right_space >= max_rw + 10)
+
+        for side, col in (("left", left_col), ("right", right_col)):
+            for it in col:
+                cy = it["cy"]
+                by0, by1 = cy - it["bh"] / 2, cy + it["bh"] / 2
+                row_l, row_r = _row_outer_edges(fg_mask, int(by0 - 4), int(by1 + 4), fx0, fx1)
+                if side == "left":
+                    if use_column_align:
+                        target_r = max(edge_margin + it["bw"], min(row_l - outer_gap, fx0 - outer_gap * 0.55))
+                        bx1 = min(target_r, fx0 - 8)
+                        bx0 = max(edge_margin, bx1 - it["bw"])
                         bx1 = bx0 + it["bw"]
+                    else:
+                        bx0, bx1 = edge_margin, edge_margin + it["bw"]
                 else:
-                    # 满屏特写：紧贴左边安全留白，绝不乱飘到中间压配体
-                    bx0 = edge_margin
-                    bx1 = bx0 + it["bw"]
-            else:
-                if use_column_align:
-                    target_left = min(rw - edge_margin - it["bw"], max(row_r + outer_gap, fx1 + outer_gap * 0.55))
-                    bx0 = max(target_left, fx1 + 8)
-                    bx1 = bx0 + it["bw"]
-                    if bx1 > rw - edge_margin:
-                        bx1 = rw - edge_margin
+                    if use_column_align:
+                        target_l = min(rw - edge_margin - it["bw"], max(row_r + outer_gap, fx1 + outer_gap * 0.55))
+                        bx0 = max(target_l, fx1 + 8)
+                        bx1 = min(rw - edge_margin, bx0 + it["bw"])
                         bx0 = bx1 - it["bw"]
-                else:
-                    bx1 = rw - edge_margin
-                    bx0 = bx1 - it["bw"]
-            it["side"] = side
-            it["box"] = (bx0, by0, bx1, by1)
+                    else:
+                        bx1, bx0 = rw - edge_margin, rw - edge_margin - it["bw"]
+                it["side"] = side
+                it["box"] = (bx0, by0, bx1, by1)
+                all_placed.append(it)
 
-    # 2x 超采样绘制优雅折线引导线、小圆点锚点与柔光胶囊底衬
+    # 2x 超采样绘制引线与圆点锚点
     ss = 2
     ov = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
-
-    line_rgb = _hex_to_rgb(accent_hex) if accent_hex else ((0, 229, 255) if bg_dark else (52, 60, 72))
-    line_col = (*line_rgb, 215)
-    halo_col = (10, 14, 22, 230) if bg_dark else (255, 255, 255, 240)
-    pill_fill = (14, 20, 32, 215) if bg_dark else (255, 255, 255, 232)
-    pill_outline = (*line_rgb, 145) if bg_dark else (188, 196, 206, 220)
-    text_col = (244, 247, 252, 255) if bg_dark else (22, 26, 32, 255)
-
     line_w = max(2, int(round(font_size * 0.085 * ss)))
     halo_w = line_w + 2 * ss
-    dot_r = max(4, int(round(font_size * 0.17 * ss)))
+    dot_r = max(4, int(round(font_size * 0.16 * ss)))
     arm_len = max(12, int(round(font_size * 0.65))) * ss
 
-    all_placed = left_col + right_col
-
-    # 先画全部引线和锚点圆点（确保胶囊和文字压在引线上面，更干净）
     for it in all_placed:
         bx0, by0, bx1, by1 = it["box"]
         ax, ay = it["ax"] * ss, it["ay"] * ss
-        cy = (by0 + by1) * 0.5 * ss
-        if it["side"] == "left":
-            end_x = bx1 * ss
-            elbow_x = min(ax - 2 * ss, end_x + arm_len)
-            if elbow_x < end_x:
-                elbow_x = end_x
+        if it["side"] == "inline":
+            cx, cy = (bx0 + bx1) * 0.5 * ss, (by0 + by1) * 0.5 * ss
+            # 从锚点连向胶囊最近边中点
+            pts = [(ax, ay), (cx, cy)]
         else:
-            end_x = bx0 * ss
-            elbow_x = max(ax + 2 * ss, end_x - arm_len)
-            if elbow_x > end_x:
-                elbow_x = end_x
+            cy = (by0 + by1) * 0.5 * ss
+            if it["side"] == "left":
+                end_x = bx1 * ss
+                elbow_x = max(end_x, min(ax - 2 * ss, end_x + arm_len))
+            else:
+                end_x = bx0 * ss
+                elbow_x = min(end_x, max(ax + 2 * ss, end_x - arm_len))
+            pts = [(ax, ay), (elbow_x, cy), (end_x, cy)]
 
-        pts = [(ax, ay), (elbow_x, cy), (end_x, cy)]
-        # 外晕描边（穿越深浅蛋白面时始终清晰！）
         od.line(pts, fill=halo_col, width=halo_w, joint="curve")
         od.line(pts, fill=line_col, width=line_w, joint="curve")
-        # 锚点小圆点（白圈 + 实心芯）
         od.ellipse([ax - dot_r - ss, ay - dot_r - ss, ax + dot_r + ss, ay + dot_r + ss], fill=halo_col)
         od.ellipse([ax - dot_r, ay - dot_r, ax + dot_r, ay + dot_r], fill=line_col)
 
-    # 缩放回 1x 合成引线层
-    ov_1x = ov.resize((rw, rh), Image.LANCZOS)
-    canvas_rgba.alpha_composite(ov_1x, (rx0, ry0))
+    canvas_rgba.alpha_composite(ov.resize((rw, rh), Image.LANCZOS), (rx0, ry0))
 
-    # 再在 1x 上直接画超锐利圆角胶囊和字体（避免字体二次缩放发糊！）
+    # 1x 锐利胶囊与字体
     cdraw = ImageDraw.Draw(canvas_rgba)
-    radius = max(5, int(round(font_size * 0.30)))
+    radius = int(round((pad_y * 2 + font_size) * 0.48)) if mode == "capsule_inline" else max(5, int(round(font_size * 0.30)))
     for it in all_placed:
         bx0, by0, bx1, by1 = it["box"]
         gx0, gy0, gx1, gy1 = rx0 + bx0, ry0 + by0, rx0 + bx1, ry0 + by1
-        cdraw.rounded_rectangle([gx0, gy0, gx1, gy1], radius=radius, fill=pill_fill, outline=pill_outline, width=1)
+        if pill_fill[3] > 0 or pill_outline is not None:
+            cdraw.rounded_rectangle(
+                [gx0, gy0, gx1, gy1],
+                radius=radius,
+                fill=pill_fill if pill_fill[3] > 0 else None,
+                outline=pill_outline,
+                width=max(1, int(round(font_size * 0.06))),
+            )
         bb = cdraw.textbbox((0, 0), it["text"], font=font)
         tx = gx0 + (gx1 - gx0 - (bb[2] - bb[0])) / 2 - bb[0]
         ty = gy0 + (gy1 - gy0 - (bb[3] - bb[1])) / 2 - bb[1]

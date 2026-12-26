@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="750" viewBox="0 0 1000 750">
+<rect width="1000" height="750" fill="#FFFFFF" rx="12"/>
+<rect x="8.0" y="8.0" width="984.0" height="734.0" rx="14.0" fill="none" stroke="#D1D5DB" stroke-width="1.5"/>
+<text x="500.0" y="34.0" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="18.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">1T46 · 2D Interaction Map</text>
+<line x1="305.5" y1="358.7" x2="121.1" y2="307.1" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="305.5" y1="358.7" x2="223.0" y2="181.0" stroke="#9333EA" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5,5"/>
+<line x1="501.7" y1="348.1" x2="528.1" y2="101.7" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="704.7" y1="339.2" x2="830.0" y2="227.1" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="704.7" y1="339.2" x2="890.0" y2="368.1" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="516.7" y1="382.6" x2="834.3" y2="510.0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="540.0" y1="409.3" x2="679.1" y2="610.9" stroke="#B91C1C" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7,4"/>
+<line x1="473.4" y1="445.2" x2="430.7" y2="636.7" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="409.1" y1="406.5" x2="243.3" y2="574.3" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="2,5"/>
+<line x1="410.5" y1="376.7" x2="128.8" y2="453.8" stroke="#9333EA" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5,5"/>
+<rect x="191.3" y="322.9" width="44.0" height="20.0" rx="6.0" fill="#FFFFFF" stroke="#15803D" stroke-width="1.0"/>
+<text x="213.3" y="332.9" fill="#15803D" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8 Å</text>
+<rect x="492.9" y="214.9" width="44.0" height="20.0" rx="6.0" fill="#FFFFFF" stroke="#15803D" stroke-width="1.0"/>
+<text x="514.9" y="224.9" fill="#15803D" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.1 Å</text>
+<rect x="745.4" y="273.1" width="44.0" height="20.0" rx="6.0" fill="#FFFFFF" stroke="#15803D" stroke-width="1.0"/>
+<text x="767.4" y="283.1" fill="#15803D" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.0 Å</text>
+<rect x="775.3" y="343.6" width="44.0" height="20.0" rx="6.0" fill="#FFFFFF" stroke="#15803D" stroke-width="1.0"/>
+<text x="797.3" y="353.6" fill="#15803D" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.2 Å</text>
+<rect x="587.5" y="500.1" width="44.0" height="20.0" rx="6.0" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.0"/>
+<text x="609.5" y="510.1" fill="#B91C1C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.9 Å</text>
+<rect x="304.2" y="480.4" width="44.0" height="20.0" rx="6.0" fill="#FFFFFF" stroke="#15803D" stroke-width="1.0"/>
+<text x="326.2" y="490.4" fill="#15803D" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.0 Å</text>
+<line x1="305.2" y1="314.9" x2="270.9" y2="337.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="305.2" y1="314.9" x2="352.7" y2="312.1" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="270.9" y1="337.6" x2="305.5" y2="358.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="305.5" y1="358.7" x2="343.3" y2="375.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="343.3" y1="375.7" x2="340.0" y2="343.3" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="340.0" y1="343.3" x2="352.7" y2="312.1" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="340.0" y1="343.3" x2="378.1" y2="360.8" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="378.1" y1="360.8" x2="372.2" y2="394.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="378.1" y1="360.8" x2="385.4" y2="328.4" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="372.2" y1="394.6" x2="410.5" y2="376.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="410.5" y1="376.7" x2="448.1" y2="364.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="410.5" y1="376.7" x2="409.1" y2="406.5" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="448.1" y1="364.7" x2="424.1" y2="342.0" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="424.1" y1="342.0" x2="385.4" y2="328.4" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="409.1" y1="406.5" x2="452.3" y2="393.2" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="452.3" y1="393.2" x2="483.9" y2="371.8" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="452.3" y1="393.2" x2="440.8" y2="423.5" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="483.9" y1="371.8" x2="490.9" y2="404.0" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="490.9" y1="404.0" x2="516.2" y2="431.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="490.9" y1="404.0" x2="540.0" y2="409.3" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="516.2" y1="431.6" x2="473.4" y2="445.2" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="473.4" y1="445.2" x2="440.8" y2="423.5" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="440.8" y1="423.5" x2="393.2" y2="431.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="540.0" y1="409.3" x2="516.7" y2="382.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="516.7" y1="382.6" x2="557.1" y2="380.5" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="516.7" y1="382.6" x2="501.7" y2="348.1" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="557.1" y1="380.5" x2="542.7" y2="348.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="557.1" y1="380.5" x2="581.2" y2="406.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="542.7" y1="348.6" x2="585.3" y2="334.2" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="585.3" y1="334.2" x2="586.8" y2="365.3" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="586.8" y1="365.3" x2="622.2" y2="391.3" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="586.8" y1="365.3" x2="626.8" y2="364.5" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="622.2" y1="391.3" x2="581.2" y2="406.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="626.8" y1="364.5" x2="659.7" y2="378.5" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="659.7" y1="378.5" x2="698.1" y2="366.2" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="659.7" y1="378.5" x2="626.5" y2="339.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="698.1" y1="366.2" x2="740.8" y2="365.1" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="740.8" y1="365.1" x2="704.7" y2="339.2" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="704.7" y1="339.2" x2="663.9" y2="351.7" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="704.7" y1="339.2" x2="750.0" y2="338.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="663.9" y1="351.7" x2="626.5" y2="339.6" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="305.5" cy="358.7" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="305.5" y="358.7" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<circle cx="372.2" cy="394.6" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="372.2" y="394.6" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<circle cx="448.1" cy="364.7" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="448.1" y="364.7" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<circle cx="409.1" cy="406.5" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="409.1" y="406.5" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<circle cx="540.0" cy="409.3" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="540.0" y="409.3" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<circle cx="501.7" cy="348.1" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="501.7" y="348.1" fill="#DC2626" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">O</text>
+<circle cx="659.7" cy="378.5" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="659.7" y="378.5" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<circle cx="704.7" cy="339.2" r="10.5" fill="#FFFFFF" stroke="none" stroke-width="1.0"/>
+<text x="704.7" y="339.2" fill="#1D4ED8" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="81.6" y="292.1" width="79.0" height="30.0" rx="15.0" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>
+<text x="121.1" y="307.1" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Cys673</text>
+<rect x="183.5" y="166.0" width="79.0" height="30.0" rx="15.0" fill="#FAF5FF" stroke="#7E22CE" stroke-width="1.8"/>
+<text x="223.0" y="181.0" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Tyr672</text>
+<rect x="488.6" y="86.7" width="79.0" height="30.0" rx="15.0" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.8"/>
+<text x="528.1" y="101.7" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asp810</text>
+<rect x="790.5" y="212.1" width="79.0" height="30.0" rx="15.0" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>
+<text x="830.0" y="227.1" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Ile789</text>
+<rect x="850.5" y="353.1" width="79.0" height="30.0" rx="15.0" fill="#FAF5FF" stroke="#7E22CE" stroke-width="1.8"/>
+<text x="890.0" y="368.1" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">His790</text>
+<line x1="812.5" y1="512.7" x2="806.5" y2="513.4" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="812.4" y1="507.8" x2="806.4" y2="507.2" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="813.4" y1="503.1" x2="807.7" y2="501.2" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="815.4" y1="498.7" x2="810.3" y2="495.6" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="818.4" y1="494.9" x2="814.0" y2="490.7" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="822.1" y1="491.8" x2="818.7" y2="486.8" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="826.4" y1="489.5" x2="824.2" y2="483.9" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="794.8" y="495.0" width="79.0" height="30.0" rx="15.0" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>
+<text x="834.3" y="510.0" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Val654</text>
+<rect x="639.6" y="595.9" width="79.0" height="30.0" rx="15.0" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.8"/>
+<text x="679.1" y="610.9" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Glu640</text>
+<line x1="420.5" y1="617.2" x2="417.7" y2="611.9" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="425.0" y1="615.4" x2="423.4" y2="609.7" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="429.8" y1="614.7" x2="429.5" y2="608.7" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="434.6" y1="615.1" x2="435.7" y2="609.1" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="439.2" y1="616.4" x2="441.5" y2="610.9" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="443.4" y1="618.8" x2="446.9" y2="613.9" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="447.0" y1="622.0" x2="451.5" y2="618.0" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="391.2" y="621.7" width="79.0" height="30.0" rx="15.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+<text x="430.7" y="636.7" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Lys623</text>
+<rect x="203.8" y="559.3" width="79.0" height="30.0" rx="15.0" fill="#F0FDF4" stroke="#15803D" stroke-width="1.8"/>
+<text x="243.3" y="574.3" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Thr670</text>
+<rect x="89.3" y="438.8" width="79.0" height="30.0" rx="15.0" fill="#FAF5FF" stroke="#7E22CE" stroke-width="1.8"/>
+<text x="128.8" y="453.8" fill="#111827" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">Phe811</text>
+<line x1="120.0" y1="716.0" x2="154.0" y2="716.0" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
+<text x="164.0" y="716.0" fill="#4B5563" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">H-bond</text>
+<line x1="310.0" y1="716.0" x2="344.0" y2="716.0" stroke="#B91C1C" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="8,4"/>
+<text x="354.0" y="716.0" fill="#4B5563" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">Salt bridge</text>
+<line x1="500.0" y1="716.0" x2="534.0" y2="716.0" stroke="#9333EA" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5,5"/>
+<text x="544.0" y="716.0" fill="#4B5563" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">π–π stacking</text>
+<line x1="690.0" y1="716.0" x2="724.0" y2="716.0" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2,5"/>
+<text x="734.0" y="716.0" fill="#4B5563" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">Hydrophobic</text>
+</svg>

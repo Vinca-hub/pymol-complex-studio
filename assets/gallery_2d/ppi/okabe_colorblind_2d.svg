@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
+<rect width="960" height="720" fill="#FFFFFF" rx="12"/>
+<rect x="8.0" y="8.0" width="944.0" height="704.0" rx="14.0" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="480.0" y="34.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="18.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Barnase – Barstar (1BRS) · Colorblind-Safe 2D</text>
+<text x="192.0" y="74.0" fill="#475569" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="14.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Partner A</text>
+<text x="768.0" y="74.0" fill="#475569" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="14.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Partner B</text>
+<path d="M 248.0 104.0 C 442.9 104.0, 517.1 504.5, 712.0 504.5" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 165.8 C 442.9 165.8, 517.1 366.0, 712.0 366.0" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 170.8 C 442.9 170.8, 517.1 304.2, 712.0 304.2" fill="none" stroke="#E69F00" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 175.8 C 442.9 175.8, 517.1 376.0, 712.0 376.0" fill="none" stroke="#E69F00" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 170.8 C 442.9 170.8, 517.1 638.0, 712.0 638.0" fill="none" stroke="#D55E00" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="8,4"/>
+<path d="M 248.0 237.5 C 442.9 237.5, 517.1 371.0, 712.0 371.0" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 237.5 C 442.9 237.5, 517.1 304.2, 712.0 304.2" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 304.2 C 442.9 304.2, 517.1 104.0, 712.0 104.0" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 304.2 C 442.9 304.2, 517.1 437.8, 712.0 437.8" fill="none" stroke="#D55E00" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="8,4"/>
+<path d="M 248.0 304.2 C 442.9 304.2, 517.1 571.2, 712.0 571.2" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 366.0 C 442.9 366.0, 517.1 99.0, 712.0 99.0" fill="none" stroke="#E69F00" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 376.0 C 442.9 376.0, 517.1 109.0, 712.0 109.0" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 437.8 C 442.9 437.8, 517.1 437.8, 712.0 437.8" fill="none" stroke="#D55E00" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="8,4"/>
+<path d="M 248.0 504.5 C 442.9 504.5, 517.1 237.5, 712.0 237.5" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 499.5 C 442.9 499.5, 517.1 99.0, 712.0 99.0" fill="none" stroke="#E69F00" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 504.5 C 442.9 504.5, 517.1 170.8, 712.0 170.8" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 504.5 C 442.9 504.5, 517.1 437.8, 712.0 437.8" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 571.2 C 442.9 571.2, 517.1 371.0, 712.0 371.0" fill="none" stroke="#E69F00" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 566.2 C 442.9 566.2, 517.1 432.8, 712.0 432.8" fill="none" stroke="#E69F00" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 576.2 C 442.9 576.2, 517.1 442.8, 712.0 442.8" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 638.0 C 442.9 638.0, 517.1 170.8, 712.0 170.8" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 509.5 C 442.9 509.5, 517.1 109.0, 712.0 109.0" fill="none" stroke="#CC79A7" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="5,5"/>
+<rect x="405.6" y="212.3" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="421.6" y="220.8" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.7</text>
+<rect x="464.0" y="249.1" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="480.0" y="257.6" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.9</text>
+<rect x="522.4" y="493.3" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#D55E00" stroke-width="0.9"/>
+<text x="538.4" y="501.8" fill="#D55E00" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.5</text>
+<rect x="405.6" y="267.9" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="421.6" y="276.4" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.2</text>
+<rect x="464.0" y="270.6" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="480.0" y="279.1" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="522.4" y="153.9" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="538.4" y="162.4" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="405.6" y="334.7" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#D55E00" stroke-width="0.9"/>
+<text x="421.6" y="343.2" fill="#D55E00" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.7</text>
+<rect x="464.0" y="429.2" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="480.0" y="437.8" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.2</text>
+<rect x="522.4" y="178.3" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="538.4" y="186.8" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.2</text>
+<rect x="405.6" y="429.2" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#D55E00" stroke-width="0.9"/>
+<text x="421.6" y="437.7" fill="#D55E00" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.9</text>
+<rect x="464.0" y="362.5" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="480.0" y="371.0" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.3</text>
+<rect x="522.4" y="259.6" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="538.4" y="268.1" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="405.6" y="476.5" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="421.6" y="485.0" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="464.0" y="501.0" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="480.0" y="509.5" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.5</text>
+<rect x="522.4" y="298.5" width="32.0" height="17.0" rx="5.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="0.9"/>
+<text x="538.4" y="307.0" fill="#0072B2" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.2</text>
+<rect x="136.0" y="87.0" width="112.0" height="34.0" rx="17.0" fill="#DCEBF7" stroke="#0072B2" stroke-width="1.8"/>
+<text x="192.0" y="104.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Lys27</text>
+<rect x="136.0" y="153.8" width="112.0" height="34.0" rx="17.0" fill="#DCEBF7" stroke="#0072B2" stroke-width="1.8"/>
+<text x="192.0" y="170.8" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Arg59</text>
+<rect x="136.0" y="220.5" width="112.0" height="34.0" rx="17.0" fill="#FCE4D6" stroke="#D55E00" stroke-width="1.8"/>
+<text x="192.0" y="237.5" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Glu60</text>
+<rect x="136.0" y="287.2" width="112.0" height="34.0" rx="17.0" fill="#DCEBF7" stroke="#0072B2" stroke-width="1.8"/>
+<text x="192.0" y="304.2" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Arg83</text>
+<rect x="136.0" y="354.0" width="112.0" height="34.0" rx="17.0" fill="#DCF2EC" stroke="#009E73" stroke-width="1.8"/>
+<text x="192.0" y="371.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asn84</text>
+<rect x="136.0" y="420.8" width="112.0" height="34.0" rx="17.0" fill="#DCEBF7" stroke="#0072B2" stroke-width="1.8"/>
+<text x="192.0" y="437.8" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Arg87</text>
+<rect x="136.0" y="487.5" width="112.0" height="34.0" rx="17.0" fill="#F6E4EE" stroke="#CC79A7" stroke-width="1.8"/>
+<text x="192.0" y="504.5" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">His102</text>
+<rect x="136.0" y="554.2" width="112.0" height="34.0" rx="17.0" fill="#F6E4EE" stroke="#CC79A7" stroke-width="1.8"/>
+<text x="192.0" y="571.2" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Tyr103</text>
+<rect x="136.0" y="621.0" width="112.0" height="34.0" rx="17.0" fill="#DCF2EC" stroke="#009E73" stroke-width="1.8"/>
+<text x="192.0" y="638.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gln104</text>
+<rect x="712.0" y="87.0" width="112.0" height="34.0" rx="17.0" fill="#F6E4EE" stroke="#CC79A7" stroke-width="1.8"/>
+<text x="768.0" y="104.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Tyr29</text>
+<rect x="712.0" y="153.8" width="112.0" height="34.0" rx="17.0" fill="#FEF4D6" stroke="#E69F00" stroke-width="1.8"/>
+<text x="768.0" y="170.8" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gly31</text>
+<rect x="712.0" y="220.5" width="112.0" height="34.0" rx="17.0" fill="#DCF2EC" stroke="#009E73" stroke-width="1.8"/>
+<text x="768.0" y="237.5" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asn33</text>
+<rect x="712.0" y="287.2" width="112.0" height="34.0" rx="17.0" fill="#FEF4D6" stroke="#E69F00" stroke-width="1.8"/>
+<text x="768.0" y="304.2" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Leu34</text>
+<rect x="712.0" y="354.0" width="112.0" height="34.0" rx="17.0" fill="#FCE4D6" stroke="#D55E00" stroke-width="1.8"/>
+<text x="768.0" y="371.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asp35</text>
+<rect x="712.0" y="420.8" width="112.0" height="34.0" rx="17.0" fill="#FCE4D6" stroke="#D55E00" stroke-width="1.8"/>
+<text x="768.0" y="437.8" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asp39</text>
+<rect x="712.0" y="487.5" width="112.0" height="34.0" rx="17.0" fill="#DCF2EC" stroke="#009E73" stroke-width="1.8"/>
+<text x="768.0" y="504.5" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Thr42</text>
+<rect x="712.0" y="554.2" width="112.0" height="34.0" rx="17.0" fill="#FEF4D6" stroke="#E69F00" stroke-width="1.8"/>
+<text x="768.0" y="571.2" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gly43</text>
+<rect x="712.0" y="621.0" width="112.0" height="34.0" rx="17.0" fill="#FCE4D6" stroke="#D55E00" stroke-width="1.8"/>
+<text x="768.0" y="638.0" fill="#0F172A" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Glu76</text>
+<line x1="100.0" y1="686.0" x2="134.0" y2="686.0" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<text x="144.0" y="686.0" fill="#475569" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">H-bond</text>
+<line x1="290.0" y1="686.0" x2="324.0" y2="686.0" stroke="#D55E00" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="8,4"/>
+<text x="334.0" y="686.0" fill="#475569" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">Salt bridge</text>
+<line x1="480.0" y1="686.0" x2="514.0" y2="686.0" stroke="#CC79A7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5,5"/>
+<text x="524.0" y="686.0" fill="#475569" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">π–π stacking</text>
+<line x1="670.0" y1="686.0" x2="704.0" y2="686.0" stroke="#E69F00" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2,5"/>
+<text x="714.0" y="686.0" fill="#475569" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">Hydrophobic</text>
+</svg>

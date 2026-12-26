@@ -223,6 +223,8 @@ def compose_multi_panel(
     electrostatics_info: Optional[Dict] = None,
     panel_annotations: Optional[Dict[str, List[Dict]]] = None,
     label_accent_hex: Optional[str] = None,
+    label_mode: str = "callout_outer",
+    label_style: Optional[Dict] = None,
 ) -> Path:
     """将多个单视角 PyMOL PNG 拼合为符合顶刊排版的复合主图。"""
     w_cm = float(width_cm or layout_cfg.get("default_width_cm", 17.5))
@@ -293,6 +295,8 @@ def compose_multi_panel(
                 rect=(sx0 + 4, sy0 + top_pad, sx1 - 4, sy1 - 4),
                 font_size=callout_fs,
                 accent_hex=label_accent_hex,
+                mode=label_mode,
+                label_style=label_style,
             )
 
         lbl = slot.get("label", "")

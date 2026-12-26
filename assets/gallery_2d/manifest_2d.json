@@ -1,0 +1,258 @@
+{
+  "results": {
+    "peptide": {
+      "nature_crisp_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/nature_crisp_2d.png",
+        "svg": "gallery_2d/peptide/nature_crisp_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "jmc_ligplot_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/jmc_ligplot_2d.png",
+        "svg": "gallery_2d/peptide/jmc_ligplot_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "baker_pastel_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/baker_pastel_2d.png",
+        "svg": "gallery_2d/peptide/baker_pastel_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "morandi_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/morandi_2d.png",
+        "svg": "gallery_2d/peptide/morandi_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "okabe_colorblind_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/okabe_colorblind_2d.png",
+        "svg": "gallery_2d/peptide/okabe_colorblind_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "dark_cover_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/dark_cover_2d.png",
+        "svg": "gallery_2d/peptide/dark_cover_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "blueprint_cyanotype_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/blueprint_cyanotype_2d.png",
+        "svg": "gallery_2d/peptide/blueprint_cyanotype_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      },
+      "monochrome_ink_2d": {
+        "ok": true,
+        "png": "gallery_2d/peptide/monochrome_ink_2d.png",
+        "svg": "gallery_2d/peptide/monochrome_ink_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 17
+      }
+    },
+    "ligand": {
+      "nature_crisp_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/nature_crisp_2d.png",
+        "svg": "gallery_2d/ligand/nature_crisp_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "jmc_ligplot_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/jmc_ligplot_2d.png",
+        "svg": "gallery_2d/ligand/jmc_ligplot_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "baker_pastel_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/baker_pastel_2d.png",
+        "svg": "gallery_2d/ligand/baker_pastel_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "morandi_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/morandi_2d.png",
+        "svg": "gallery_2d/ligand/morandi_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "okabe_colorblind_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/okabe_colorblind_2d.png",
+        "svg": "gallery_2d/ligand/okabe_colorblind_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "dark_cover_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/dark_cover_2d.png",
+        "svg": "gallery_2d/ligand/dark_cover_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "blueprint_cyanotype_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/blueprint_cyanotype_2d.png",
+        "svg": "gallery_2d/ligand/blueprint_cyanotype_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      },
+      "monochrome_ink_2d": {
+        "ok": true,
+        "png": "gallery_2d/ligand/monochrome_ink_2d.png",
+        "svg": "gallery_2d/ligand/monochrome_ink_2d.svg",
+        "mode": "ligand_2d",
+        "edges": 26
+      }
+    },
+    "antibody": {
+      "nature_crisp_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/nature_crisp_2d.png",
+        "svg": "gallery_2d/antibody/nature_crisp_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "jmc_ligplot_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/jmc_ligplot_2d.png",
+        "svg": "gallery_2d/antibody/jmc_ligplot_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "baker_pastel_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/baker_pastel_2d.png",
+        "svg": "gallery_2d/antibody/baker_pastel_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "morandi_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/morandi_2d.png",
+        "svg": "gallery_2d/antibody/morandi_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "okabe_colorblind_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/okabe_colorblind_2d.png",
+        "svg": "gallery_2d/antibody/okabe_colorblind_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "dark_cover_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/dark_cover_2d.png",
+        "svg": "gallery_2d/antibody/dark_cover_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "blueprint_cyanotype_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/blueprint_cyanotype_2d.png",
+        "svg": "gallery_2d/antibody/blueprint_cyanotype_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      },
+      "monochrome_ink_2d": {
+        "ok": true,
+        "png": "gallery_2d/antibody/monochrome_ink_2d.png",
+        "svg": "gallery_2d/antibody/monochrome_ink_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 14
+      }
+    },
+    "ppi": {
+      "nature_crisp_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/nature_crisp_2d.png",
+        "svg": "gallery_2d/ppi/nature_crisp_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "jmc_ligplot_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/jmc_ligplot_2d.png",
+        "svg": "gallery_2d/ppi/jmc_ligplot_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "baker_pastel_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/baker_pastel_2d.png",
+        "svg": "gallery_2d/ppi/baker_pastel_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "morandi_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/morandi_2d.png",
+        "svg": "gallery_2d/ppi/morandi_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "okabe_colorblind_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/okabe_colorblind_2d.png",
+        "svg": "gallery_2d/ppi/okabe_colorblind_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "dark_cover_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/dark_cover_2d.png",
+        "svg": "gallery_2d/ppi/dark_cover_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "blueprint_cyanotype_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/blueprint_cyanotype_2d.png",
+        "svg": "gallery_2d/ppi/blueprint_cyanotype_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      },
+      "monochrome_ink_2d": {
+        "ok": true,
+        "png": "gallery_2d/ppi/monochrome_ink_2d.png",
+        "svg": "gallery_2d/ppi/monochrome_ink_2d.svg",
+        "mode": "bipartite_2d",
+        "edges": 22
+      }
+    }
+  },
+  "v2_demos": {
+    "v2_capsule_inline": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/v2_capsule_inline.png",
+      "elapsed_sec": 17.18
+    },
+    "v2_custom_colors": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/v2_custom_colors.png",
+      "elapsed_sec": 3.73
+    },
+    "v2_dual_3d_2d": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/v2_dual_3d_2d_panel_dual_3d_2d.png",
+      "elapsed_sec": 37.78
+    },
+    "v2_triad_3d_2d": {
+      "ok": true,
+      "final_figure": "assets/gallery/_demos/v2_triad_3d_2d_panel_triad_3d_2d.png",
+      "elapsed_sec": 14.98
+    }
+  }
+}

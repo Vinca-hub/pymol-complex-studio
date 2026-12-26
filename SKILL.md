@@ -42,6 +42,13 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
      --outdir "./pymol_output"
    ```
 
+   Optional custom role colors & label styling (v2.0):
+   - `--receptor-color "#DCE7F3" --partner-color "#E87A3E" --ligand-color "#2E9E6B"` (`--hotspot-color`, `--cdr-color`, `--epitope-color`)
+   - `--label-mode <callout_outer|capsule_inline|native|none>` (outer elbow leaders vs inline collision-avoiding capsules)
+   - `--label-format <short|chain|oneletter>` (`Leu54` / `Leu54(A)` / `L54`)
+   - `--label-color "#0F172A" --label-bg "#FEF3C7EE" --label-border "#D97706" --label-line-color "#B45309" --label-size 1.0`
+   - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d>` (dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)
+
    Optional manual role flags:
    - `--receptor A --partner B` (peptide / PPI)
    - `--receptor A --ligand STI` (small-molecule docking)

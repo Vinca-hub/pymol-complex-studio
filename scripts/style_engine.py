@@ -297,6 +297,8 @@ def apply_style(
     gallery_mode: bool = False,
     pml_log: Optional[list] = None,
     enable_native_labels: bool = True,
+    role_overrides: Optional[Dict[str, str]] = None,
+    label_format: str = "short",
 ) -> Dict:
     """将完整风格 + 配色 + 角色表征 + 相互作用叠加层应用到当前 PyMOL 对象。"""
     settings = dict(style_cfg.get("settings", {}))
@@ -330,7 +332,14 @@ def apply_style(
         pml_log.extend([f"hide everything, {obj_name}", f"remove ({obj_name}) and solvent"])
 
     skipped_settings = safe_set_settings(cmd, settings, pml_log)
-    roles = palette_cfg.get("roles", {})
+    roles = dict(palette_cfg.get("roles", {}))
+    if role_overrides:
+        for rk, rv in role_overrides.items():
+            if rv and isinstance(rv, str) and rv.startswith("#"):
+                roles[rk] = rv
+                if rk == "partner":
+                    roles["peptide"] = rv
+                    roles["antigen"] = rv
     cmap = register_palette(cmd, roles, pml_log)
 
     # 截断面颜色
@@ -673,6 +682,7 @@ def apply_style(
         bg_is_dark=bg_is_dark,
         pml_log=pml_log,
         enable_native_labels=enable_native_labels,
+        label_format=label_format,
     )
 
     return {

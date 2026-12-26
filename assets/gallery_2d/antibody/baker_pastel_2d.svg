@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
+<rect width="960" height="720" fill="#FDFBF7" rx="12"/>
+<rect x="8.0" y="8.0" width="944.0" height="704.0" rx="14.0" fill="none" stroke="#E5D8C0" stroke-width="1.5"/>
+<text x="480.0" y="34.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="18.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">D1.3 Fv – Lysozyme (1VFB) · Baker Pastel 2D</text>
+<text x="192.0" y="74.0" fill="#78716C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="14.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Antibody (H/L)</text>
+<text x="768.0" y="74.0" fill="#78716C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="14.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Antigen</text>
+<path d="M 248.0 104.0 C 442.9 104.0, 517.1 638.0, 712.0 638.0" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 237.5 C 442.9 237.5, 517.1 170.8, 712.0 170.8" fill="none" stroke="#D49A4A" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 237.5 C 442.9 237.5, 517.1 104.0, 712.0 104.0" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 304.2 C 442.9 304.2, 517.1 170.8, 712.0 170.8" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 437.8 C 442.9 437.8, 517.1 571.2, 712.0 571.2" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 504.5 C 442.9 504.5, 517.1 571.2, 712.0 571.2" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 170.8 C 442.9 170.8, 517.1 304.2, 712.0 304.2" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 371.0 C 442.9 371.0, 517.1 371.0, 712.0 371.0" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 571.2 C 442.9 571.2, 517.1 237.5, 712.0 237.5" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 633.0 C 442.9 633.0, 517.1 566.2, 712.0 566.2" fill="none" stroke="#D49A4A" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 633.0 C 442.9 633.0, 517.1 499.5, 712.0 499.5" fill="none" stroke="#D49A4A" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2,5"/>
+<path d="M 248.0 638.0 C 442.9 638.0, 517.1 437.8, 712.0 437.8" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 643.0 C 442.9 643.0, 517.1 509.5, 712.0 509.5" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 248.0 643.0 C 442.9 643.0, 517.1 576.2, 712.0 576.2" fill="none" stroke="#2A6F97" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="405.6" y="251.2" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="421.6" y="259.7" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.4</text>
+<rect x="464.0" y="162.2" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="480.0" y="170.8" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.7</text>
+<rect x="522.4" y="201.2" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="538.4" y="209.7" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="405.6" y="468.2" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="421.6" y="476.7" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="464.0" y="529.4" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="480.0" y="537.9" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.9</text>
+<rect x="522.4" y="256.8" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="538.4" y="265.3" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.5</text>
+<rect x="405.6" y="362.5" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="421.6" y="371.0" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.8</text>
+<rect x="464.0" y="395.9" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="480.0" y="404.4" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.0</text>
+<rect x="522.4" y="487.6" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="538.4" y="496.1" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">2.7</text>
+<rect x="405.6" y="595.6" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="421.6" y="604.1" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.2</text>
+<rect x="464.0" y="601.1" width="32.0" height="17.0" rx="5.0" fill="#FDFBF7" stroke="#2A6F97" stroke-width="0.9"/>
+<text x="480.0" y="609.6" fill="#2A6F97" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">3.0</text>
+<rect x="136.0" y="87.0" width="112.0" height="34.0" rx="17.0" fill="#EAE2F2" stroke="#81669E" stroke-width="1.8"/>
+<text x="192.0" y="104.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">His30</text>
+<rect x="136.0" y="153.8" width="112.0" height="34.0" rx="17.0" fill="#EAE2F2" stroke="#81669E" stroke-width="1.8"/>
+<text x="192.0" y="170.8" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Tyr32</text>
+<rect x="136.0" y="220.5" width="112.0" height="34.0" rx="17.0" fill="#EAE2F2" stroke="#81669E" stroke-width="1.8"/>
+<text x="192.0" y="237.5" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Tyr50</text>
+<rect x="136.0" y="287.2" width="112.0" height="34.0" rx="17.0" fill="#E2EFEC" stroke="#5A928C" stroke-width="1.8"/>
+<text x="192.0" y="304.2" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Thr53</text>
+<rect x="136.0" y="354.0" width="112.0" height="34.0" rx="17.0" fill="#F8E8D0" stroke="#C98D49" stroke-width="1.8"/>
+<text x="192.0" y="371.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gly53</text>
+<rect x="136.0" y="420.8" width="112.0" height="34.0" rx="17.0" fill="#EAE2F2" stroke="#81669E" stroke-width="1.8"/>
+<text x="192.0" y="437.8" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Phe91</text>
+<rect x="136.0" y="487.5" width="112.0" height="34.0" rx="17.0" fill="#E2EFEC" stroke="#5A928C" stroke-width="1.8"/>
+<text x="192.0" y="504.5" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Ser93</text>
+<rect x="136.0" y="554.2" width="112.0" height="34.0" rx="17.0" fill="#F9DFD8" stroke="#D66853" stroke-width="1.8"/>
+<text x="192.0" y="571.2" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asp100</text>
+<rect x="136.0" y="621.0" width="112.0" height="34.0" rx="17.0" fill="#EAE2F2" stroke="#81669E" stroke-width="1.8"/>
+<text x="192.0" y="638.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Tyr101</text>
+<rect x="712.0" y="87.0" width="112.0" height="34.0" rx="17.0" fill="#F9DFD8" stroke="#D66853" stroke-width="1.8"/>
+<text x="768.0" y="104.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asp18</text>
+<rect x="712.0" y="153.8" width="112.0" height="34.0" rx="17.0" fill="#E2EFEC" stroke="#5A928C" stroke-width="1.8"/>
+<text x="768.0" y="170.8" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asn19</text>
+<rect x="712.0" y="220.5" width="112.0" height="34.0" rx="17.0" fill="#F8E8D0" stroke="#C98D49" stroke-width="1.8"/>
+<text x="768.0" y="237.5" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gly22</text>
+<rect x="712.0" y="287.2" width="112.0" height="34.0" rx="17.0" fill="#DCE8F2" stroke="#4F7FA8" stroke-width="1.8"/>
+<text x="768.0" y="304.2" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Lys116</text>
+<rect x="712.0" y="354.0" width="112.0" height="34.0" rx="17.0" fill="#F8E8D0" stroke="#C98D49" stroke-width="1.8"/>
+<text x="768.0" y="371.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gly117</text>
+<rect x="712.0" y="420.8" width="112.0" height="34.0" rx="17.0" fill="#F9DFD8" stroke="#D66853" stroke-width="1.8"/>
+<text x="768.0" y="437.8" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Asp119</text>
+<rect x="712.0" y="487.5" width="112.0" height="34.0" rx="17.0" fill="#F8E8D0" stroke="#C98D49" stroke-width="1.8"/>
+<text x="768.0" y="504.5" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Val120</text>
+<rect x="712.0" y="554.2" width="112.0" height="34.0" rx="17.0" fill="#E2EFEC" stroke="#5A928C" stroke-width="1.8"/>
+<text x="768.0" y="571.2" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Gln121</text>
+<rect x="712.0" y="621.0" width="112.0" height="34.0" rx="17.0" fill="#F8E8D0" stroke="#C98D49" stroke-width="1.8"/>
+<text x="768.0" y="638.0" fill="#2D2A26" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="bold" text-anchor="middle" dominant-baseline="central">Leu129</text>
+<line x1="100.0" y1="686.0" x2="134.0" y2="686.0" stroke="#2A6F97" stroke-width="2.2" stroke-linecap="round"/>
+<text x="144.0" y="686.0" fill="#78716C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">H-bond</text>
+<line x1="290.0" y1="686.0" x2="324.0" y2="686.0" stroke="#C8553D" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="8,4"/>
+<text x="334.0" y="686.0" fill="#78716C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">Salt bridge</text>
+<line x1="480.0" y1="686.0" x2="514.0" y2="686.0" stroke="#7B5EA7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5,5"/>
+<text x="524.0" y="686.0" fill="#78716C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">π–π stacking</text>
+<line x1="670.0" y1="686.0" x2="704.0" y2="686.0" stroke="#D49A4A" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2,5"/>
+<text x="714.0" y="686.0" fill="#78716C" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="13.0" font-weight="normal" text-anchor="start" dominant-baseline="central">Hydrophobic</text>
+</svg>

@@ -147,14 +147,22 @@ def color_heteroatoms(cmd, selection: str, pml_log: Optional[list] = None) -> No
                 pml_log.append(f"color {cname}, {sel}")
 
 
+ONE_LETTER = {
+    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q", "GLU": "E",
+    "GLY": "G", "HIS": "H", "ILE": "I", "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F",
+    "PRO": "P", "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
+}
+
+
 def select_label_candidates(
     cmd,
     rec_sel: str,
     par_sel: str,
     max_labels: int = 5,
     cutoff: float = 4.5,
+    label_format: str = "short",
 ) -> List[Dict]:
-    """挑选关键界面接触残基（做 3D 间距 >= 7.5 Å 与序列间隔 >= 3 过滤），返回简洁名 'Leu54' 与 3D CA 坐标。"""
+    """挑选关键界面接触残基（做 3D 间距 >= 7.5 Å 与序列间隔 >= 3 过滤），支持 short/chain/oneletter 格式。"""
     candidates = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=cutoff, top_k=18)
     picked: List[Dict] = []
     picked_coords: List[Tuple[float, float, float]] = []
@@ -169,7 +177,13 @@ def select_label_candidates(
         pos = tuple(float(v) for v in m.atom[0].coord)
         if any(_dist(pos, pc) < 7.5 for pc in picked_coords):
             continue
-        text = f"{rn.capitalize()}{ri}"
+        rn_u = rn.upper()
+        if label_format == "oneletter":
+            text = f"{ONE_LETTER.get(rn_u, rn_u[:1])}{ri}"
+        elif label_format == "chain" and ch and ch != "_":
+            text = f"{rn.capitalize()}{ri}({ch})"
+        else:
+            text = f"{rn.capitalize()}{ri}"
         picked.append({
             "text": text,
             "chain": ch,
@@ -195,6 +209,7 @@ def apply_overlays(
     bg_is_dark: bool = False,
     pml_log: Optional[list] = None,
     enable_native_labels: bool = True,
+    label_format: str = "short",
 ) -> Dict:
     """绘制选定的相互作用与标签叠加层，返回统计、候选 2D 锚点与创建的命名选择集。"""
     stats = {
@@ -389,9 +404,9 @@ def apply_overlays(
     if pml_log is not None:
         pml_log.append("hide labels, all")
 
-    # 6. 精简残基标签（记录 3D CA 锚点供 2D 外环引线引擎使用；仅当 enable_native_labels=True 时写 PyMOL 原生标签供 .pse 手工微调）
+    # 6. 精简残基标签（记录 3D CA 锚点供 2D 外环引线/胶囊引擎使用；仅当 enable_native_labels=True 时写 PyMOL 原生标签供 .pse 手工微调）
     if "labels" in ov_set:
-        picked = select_label_candidates(cmd, rec_sel, par_sel, max_labels=5, cutoff=4.5)
+        picked = select_label_candidates(cmd, rec_sel, par_sel, max_labels=5, cutoff=4.5, label_format=label_format)
         stats["label_candidates"] = picked
         if enable_native_labels and picked:
             sel_parts = [
