@@ -221,11 +221,6 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
   .suite-chip.active {{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }}
   .suite-chip small {{ display:block; color:var(--muted); font-size:10px; }}
 
-  .v2-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }}
-  .v2-card {{ border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#fff; }}
-  .v2-card img {{ width:100%; aspect-ratio:4/3; object-fit:contain; display:block; cursor:zoom-in; background:#fafbfd; }}
-  .v2-card div {{ padding:7px 9px; font-size:11.5px; font-weight:600; color:#334155; }}
-
   .grid-2d {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }}
   .card-2d {{ border:2px solid transparent; border-radius:12px; overflow:hidden; background:#fff; box-shadow:var(--shadow); cursor:pointer; }}
   .card-2d.selected {{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }}
@@ -243,8 +238,9 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
   .thumb {{ position:relative; aspect-ratio:4/3; background:#fff; overflow:hidden; }}
   .thumb.dark {{ background:#090d16; }} .thumb.cyano {{ background:#0d2b45; }}
   .thumb img {{ width:100%; height:100%; object-fit:contain; display:block; }}
-  .badge-l,.badge-r {{ position:absolute; top:6px; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; }}
+  .badge-l,.badge-r,.badge-hot {{ position:absolute; top:6px; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; }}
   .badge-l {{ left:6px; background:rgba(20,25,35,.78); color:#fff; }}
+  .badge-hot {{ left:36px; background:#fef3c7; color:#b45309; border:1px solid #f59e0b66; }}
   .badge-r {{ right:6px; background:var(--ok-bg); color:var(--ok); }}
   .badge-r.warn {{ background:var(--warn-bg); color:var(--warn); }}
   .cbody {{ padding:9px 11px 11px; display:flex; flex-direction:column; gap:3px; flex:1; }}
@@ -309,19 +305,13 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
       <div class="suite-strip" id="suiteStrip"></div>
     </section>
 
-    <!-- 2. v2.0 特色实测：胶囊标注 / 自由取色 / 3D+2D 联拼 -->
-    <section class="box">
-      <div class="box-head"><h3 id="v2Title"></h3></div>
-      <div class="v2-grid" id="v2Grid"></div>
-    </section>
-
-    <!-- 3. 8 套顶刊 2D 相互作用图画廊 -->
+    <!-- 2. 8 套顶刊 2D 相互作用图画廊 -->
     <section class="box">
       <div class="box-head"><h3 id="g2dTitle"></h3></div>
       <div class="grid-2d" id="grid2d"></div>
     </section>
 
-    <!-- 4. 30 种 3D 风格画廊 -->
+    <!-- 3. 30 种 3D 风格画廊（默认全部 30 种，最热门排前） -->
     <div class="group-tabs" id="groupBar"></div>
     <div class="tags-row" id="tagBar"></div>
     <div class="grid" id="styleGrid"></div>
@@ -368,6 +358,7 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
         <select id="labelModeSel">
           <option value="callout_outer">外环引线式</option>
           <option value="capsule_inline">贴近胶囊式</option>
+          <option value="plain_text">纯文字无修饰 (防遮挡)</option>
           <option value="native">PyMOL 原生</option>
           <option value="none">关闭标注</option>
         </select>
@@ -379,10 +370,11 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
       </div>
       <div class="color-grid">
         <div class="cpick"><span>文字色 Text</span><input type="color" id="cLblTxt" value="#161a20" /></div>
-        <div class="cpick"><span>胶囊底色 Fill</span><input type="color" id="cLblBg" value="#ffffff" /></div>
-        <div class="cpick"><span>边框色 Border</span><input type="color" id="cLblBrd" value="#b4bcc8" /></div>
-        <div class="cpick"><span>引线色 Line</span><input type="color" id="cLblLine" value="#343c48" /></div>
+        <div class="cpick" id="wrapLblBg"><span>胶囊底色 Fill</span><input type="color" id="cLblBg" value="#ffffff" /></div>
+        <div class="cpick" id="wrapLblBrd"><span>边框色 Border</span><input type="color" id="cLblBrd" value="#b4bcc8" /></div>
+        <div class="cpick" id="wrapLblLine"><span>引线色 Line</span><input type="color" id="cLblLine" value="#343c48" /></div>
       </div>
+      <div id="plainHint" style="display:none;margin-top:5px;font-size:10.5px;color:var(--muted);">纯文字模式无底色/边框/引线，自动避开结构；仅文字色与字号生效。</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;">
         <span>字号倍率</span>
         <input type="range" id="lblScale" min="0.8" max="1.4" step="0.05" value="1.0" style="flex:1;" />
@@ -412,40 +404,40 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
 const DATA = {data_json};
 const I18N = {{
   zh: {{
-    subTitle:"30 种 3D 风格 × 8 套 2D 矢量图 × 自由取色 × 外环引线/贴近胶囊双模式标注",
+    subTitle:"30 种 3D 风格（热门置顶）× 8 套 2D 矢量图 × 自由取色 × 外环/胶囊/纯文字标注",
     types:[["peptide","多肽 (1YCR)"],["ligand","小分子 (1T46)"],["antibody","抗体 (1VFB)"],["ppi","PPI (1BRS)"]],
-    groups:[["all","全部 (30)"],["material","光影材质"],["geometry","几何表征"],["surface","表面属性"],["specialty","专题场景"],["poster","封面线稿"]],
+    groups:[["all","全部 (30)"],["hot","★ 热门 (8)"],["material","光影材质"],["geometry","几何表征"],["surface","表面属性"],["specialty","专题场景"],["poster","封面线稿"]],
     tags:{{all:"全部",outline:"描边",matte:"哑光",ao:"AO",glossy:"光泽",surface:"表面",functional:"数据映射",transparent:"透明",minimal:"极简",dark:"暗黑",sketch:"线稿"}},
     ov:[["hbonds","氢键"],["saltbridge","盐桥"],["pi_stack","π-π"],["hydrophobic","疏水"],["hotspots","热点"],["labels","残基标签"]],
     layouts:[["single","单图 3D"],["global_inset","双联 3D"],["triad_openbook","三联 翻书"],["quad_full","四联 3D"],["dual_3d_2d","双联 3D+2D"],["triad_3d_2d","三联 3D+2D"]],
     stageTitle:(c,l)=>`实时效果预览 · ${{c}} · ${{l}}`,
     badgeReal:"真实 PyMOL 多面板成图（点击放大）", badgeSingle:"真实 PyMOL 单图（点击放大）", badgeLive:"实时布局联动示意（3D+2D 可实时切换）",
-    v2Title:"v2.0 新功能实测：贴近胶囊标注 · 自由取色 · 3D+2D 联拼主图",
     g2dTitle:"RDKit 出版级 2D 相互作用图画廊（Maestro / LigPlot+ / 接触热图 / 环形弦图 / 化学残基 · 双输出 SVG+PNG）",
     lblLayout:"布局切换（立即预览效果）", lblPalette:"3D 配色板（15 套）", lblStyle2d:"2D 配色皮肤（8 套）", lblMode2d:"2D 图形态 (--mode-2d)",
     modes2d:[["auto","自动推荐（Maestro/化学残基/热图）"],["maestro","Maestro 口袋色带 (小分子)"],["ligplot","经典 LigPlot+ 红睫毛 (小分子)"],["chem_res","RDKit 化学残基 DimPlot (大分子)"],["contact_map","界面接触矩阵热图 (大分子)"],["chord","环形弦图 Chord (大分子)"]],
     tabAgent:"Agent 口令", tabCli:"CLI 命令", copyAgent:"复制 Agent 定制口令", copyCli:"复制 CLI 终端命令",
-    toast:"已复制到剪贴板！", defaultPal:"跟随风格默认",
-    v2Cap:{{v2_capsule_inline:"贴近残基防碰撞胶囊（1T46 琥珀配色）",v2_custom_colors:"自定义冰蓝受体/橙肽/藏青标签(A)",v2_dual_3d_2d:"双联 · 3D 口袋 + RDKit 2D Maestro",v2_triad_3d_2d:"三联 · 3D 总览 + 特写 + RDKit DimPlot"}}
+    toast:"已复制到剪贴板！", defaultPal:"跟随风格默认", hotBadge:"★ 热门",
+    plainHint:"纯文字模式无底色/边框/引线，自动避开结构；仅文字色与字号生效。"
   }},
   en: {{
-    subTitle:"30 3D Styles × 8 2D Vector Maps × Custom Color Pickers × Callout & Capsule Labels",
+    subTitle:"30 3D Styles (Popular First) × 8 2D Vector Maps × Custom Colors × Callout/Capsule/Plain Text",
     types:[["peptide","Peptide (1YCR)"],["ligand","Ligand (1T46)"],["antibody","Antibody (1VFB)"],["ppi","PPI (1BRS)"]],
-    groups:[["all","All (30)"],["material","Material"],["geometry","Geometry"],["surface","Surface/Data"],["specialty","Specialty"],["poster","Cover/Ink"]],
+    groups:[["all","All (30)"],["hot","★ Popular (8)"],["material","Material"],["geometry","Geometry"],["surface","Surface/Data"],["specialty","Specialty"],["poster","Cover/Ink"]],
     tags:{{all:"All",outline:"Outline",matte:"Matte",ao:"AO",glossy:"Glossy",surface:"Surface",functional:"Data Map",transparent:"Glass",minimal:"Minimal",dark:"Dark",sketch:"Sketch"}},
     ov:[["hbonds","H-bonds"],["saltbridge","Salt"],["pi_stack","π-π"],["hydrophobic","Hydroph."],["hotspots","Hotspots"],["labels","Labels"]],
     layouts:[["single","Single 3D"],["global_inset","2-Panel 3D"],["triad_openbook","Open-book"],["quad_full","4-Panel 3D"],["dual_3d_2d","3D + 2D Dual"],["triad_3d_2d","3D + 2D Triad"]],
     stageTitle:(c,l)=>`Live Preview · ${{c}} · ${{l}}`,
     badgeReal:"Real PyMOL Multi-Panel Render (click to zoom)", badgeSingle:"Real PyMOL Single Render (click to zoom)", badgeLive:"Live Linked Mockup (3D + 2D)",
-    v2Title:"v2.0 Highlights: Inline Capsules · Custom Colors · 3D + 2D Composite Figures",
     g2dTitle:"RDKit Publication-Grade 2D Gallery (Maestro / LigPlot+ / Contact Map / Chord / ChemRes · SVG + PNG)",
     lblLayout:"Layout (Instant Preview)", lblPalette:"3D Palette (15 sets)", lblStyle2d:"2D Theme (8 sets)", lblMode2d:"2D Representation (--mode-2d)",
     modes2d:[["auto","Auto (Maestro / ChemRes / Heatmap)"],["maestro","Maestro Pocket Ribbon (ligand)"],["ligplot","Classic LigPlot+ (ligand)"],["chem_res","RDKit ChemRes DimPlot (macro)"],["contact_map","Contact Map Heatmap (macro)"],["chord","Circular Chord Diagram (macro)"]],
     tabAgent:"Agent Prompt", tabCli:"CLI Command", copyAgent:"Copy Agent Prompt", copyCli:"Copy CLI Command",
-    toast:"Copied to clipboard!", defaultPal:"Style default",
-    v2Cap:{{v2_capsule_inline:"Inline Collision-Free Capsules (1T46)",v2_custom_colors:"Custom Receptor/Peptide/Label Colors",v2_dual_3d_2d:"2-Panel · 3D Pocket + RDKit Maestro 2D",v2_triad_3d_2d:"3-Panel · 3D + Close-up + RDKit DimPlot"}}
+    toast:"Copied to clipboard!", defaultPal:"Style default", hotBadge:"★ Top",
+    plainHint:"Plain text has no box, border, or leader and auto-avoids structures; only text color & scale apply."
   }}
 }};
+
+const HOT_IDS = new Set(["nature_crisp","baker_rfd","jmc_medchem_pocket","chimerax_soft","cell_cylindrical","apbs_electrostatic","yrb_interface","alphafold_plddt"]);
 
 let lang = localStorage.getItem("pcs_lang") || (navigator.language.startsWith("zh") ? "zh" : "en");
 let state = {{
@@ -464,8 +456,8 @@ const layLbl = k => (T().layouts.find(x=>x[0]===k)||[k,k])[1];
 
 function renderStatic() {{
   document.getElementById("subTitle").textContent = T().subTitle;
-  document.getElementById("v2Title").textContent = T().v2Title;
   document.getElementById("g2dTitle").textContent = T().g2dTitle;
+  document.getElementById("plainHint").textContent = T().plainHint;
   document.getElementById("lblLayout").textContent = T().lblLayout;
   document.getElementById("lblPalette").textContent = T().lblPalette;
   document.getElementById("lblStyle2d").textContent = T().lblStyle2d;
@@ -554,12 +546,6 @@ function renderStage() {{
   strip.querySelectorAll("button").forEach(b=>b.onclick=()=>{{const v=DATA.suite[b.dataset.k]; state.ctype=v.ctype; state.layout=v.layout; state.selected=v.style; renderAll();}});
 }}
 
-function renderV2() {{
-  document.getElementById("v2Grid").innerHTML = Object.entries(DATA.v2Demos).map(([k,src])=>`
-    <div class="v2-card"><img src="${{src}}" onclick="zoom('${{src}}','${{T().v2Cap[k]||k}}')"/><div>${{T().v2Cap[k]||k}}</div></div>
-  `).join("");
-}}
-
 function render2dGallery() {{
   const map = DATA.results2d[state.ctype] || {{}};
   const g = document.getElementById("grid2d");
@@ -588,14 +574,15 @@ function renderGroups() {{
 
 function renderGrid() {{
   const q = state.q.trim().toLowerCase();
-  const list = DATA.styles.filter(s => (state.group==="all"||s.group===state.group) && (state.tag==="all"||(s.category||[]).includes(state.tag)) && (!q || `${{s.id}} ${{s.name_cn}} ${{s.name_en}} ${{s.summary}}`.toLowerCase().includes(q)));
+  const list = DATA.styles.filter(s => (state.group==="all"||(state.group==="hot"?HOT_IDS.has(s.id):s.group===state.group)) && (state.tag==="all"||(s.category||[]).includes(state.tag)) && (!q || `${{s.id}} ${{s.name_cn}} ${{s.name_en}} ${{s.summary}}`.toLowerCase().includes(q)));
   const g = document.getElementById("styleGrid");
   g.innerHTML = list.map(s=>{{
     const r = ((DATA.results[state.ctype]||{{}})[s.id]) || {{}};
     const bg = (s.bg_color||"").toLowerCase();
     const cls = bg==="#090d16"?"dark":(bg==="#0d2b45"?"cyano":"");
+    const hot = HOT_IDS.has(s.id) ? `<span class="badge-hot">${{T().hotBadge}}</span>` : "";
     return `<div class="card ${{state.selected===s.id?'selected':''}}" data-id="${{s.id}}">
-      <div class="thumb ${{cls}}">${{r.image?`<img src="${{r.image}}" loading="lazy"/>`:""}}<span class="badge-l">#${{s.order}}</span>${{r.ok?`<span class="badge-r ${{r.electrostatics_fallback?'warn':''}}">${{r.electrostatics_fallback?'ESP':'OK'}}</span>`:""}}</div>
+      <div class="thumb ${{cls}}">${{r.image?`<img src="${{r.image}}" loading="lazy"/>`:""}}<span class="badge-l">#${{s.order}}</span>${{hot}}${{r.ok?`<span class="badge-r ${{r.electrostatics_fallback?'warn':''}}">${{r.electrostatics_fallback?'ESP':'OK'}}</span>`:""}}</div>
       <div class="cbody"><h3 class="ctitle">${{sName(s)}}</h3><span class="cid">${{s.id}}</span><p class="cdesc">${{sDesc(s)}}</p></div>
     </div>`;
   }}).join("");
@@ -629,9 +616,11 @@ function updatePrompt() {{
   if (rc.ligand) cliParts.push(`--ligand-color "${{rc.ligand}}"`);
   if (rc.hotspot) cliParts.push(`--hotspot-color "${{rc.hotspot}}"`);
   if (lc.color) cliParts.push(`--label-color "${{lc.color}}"`);
-  if (lc.bg) cliParts.push(`--label-bg "${{lc.bg}}"`);
-  if (lc.border) cliParts.push(`--label-border "${{lc.border}}"`);
-  if (lc.line_color) cliParts.push(`--label-line-color "${{lc.line_color}}"`);
+  if (state.labelMode !== "plain_text") {{
+    if (lc.bg) cliParts.push(`--label-bg "${{lc.bg}}"`);
+    if (lc.border) cliParts.push(`--label-border "${{lc.border}}"`);
+    if (lc.line_color) cliParts.push(`--label-line-color "${{lc.line_color}}"`);
+  }}
   cliParts.push(`--dpi ${{state.dpi}} --outdir ./pymol_output`);
 
   const kv = [
@@ -655,11 +644,16 @@ function zoom(src, title) {{
   document.getElementById("imgModal").classList.add("open");
 }}
 function showToast(m) {{ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }}
-function renderAll() {{ renderStatic(); renderV2(); render2dGallery(); renderGroups(); renderGrid(); updateSidebar(); renderStage(); }}
+function syncLabelUI() {{
+  const isPlain = state.labelMode === "plain_text";
+  ["wrapLblBg","wrapLblBrd","wrapLblLine"].forEach(id=>{{ const el=document.getElementById(id); if(el) el.style.opacity = isPlain ? "0.38" : "1"; }});
+  const ph = document.getElementById("plainHint"); if(ph) ph.style.display = isPlain ? "block" : "none";
+}}
+function renderAll() {{ renderStatic(); render2dGallery(); renderGroups(); renderGrid(); updateSidebar(); renderStage(); syncLabelUI(); }}
 
 document.getElementById("langBtn").onclick = ()=>{{lang=lang==="zh"?"en":"zh"; localStorage.setItem("pcs_lang",lang); renderAll();}};
 document.getElementById("searchBox").oninput = e=>{{state.q=e.target.value; renderGrid();}};
-document.getElementById("labelModeSel").onchange = e=>{{state.labelMode=e.target.value; updatePrompt();}};
+document.getElementById("labelModeSel").onchange = e=>{{state.labelMode=e.target.value; syncLabelUI(); updatePrompt();}};
 document.getElementById("labelFmtSel").onchange = e=>{{state.labelFormat=e.target.value; updatePrompt();}};
 document.getElementById("lblScale").oninput = e=>{{state.labelScale=parseFloat(e.target.value); document.getElementById("lblScaleVal").textContent=state.labelScale.toFixed(2); updatePrompt();}};
 [["cReceptor","receptor"],["cPartner","partner"],["cLigand","ligand"],["cHotspot","hotspot"]].forEach(([id,k])=>document.getElementById(id).oninput=e=>{{state.roleColors[k]=e.target.value; updatePrompt();}});

@@ -44,7 +44,7 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
 
    Optional custom role colors & label styling (v2.0):
    - `--receptor-color "#DCE7F3" --partner-color "#E87A3E" --ligand-color "#2E9E6B"` (`--hotspot-color`, `--cdr-color`, `--epitope-color`)
-   - `--label-mode <callout_outer|capsule_inline|native|none>` (outer elbow leaders vs inline collision-avoiding capsules)
+   - `--label-mode <callout_outer|capsule_inline|plain_text|native|none>` (outer elbow leaders, inline collision-avoiding capsules, bare zero-decoration plain text avoiding structures, or native)
    - `--label-format <short|chain|oneletter>` (`Leu54` / `Leu54(A)` / `L54`)
    - `--label-color "#0F172A" --label-bg "#FEF3C7EE" --label-border "#D97706" --label-line-color "#B45309" --label-size 1.0`
    - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d> --mode-2d <auto|maestro|ligplot|chem_res|contact_map|chord>` (RDKit 2D chemistry for ligand Maestro/LigPlot+ & peptide DimPlot; Contact Map heatmap & Circular Chord for antibody/PPI; dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)

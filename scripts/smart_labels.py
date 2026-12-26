@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-2D 精确投影 + 双模式智能零遮挡残基标注引擎（全样式自定义）：
+2D 精确投影 + 三模式智能零遮挡残基标注引擎（全样式自定义）：
 - callout_outer : 外环分栏 + 2x 超采样折线引线（默认，绝不遮蛋白核心）
-- capsule_inline: 贴近残基的防碰撞圆角胶囊式（8 方向螺旋候选位点 + AABB 碰撞避让）
+- capsule_inline: 贴近残基的防碰撞圆角胶囊式（12 方向螺旋候选位点 + AABB 碰撞避让）
+- plain_text    : 纯文字无修饰防遮挡版（零底色/零边框/零引线/零圆点，24 方向多圈寻找纯空白背景区）
 支持自由覆盖：文字色、胶囊背景色、边框色、引线色、字号倍率、标签格式（short/chain/oneletter）
 """
 
@@ -161,7 +162,7 @@ def annotate_image_with_callouts(
 ) -> Image.Image:
     """
     在 RGBA 画布（或子区域 rect）上绘制零重叠残基标注。
-    mode: "callout_outer"（外环引线式） | "capsule_inline"（贴近残基防碰撞胶囊式）
+    mode: "callout_outer"（外环引线式） | "capsule_inline"（贴近残基防碰撞胶囊式） | "plain_text"（纯文字无修饰防遮挡）
     label_style: {
       "color": "#111827",       # 文字色
       "bg": "#FFFFFFEE",        # 胶囊底色 / "transparent"
@@ -185,8 +186,8 @@ def annotate_image_with_callouts(
     else:
         font_size = int(max(12, min(52, round(font_size * scale_mul))))
 
-    pad_x = max(7, int(round(font_size * 0.44)))
-    pad_y = max(4, int(round(font_size * 0.25)))
+    pad_x = 2 if mode == "plain_text" else max(7, int(round(font_size * 0.44)))
+    pad_y = 2 if mode == "plain_text" else max(4, int(round(font_size * 0.25)))
     edge_margin = max(10, int(round(rw * 0.022)))
     outer_gap = max(14, int(round(rw * 0.032)))
     min_vgap = max(8, int(round(font_size * 0.48)))
@@ -238,7 +239,69 @@ def annotate_image_with_callouts(
 
     all_placed: List[Dict] = []
 
-    if mode == "capsule_inline":
+    if mode == "plain_text":
+        # 纯文字无修饰防遮挡：24 方向 × 10 圈径向螺旋搜索（+ 紧贴空白外沿兜底），确保零底色/零框/零线且不遮挡结构
+        items.sort(key=lambda d: d["score"], reverse=True)
+        placed_boxes: List[Tuple[float, float, float, float]] = []
+        angles = [k * (2.0 * math.pi / 24.0) for k in range(24)]
+        max_r = max(rw, rh) * 0.46
+        step_r = max(14.0, font_size * 0.95)
+        radii = [font_size * 1.15 + i * step_r for i in range(int(max_r / step_r) + 1)]
+
+        # 轻微膨胀前景掩码作为安全缓冲（避免文字紧蹭在蛋白/配体边缘显得拥挤）
+        pad_fg = max(3, int(round(font_size * 0.22)))
+        try:
+            # 用纯 NumPy 最大池化替代 scipy.ndimage 膨胀，零额外依赖
+            padded = np.pad(fg_mask.astype(np.uint8), pad_fg, mode="constant", constant_values=0)
+            fg_buf = np.zeros_like(fg_mask, dtype=np.uint8)
+            for dy in (-pad_fg, 0, pad_fg):
+                for dx in (-pad_fg, 0, pad_fg):
+                    fg_buf |= padded[pad_fg + dy : pad_fg + dy + rh, pad_fg + dx : pad_fg + dx + rw]
+            fg_buf = fg_buf.astype(bool)
+        except Exception:
+            fg_buf = fg_mask
+
+        for it in items:
+            ax, ay, bw, bh = it["ax"], it["ay"], it["bw"], it["bh"]
+            out_dx, out_dy = ax - mol_cx, ay - mol_cy
+            out_len = max(1e-3, math.hypot(out_dx, out_dy))
+            out_ux, out_uy = out_dx / out_len, out_dy / out_len
+
+            best_box = None
+            best_cost = float("inf")
+            for rad in radii:
+                for ang in angles:
+                    cx = ax + math.cos(ang) * (rad + bw * 0.36)
+                    cy = ay + math.sin(ang) * (rad + bh * 0.32)
+                    bx0, by0 = cx - bw / 2, cy - bh / 2
+                    bx1, by1 = bx0 + bw, by0 + bh
+                    if bx0 < edge_margin or bx1 > rw - edge_margin or by0 < edge_margin or by1 > rh - edge_margin:
+                        continue
+                    box = (bx0, by0, bx1, by1)
+                    ov_pen = sum(_rect_overlap_area(box, pb, pad=7.0) for pb in placed_boxes) * 120.0
+                    ix0, iy0, ix1, iy1 = max(0, int(bx0)), max(0, int(by0)), min(rw, int(bx1)), min(rh, int(by1))
+                    fg_hit = float(fg_mask[iy0:iy1, ix0:ix1].mean()) if (ix1 > ix0 and iy1 > iy0) else 0.0
+                    buf_hit = float(fg_buf[iy0:iy1, ix0:ix1].mean()) if (ix1 > ix0 and iy1 > iy0) else 0.0
+                    # 严格优先落在完全纯空白区（fg_hit==0 且 buf_hit==0），其次离锚点越近越好
+                    align = ((cx - ax) * out_ux + (cy - ay) * out_uy) / max(1.0, rad)
+                    cost = ov_pen + fg_hit * 25000.0 + buf_hit * 3500.0 + rad * 1.4 - align * 22.0
+                    if cost < best_cost:
+                        best_cost = cost
+                        best_box = box
+                # 一旦在这一圈找到了完全零遮挡且零文字碰撞的好位置，直接采纳（确保离对应残基尽量近！）
+                if best_box is not None and best_cost < 900.0:
+                    ix0, iy0, ix1, iy1 = max(0, int(best_box[0])), max(0, int(best_box[1])), min(rw, int(best_box[2])), min(rh, int(best_box[3]))
+                    if not fg_mask[iy0:iy1, ix0:ix1].any() and sum(_rect_overlap_area(best_box, pb, pad=7.0) for pb in placed_boxes) == 0.0:
+                        break
+            if best_box is None:
+                cx = max(edge_margin + bw / 2, min(rw - edge_margin - bw / 2, ax + out_ux * font_size * 2.2))
+                cy = max(edge_margin + bh / 2, min(rh - edge_margin - bh / 2, ay + out_uy * font_size * 1.6))
+                best_box = (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
+            placed_boxes.append(best_box)
+            it["box"] = best_box
+            it["side"] = "plain"
+            all_placed.append(it)
+    elif mode == "capsule_inline":
         # 贴近残基的胶囊式：在锚点周围 3 圈 × 12 方向螺旋搜索最低碰撞/最小遮挡槽位！
         items.sort(key=lambda d: d["score"], reverse=True)
         placed_boxes: List[Tuple[float, float, float, float]] = []
@@ -335,46 +398,47 @@ def annotate_image_with_callouts(
                 it["box"] = (bx0, by0, bx1, by1)
                 all_placed.append(it)
 
-    # 2x 超采样绘制引线与圆点锚点
-    ss = 2
-    ov = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
-    od = ImageDraw.Draw(ov)
-    line_w = max(2, int(round(font_size * 0.085 * ss)))
-    halo_w = line_w + 2 * ss
-    dot_r = max(4, int(round(font_size * 0.16 * ss)))
-    arm_len = max(12, int(round(font_size * 0.65))) * ss
+    if mode != "plain_text":
+        # 2x 超采样绘制引线与圆点锚点
+        ss = 2
+        ov = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        line_w = max(2, int(round(font_size * 0.085 * ss)))
+        halo_w = line_w + 2 * ss
+        dot_r = max(4, int(round(font_size * 0.16 * ss)))
+        arm_len = max(12, int(round(font_size * 0.65))) * ss
 
-    for it in all_placed:
-        bx0, by0, bx1, by1 = it["box"]
-        ax, ay = it["ax"] * ss, it["ay"] * ss
-        if it["side"] == "inline":
-            cx, cy = (bx0 + bx1) * 0.5 * ss, (by0 + by1) * 0.5 * ss
-            # 从锚点连向胶囊最近边中点
-            pts = [(ax, ay), (cx, cy)]
-        else:
-            cy = (by0 + by1) * 0.5 * ss
-            if it["side"] == "left":
-                end_x = bx1 * ss
-                elbow_x = max(end_x, min(ax - 2 * ss, end_x + arm_len))
+        for it in all_placed:
+            bx0, by0, bx1, by1 = it["box"]
+            ax, ay = it["ax"] * ss, it["ay"] * ss
+            if it["side"] == "inline":
+                cx, cy = (bx0 + bx1) * 0.5 * ss, (by0 + by1) * 0.5 * ss
+                # 从锚点连向胶囊最近边中点
+                pts = [(ax, ay), (cx, cy)]
             else:
-                end_x = bx0 * ss
-                elbow_x = min(end_x, max(ax + 2 * ss, end_x - arm_len))
-            pts = [(ax, ay), (elbow_x, cy), (end_x, cy)]
+                cy = (by0 + by1) * 0.5 * ss
+                if it["side"] == "left":
+                    end_x = bx1 * ss
+                    elbow_x = max(end_x, min(ax - 2 * ss, end_x + arm_len))
+                else:
+                    end_x = bx0 * ss
+                    elbow_x = min(end_x, max(ax + 2 * ss, end_x - arm_len))
+                pts = [(ax, ay), (elbow_x, cy), (end_x, cy)]
 
-        od.line(pts, fill=halo_col, width=halo_w, joint="curve")
-        od.line(pts, fill=line_col, width=line_w, joint="curve")
-        od.ellipse([ax - dot_r - ss, ay - dot_r - ss, ax + dot_r + ss, ay + dot_r + ss], fill=halo_col)
-        od.ellipse([ax - dot_r, ay - dot_r, ax + dot_r, ay + dot_r], fill=line_col)
+            od.line(pts, fill=halo_col, width=halo_w, joint="curve")
+            od.line(pts, fill=line_col, width=line_w, joint="curve")
+            od.ellipse([ax - dot_r - ss, ay - dot_r - ss, ax + dot_r + ss, ay + dot_r + ss], fill=halo_col)
+            od.ellipse([ax - dot_r, ay - dot_r, ax + dot_r, ay + dot_r], fill=line_col)
 
-    canvas_rgba.alpha_composite(ov.resize((rw, rh), Image.LANCZOS), (rx0, ry0))
+        canvas_rgba.alpha_composite(ov.resize((rw, rh), Image.LANCZOS), (rx0, ry0))
 
-    # 1x 锐利胶囊与字体
+    # 1x 锐利胶囊与字体（plain_text 模式跳过背景框和描边，仅绘制纯净文字）
     cdraw = ImageDraw.Draw(canvas_rgba)
     radius = int(round((pad_y * 2 + font_size) * 0.48)) if mode == "capsule_inline" else max(5, int(round(font_size * 0.30)))
     for it in all_placed:
         bx0, by0, bx1, by1 = it["box"]
         gx0, gy0, gx1, gy1 = rx0 + bx0, ry0 + by0, rx0 + bx1, ry0 + by1
-        if pill_fill[3] > 0 or pill_outline is not None:
+        if mode != "plain_text" and (pill_fill[3] > 0 or pill_outline is not None):
             cdraw.rounded_rectangle(
                 [gx0, gy0, gx1, gy1],
                 radius=radius,

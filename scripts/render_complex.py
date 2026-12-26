@@ -66,7 +66,7 @@ def parse_args():
     p.add_argument("--cdr-color", dest="cdr_color", default=None, help="自定义抗体 CDR Hex 色")
     p.add_argument("--epitope-color", dest="epitope_color", default=None, help="自定义抗原表位 Hex 色")
     # 全自定义标注参数
-    p.add_argument("--label-mode", dest="label_mode", default="callout_outer", choices=["callout_outer", "capsule_inline", "native", "none"])
+    p.add_argument("--label-mode", dest="label_mode", default="callout_outer", choices=["callout_outer", "capsule_inline", "plain_text", "native", "none"])
     p.add_argument("--label-panels", dest="label_panels", default=None, help="多面板中需标字的面板ID（逗号分隔）")
     p.add_argument("--label-format", dest="label_format", default="short", choices=["short", "chain", "oneletter"])
     p.add_argument("--label-color", dest="label_color", default=None, help="自定义标签文字色 Hex")
@@ -148,7 +148,7 @@ def render_one(args) -> dict:
         label_target_panels = {"overview"}
 
     use_native_for_png = (label_mode == "native")
-    use_2d_overlay_for_png = label_mode in ("callout_outer", "capsule_inline")
+    use_2d_overlay_for_png = label_mode in ("callout_outer", "capsule_inline", "plain_text")
     want_2d = bool(getattr(args, "diagram_2d", False)) or ("diagram2d" in layout_cfg["panels"])
     style_2d_id = getattr(args, "style_2d", None) or AUTO_2D_STYLE.get(style_id, "nature_crisp_2d")
 
