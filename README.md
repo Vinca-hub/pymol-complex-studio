@@ -1,6 +1,6 @@
 # pymol-complex-studio
 
-> **Publication-ready PyMOL beautification & multi-panel figure toolkit** for AI coding agents and command-line structural biologists. Covers **protein–peptide**, **small-molecule docking**, **antibody–antigen**, and **protein–protein** complexes with **15 verified top-journal styles**, **12 curated palettes**, **zero-overlap outer callout labels**, and full **PNG + `.pse` + `.pml`** exports.
+> **Publication-ready PyMOL beautification & multi-panel figure toolkit** for AI coding agents and command-line structural biologists. Covers **protein–peptide**, **small-molecule docking**, **antibody–antigen**, and **protein–protein** complexes with **30 verified 3D styles**, **8 matching 2D interaction styles**, **15 curated palettes**, **zero-overlap outer callout / capsule labels**, and full **PNG + SVG + `.pse` + `.pml`** exports.
 
 **English** · [简体中文](README_CN.md)
 

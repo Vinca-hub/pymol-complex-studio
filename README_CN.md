@@ -1,6 +1,6 @@
 # pymol-complex-studio（PyMOL 美化作图）
 
-> **面向顶刊标准的 PyMOL 分子对接与复合物美化作图 Skill & CLI 工具箱**。全覆盖 **蛋白-多肽 / 小分子对接 / 抗体-抗原 / 蛋白-蛋白** 四类复合物，内置 **15 种本地实测招牌风格**、**12 套顶刊配色板**、**2D 外环引线零遮挡残基标注**、**多面板主图自动拼接**，每次运行同步导出 **高清 PNG + 可手调 `.pse` + 可复现 `.pml`**。
+> **面向顶刊标准的 PyMOL 分子对接与复合物美化作图 Skill & CLI 工具箱**。全覆盖 **蛋白-多肽 / 小分子对接 / 抗体-抗原 / 蛋白-蛋白** 四类复合物，内置 **30 种本地实测 3D 风格 + 8 套 2D 相互作用图风格**、**15 套顶刊配色板**、**外环引线 / 防碰撞胶囊残基标注**、**自由取色**、**多面板主图自动拼接**，每次运行同步导出 **高清 PNG + 矢量 SVG + 可手调 `.pse` + 可复现 `.pml`**。
 
 [English](README.md) · **简体中文**
 
@@ -39,7 +39,7 @@
 - **Claude Code**：`~/.claude/skills/pymol-complex-studio`
 - **Codex**：`~/.codex/skills/pymol-complex-studio`
 
-用浏览器打开 `docs/index.html`（或本地 `assets/panel.html`）浏览并对比风格，点击 **「复制 Agent 定制口令」**，连同你的 `.pdb / .cif` 路径发给 Agent 即可。
+用浏览器打开 `docs/index.html` 浏览并对比风格，点击 **「复制 Agent 定制口令」**，连同你的 `.pdb / .cif` 路径发给 Agent 即可。
 
 ### 2. 直接命令行运行（无需 Agent）
 

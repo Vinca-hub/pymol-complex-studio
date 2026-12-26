@@ -1,8 +1,10 @@
 # PyMOL 顶刊复合物风格指南与参数速查
 
-本指南配套 `config/styles.json`、`config/palettes.json` 与 `config/layouts.json`，适用于 **蛋白-多肽 / 小分子对接 / 抗体-抗原 / 蛋白-蛋白** 四类结构。
+本指南配套 `config/styles.json`（**30 种 3D 风格**）、`config/styles_2d.json`（**8 套 2D 交互图风格**）、`config/palettes.json`（**15 套配色板**）与 `config/layouts.json`（**6 种布局**），适用于 **蛋白-多肽 / 小分子对接 / 抗体-抗原 / 蛋白-蛋白** 四类结构。
 
-## 1. 15 种核心招牌风格速查
+## 1. 首批 15 种核心招牌风格速查
+
+> 说明：下表列出首批 15 种经典预设，完整 **30 种 3D 风格与 8 套 2D 风格** 请以 [config/styles.json](../config/styles.json)、[config/styles_2d.json](../config/styles_2d.json) 或交互展台 [docs/index.html](../docs/index.html) 为准。
 
 | # | 风格 ID | 中文名 | 参考刊物/来源 | 核心技术特征 | 最推荐用途 |
 |---|---|---|---|---|---|

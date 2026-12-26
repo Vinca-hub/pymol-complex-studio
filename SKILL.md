@@ -22,7 +22,7 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
 ## Workflow
 
 1. **Interactive Style Selection (Q&A)**
-   - If the user has **not** picked a style yet, direct them to open `<SKILL_DIR>/docs/index.html` (or `<SKILL_DIR>/assets/panel.html`) in a browser to compare all 15 verified styles and copy a customized prompt. Then confirm in one concise turn per [qa_flow.md](references/qa_flow.md): input PDB/mmCIF & chain roles, style ID, palette/overlays, and layout/DPI.
+   - If the user has **not** picked a style yet, direct them to open `<SKILL_DIR>/docs/index.html` in a browser to compare all 30 verified 3D styles and 8 2D interaction styles and copy a customized prompt. Then confirm in one concise turn per [qa_flow.md](references/qa_flow.md): input PDB/mmCIF & chain roles, style ID, palette/overlays, and layout/DPI.
    - If the user **already pasted a prompt** from the gallery with an input structure, proceed directly to rendering.
 
 2. **Run Unified CLI**
