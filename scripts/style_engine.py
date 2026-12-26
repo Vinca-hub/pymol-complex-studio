@@ -163,6 +163,82 @@ def register_palette(cmd, roles: Dict[str, str], pml_log: Optional[list] = None)
     return cmap
 
 
+EISENBERG_SCALE = {
+    "ILE": 1.38, "PHE": 1.19, "VAL": 1.08, "LEU": 1.06, "TRP": 0.81,
+    "MET": 0.64, "ALA": 0.62, "GLY": 0.48, "CYS": 0.29, "TYR": 0.26,
+    "PRO": 0.12, "THR": -0.05, "SER": -0.18, "HIS": -0.40, "GLU": -0.74,
+    "ASN": -0.78, "GLN": -0.85, "ASP": -0.90, "LYS": -1.50, "ARG": -2.53,
+}
+
+
+def apply_hydrophobicity_eisenberg(cmd, selection: str, pml_log: Optional[list] = None) -> Dict:
+    """内置 Eisenberg (1984) 疏水性标度表面着色：青蓝(亲水) -> 纯白 -> 暖橙(疏水)。"""
+    cols = {
+        "hyd_phi": "#2B7BBA",
+        "hyd_mid": "#F5F5F7",
+        "hyd_pho": "#E67E22",
+    }
+    for cn, hx in cols.items():
+        rgb = _hex_to_rgb(hx)
+        cmd.set_color(cn, list(rgb))
+        if pml_log is not None:
+            pml_log.append(f"set_color {cn}, [{rgb[0]:.4f}, {rgb[1]:.4f}, {rgb[2]:.4f}]")
+    cmd.alter(selection, "b=0.0")
+    for resn, val in EISENBERG_SCALE.items():
+        cmd.alter(f"({selection}) and resn {resn}", f"b={val}")
+    cmd.rebuild()
+    cmd.spectrum("b", "hyd_phi hyd_mid hyd_pho", selection=selection, minimum=-1.6, maximum=1.35)
+    if pml_log is not None:
+        pml_log.append(f"spectrum b, hyd_phi hyd_mid hyd_pho, {selection}, minimum=-1.6, maximum=1.35")
+    return {"scale": "eisenberg_1984", "min": -1.6, "max": 1.35}
+
+
+def apply_pastel_rainbow(cmd, selection: str, pml_log: Optional[list] = None) -> Dict:
+    """定制低饱和 N->C 拓扑彩虹渐变（靛蓝 -> 天青 -> 薄荷 -> 柔黄 -> 珊瑚橙）。"""
+    stops = [
+        ("pr_1", "#4F6D9A"),
+        ("pr_2", "#6CA6C1"),
+        ("pr_3", "#8EC5A5"),
+        ("pr_4", "#E9D48A"),
+        ("pr_5", "#E07A5F"),
+    ]
+    for cn, hx in stops:
+        rgb = _hex_to_rgb(hx)
+        cmd.set_color(cn, list(rgb))
+        if pml_log is not None:
+            pml_log.append(f"set_color {cn}, [{rgb[0]:.4f}, {rgb[1]:.4f}, {rgb[2]:.4f}]")
+    pal = " ".join(cn for cn, _ in stops)
+    cmd.spectrum("count", pal, selection=selection)
+    if pml_log is not None:
+        pml_log.append(f"spectrum count, {pal}, {selection}")
+    return {"mode": "pastel_rainbow"}
+
+
+def apply_putty_bfactor(cmd, selection: str, pml_log: Optional[list] = None) -> Dict:
+    """用管体粗细与低饱和蓝->青->黄->红颜色双编码 B-factor / RMSF。"""
+    model = cmd.get_model(f"({selection}) and name CA")
+    if not model.atom:
+        model = cmd.get_model(selection)
+    bvals = [a.b for a in model.atom] if model.atom else [20.0]
+    bmin, bmax = min(bvals), max(bvals)
+    stops = [
+        ("pt_1", "#2B5B84"),
+        ("pt_2", "#4DBBD5"),
+        ("pt_3", "#F0D264"),
+        ("pt_4", "#D9534F"),
+    ]
+    for cn, hx in stops:
+        rgb = _hex_to_rgb(hx)
+        cmd.set_color(cn, list(rgb))
+        if pml_log is not None:
+            pml_log.append(f"set_color {cn}, [{rgb[0]:.4f}, {rgb[1]:.4f}, {rgb[2]:.4f}]")
+    pal = " ".join(cn for cn, _ in stops)
+    cmd.spectrum("b", pal, selection=selection, minimum=bmin, maximum=bmax)
+    if pml_log is not None:
+        pml_log.append(f"spectrum b, {pal}, {selection}, minimum={bmin:.2f}, maximum={bmax:.2f}")
+    return {"mode": "putty_bfactor", "b_min": round(bmin, 2), "b_max": round(bmax, 2)}
+
+
 def apply_plddt_or_bfactor_coloring(cmd, selection: str, pml_log: Optional[list] = None) -> Dict:
     """智能判断 B-factor 是否为 AlphaFold pLDDT（0-1 或 0-100），并应用官方四段色。"""
     model = cmd.get_model(f"({selection}) and name CA")
@@ -309,6 +385,9 @@ def apply_style(
         "solid_surface_partner_cartoon",
         "cutaway_surface",
         "pocket_detail",
+        "mesh_envelope",
+        "dot_envelope",
+        "cavity_shell",
     )
     use_par_surface = rep in ("surface_focus", "frosted_envelope") and ctype != "ligand"
 
@@ -319,6 +398,63 @@ def apply_style(
             cmd.set("sphere_scale", 1.0, active_all)
         else:
             cmd.set("sphere_scale", float(settings.get("sphere_scale", 0.98)), active_all)
+    elif rep == "putty":
+        cmd.show("cartoon", rec_sel)
+        cmd.cartoon("putty", rec_sel)
+        if ctype == "ligand":
+            cmd.show("sticks", par_sel)
+            cmd.set("stick_radius", 0.19, par_sel)
+        else:
+            cmd.show("cartoon", par_sel)
+            cmd.cartoon("putty", par_sel)
+    elif rep == "minimal_tube":
+        cmd.show("cartoon", active_all)
+        cmd.cartoon("tube", rec_sel)
+        if ctype == "ligand":
+            cmd.hide("cartoon", par_sel)
+            cmd.show("sticks", par_sel)
+            cmd.set("stick_radius", 0.20, par_sel)
+        else:
+            cmd.cartoon("tube", par_sel)
+    elif rep == "fancy_ribbon":
+        cmd.show("cartoon", rec_sel)
+        if ctype == "ligand":
+            cmd.show("sticks", par_sel)
+            cmd.set("stick_radius", 0.19, par_sel)
+        else:
+            cmd.show("cartoon", par_sel)
+            if ctype == "peptide":
+                cmd.show("sticks", f"({par_sel}) and (not name N+O or resn PRO)")
+                cmd.set("stick_radius", 0.12, par_sel)
+    elif rep == "licorice":
+        cmd.show("cartoon", rec_sel)
+        cmd.set("cartoon_transparency", cart_t, rec_sel)
+        cmd.set("stick_ball", 0)
+        if ctype == "ligand":
+            cmd.show("sticks", "role_pocket")
+            cmd.show("sticks", par_sel)
+            cmd.set("stick_radius", 0.18, "role_pocket")
+            cmd.set("stick_radius", 0.24, par_sel)
+        else:
+            cmd.show("sticks", f"byres (({rec_sel}) within 4.5 of ({par_sel}))")
+            cmd.show("sticks", par_sel if ctype == "peptide" else f"byres (({par_sel}) within 4.5 of ({rec_sel}))")
+            cmd.set("stick_radius", 0.22, active_all)
+    elif rep == "ball_and_stick":
+        cmd.show("cartoon", rec_sel)
+        cmd.set("cartoon_transparency", cart_t, rec_sel)
+        cmd.set("stick_ball", 1)
+        cmd.set("stick_ball_ratio", float(settings.get("stick_ball_ratio", 2.15)))
+        if ctype == "ligand":
+            cmd.show("sticks", "role_pocket and (not name N+O or resn PRO)")
+            cmd.show("sticks", par_sel)
+            cmd.set("stick_radius", 0.09, "role_pocket")
+            cmd.set("stick_radius", 0.12, par_sel)
+        else:
+            cmd.show("cartoon", par_sel)
+            cmd.set("cartoon_transparency", min(0.4, cart_t), par_sel)
+            cmd.show("sticks", f"byres (({rec_sel}) within 4.5 of ({par_sel})) and (not name N+O or resn PRO)")
+            cmd.show("sticks", par_sel if ctype == "peptide" else f"byres (({par_sel}) within 4.5 of ({rec_sel})) and (not name N+O or resn PRO)")
+            cmd.set("stick_radius", 0.10, active_all)
     elif rep == "pocket_detail":
         # JMC 药化口袋精绘：柔和半透明受体卡通 + 口袋残基 sticks + 配体突出球棍
         cmd.show("cartoon", rec_sel)
@@ -389,8 +525,13 @@ def apply_style(
         cmd.create(surf_rec_obj, rec_sel)
         cmd.hide("everything", surf_rec_obj)
         cmd.show("surface", surf_rec_obj)
+        if rep == "mesh_envelope":
+            cmd.set("surface_type", 2, surf_rec_obj)
+        elif rep == "dot_envelope":
+            cmd.set("surface_type", 1, surf_rec_obj)
+        elif rep == "cavity_shell":
+            cmd.set("surface_cavity_mode", 1, surf_rec_obj)
         cmd.set("transparency", surf_t, surf_rec_obj)
-        # 避免 surface_rec_obj 的原子被误算入后续距离测量，仅用于表面显示
 
     if use_par_surface:
         cmd.create(surf_par_obj, par_sel)
@@ -427,6 +568,35 @@ def apply_style(
         else:
             cmd.set_color("apbs_par_c", list(_hex_to_rgb("#1E293B")))
             cmd.color("apbs_par_c", par_sel)
+
+    elif color_mode == "hydrophobicity":
+        target_for_hyd = surf_rec_obj if use_rec_surface else rec_sel
+        meta_coloring["hydrophobicity"] = apply_hydrophobicity_eisenberg(cmd, target_for_hyd, pml_log)
+        if ctype == "ligand":
+            cmd.set_color("hyd_lig_c", list(_hex_to_rgb("#2C3E50")))
+            cmd.color("hyd_lig_c", f"({par_sel}) and elem C")
+            color_heteroatoms(cmd, par_sel, pml_log)
+        else:
+            cmd.set_color("hyd_par_c", list(_hex_to_rgb("#1E3A5F")))
+            cmd.color("hyd_par_c", par_sel)
+
+    elif color_mode == "pastel_rainbow":
+        meta_coloring["pastel_rainbow"] = apply_pastel_rainbow(cmd, rec_sel, pml_log)
+        if ctype == "ligand":
+            cmd.set_color("pr_lig_c", list(_hex_to_rgb("#2D3748")))
+            cmd.color("pr_lig_c", f"({par_sel}) and elem C")
+            color_heteroatoms(cmd, par_sel, pml_log)
+        else:
+            apply_pastel_rainbow(cmd, par_sel, None)
+
+    elif color_mode == "putty_bfactor":
+        meta_coloring["putty_bfactor"] = apply_putty_bfactor(cmd, rec_sel, pml_log)
+        if ctype == "ligand":
+            cmd.set_color("pt_lig_c", list(_hex_to_rgb("#2D3748")))
+            cmd.color("pt_lig_c", f"({par_sel}) and elem C")
+            color_heteroatoms(cmd, par_sel, pml_log)
+        else:
+            apply_putty_bfactor(cmd, par_sel, None)
 
     elif color_mode == "plddt":
         pl_res = apply_plddt_or_bfactor_coloring(cmd, rec_sel, pml_log)
@@ -484,8 +654,8 @@ def apply_style(
             if use_par_surface:
                 cmd.color(cmap.get("partner", "skyblue"), surf_par_obj)
 
-        # 白瓷风 / 暗黑封面风额外突出界面足迹
-        if style_cfg.get("name_en") in ("Alabaster Focus", "Dark Cover Glow") and ctype != "ligand":
+        # 白瓷风 / 暗黑封面风 / 免疫表位风 额外突出界面足迹
+        if style_cfg.get("name_en") in ("Alabaster Focus", "Dark Cover Glow", "Immuno Epitope") and ctype not in ("ligand", "antibody"):
             if use_rec_surface:
                 fp_s = f"byres (({surf_rec_obj}) within 4.5 of ({par_sel}))"
                 if cmd.count_atoms(fp_s) > 0:
@@ -583,6 +753,8 @@ def compute_smart_camera(
                 apply_yrb(cmd, "surf_openbook_a")
             elif style_cfg.get("coloring_mode") == "apbs":
                 apply_electrostatics(cmd, "surf_openbook_a", prefer_apbs=True, obj_prefix="ob_a")
+            elif style_cfg.get("coloring_mode") == "hydrophobicity":
+                apply_hydrophobicity_eisenberg(cmd, "surf_openbook_a")
             else:
                 cmd.color("pal_receptor", "surf_openbook_a")
                 fp = f"byres (surf_openbook_a within 4.5 of ({par_sel}))"
@@ -590,7 +762,7 @@ def compute_smart_camera(
                     cmd.color("pal_hotspot", fp)
         else:
             cmd.set("transparency", 0.0, surf_rec)
-            if style_cfg.get("coloring_mode") not in ("yrb", "apbs"):
+            if style_cfg.get("coloring_mode") not in ("yrb", "apbs", "hydrophobicity"):
                 fp = f"byres ({surf_rec} within 4.5 of ({par_sel}))"
                 if cmd.count_atoms(fp) > 0:
                     cmd.color("pal_hotspot", fp)
@@ -621,6 +793,8 @@ def compute_smart_camera(
                 apply_yrb(cmd, "surf_openbook_b")
             elif style_cfg.get("coloring_mode") == "apbs":
                 apply_electrostatics(cmd, "surf_openbook_b", prefer_apbs=True, obj_prefix="ob_b")
+            elif style_cfg.get("coloring_mode") == "hydrophobicity":
+                apply_hydrophobicity_eisenberg(cmd, "surf_openbook_b")
             else:
                 cmd.color("pal_partner", "surf_openbook_b")
                 fp = f"byres (surf_openbook_b within 4.5 of ({rec_sel}))"

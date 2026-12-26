@@ -5,19 +5,20 @@
 [English](README.md) · **简体中文**
 
 [![PyMOL](https://img.shields.io/badge/PyMOL-2.5%2B%20%2F%203.x-0b6bcb)](https://pymol.org/)
-[![Styles](https://img.shields.io/badge/实测风格-15%20×%204%20类复合物-137333)](docs/index.html)
+[![Styles](https://img.shields.io/badge/实测风格-30%20×%204%20类复合物-137333)](https://vinca-hub.github.io/pymol-complex-studio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
 
 👉 **[在线中英双语交互风格展台](https://vinca-hub.github.io/pymol-complex-studio/)** ·（[本地文件：`docs/index.html`](docs/index.html)）
 
-![15 种顶刊实测 PyMOL 风格总览](docs/hero_grid.png)
+![30 种顶刊实测 PyMOL 风格总览](docs/hero_grid.png)
 
 ---
 
 ## 核心特性
 
 - **4 类复合物自动识别**：蛋白-多肽（`1YCR`）、小分子对接（`1T46`）、抗体-抗原（`1VFB`）、蛋白-蛋白（`1BRS`），自动过滤缓冲液/离子并聚焦多拷贝对称结构中最紧的结合链对。
-- **15 种招牌风格 × 12 套顶刊配色板**：涵盖 Nature 锐利描边、Baker Lab 剪纸哑光、ChimeraX 柔光陶泥、Goodsell 水彩插画、Cell 圆柱螺旋莫兰迪、JMC 药化口袋精绘、YRB 疏水-电荷联合、静电势表面、AlphaFold pLDDT、聚光灯剖面切面、暗黑封面微光与纯黑白钢笔线稿；内置 Okabe-Ito 色盲友好方案。
+- **30 种招牌风格 × 15 套顶刊配色板（共 120 张真实渲染画廊图）**：涵盖光影材质、几何表征（MolScript 哑铃飘带、极简细管、甘草棒、ACS 球棍、线框网格、点云包络）、表面属性（YRB、Eisenberg 疏水性、APBS/库仑静电势、AlphaFold pLDDT、B-factor Putty、柔和 N→C 彩虹、空腔壳）、专题场景（JMC 药化口袋、免疫表位、Okabe-Ito 色盲无障碍、聚光灯剖面）与封面线稿（暗黑微光、黑白线稿、工程青晒蓝图）。
+- **交互式多面板实时预览器（12 张真实实测多面板图）**：在 [在线展台](https://vinca-hub.github.io/pymol-complex-studio/) 中切换复合物类型 / 布局（单图 / 双联 / 三联 / 四联）/ 风格即可立即看到真实合成主图或实时联动布局示意。
 - **外环引线式零遮挡残基标注（`smart_labels.py`）**：经本地实测校验的 PyMOL 正交/透视 3D→2D 精确投影（最大误差 ≤ 1.5 px），自动按分子轮廓左右外环分栏排布，2× 超采样抗锯齿折线引导线，双联/四联默认仅在局部放大图上标注；导出的 `.pse` 中仍保留可手工拖动微调的 PyMOL 原生标签。
 - **多面板主图自动拼接**：内置 `single`、`global_inset`（双联）、`triad_openbook`（三联翻书）、`quad_full`（四联主图），自动绘制虚线放大框、面板标号 `a`–`d` 与底部色标图例。
 - **可复现交付**：同步生成高清 PNG、多面板主图、`.pse` 会话、`.pml` 脚本和 `metadata.json`。

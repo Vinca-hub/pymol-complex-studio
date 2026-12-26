@@ -160,6 +160,56 @@ def _draw_legend_bar(
             draw.rectangle([px, cy - 9, px + 22, cy + 9], fill=_hex_to_rgba(hx), outline=fg, width=1)
             draw.text((px + 30, cy - 11), txt, fill=fg, font=f_lbl)
 
+    elif coloring_mode == "hydrophobicity":
+        bar_w = min(460, int((x1 - x0) * 0.42))
+        bar_h = max(14, int((y1 - y0) * 0.28))
+        bx0 = (x0 + x1 - bar_w) // 2
+        by0 = cy - bar_h // 2 - 4
+        for i in range(bar_w):
+            t = i / max(1, bar_w - 1)
+            if t < 0.5:
+                u = t * 2.0
+                r = int(43 + (245 - 43) * u)
+                g = int(123 + (245 - 123) * u)
+                b = int(186 + (247 - 186) * u)
+            else:
+                u = (t - 0.5) * 2.0
+                r = int(245 + (230 - 245) * u)
+                g = int(245 + (126 - 245) * u)
+                b = int(247 + (34 - 247) * u)
+            draw.line([(bx0 + i, by0), (bx0 + i, by0 + bar_h)], fill=(r, g, b, 255))
+        draw.rectangle([bx0, by0, bx0 + bar_w, by0 + bar_h], outline=fg, width=2)
+        draw.text((bx0, by0 + bar_h + 4), "Hydrophilic", fill=fg, font=f_lbl)
+        draw.text((bx0 + bar_w - 86, by0 + bar_h + 4), "Hydrophobic", fill=fg, font=f_lbl)
+        draw.text((bx0 + bar_w // 2 - 120, by0 - bar_h - 6), "Eisenberg Hydrophobicity Scale", fill=fg, font=f_b)
+
+    elif coloring_mode in ("putty_bfactor", "pastel_rainbow"):
+        bar_w = min(420, int((x1 - x0) * 0.40))
+        bar_h = max(14, int((y1 - y0) * 0.28))
+        bx0 = (x0 + x1 - bar_w) // 2
+        by0 = cy - bar_h // 2 - 4
+        stops = (
+            [(43, 91, 132), (77, 187, 213), (240, 210, 100), (217, 83, 79)]
+            if coloring_mode == "putty_bfactor"
+            else [(79, 109, 154), (108, 166, 193), (142, 197, 165), (233, 212, 138), (224, 122, 95)]
+        )
+        nseg = len(stops) - 1
+        for i in range(bar_w):
+            t = i / max(1, bar_w - 1) * nseg
+            k = min(nseg - 1, int(t))
+            u = t - k
+            r = int(stops[k][0] + (stops[k + 1][0] - stops[k][0]) * u)
+            g = int(stops[k][1] + (stops[k + 1][1] - stops[k][1]) * u)
+            b = int(stops[k][2] + (stops[k + 1][2] - stops[k][2]) * u)
+            draw.line([(bx0 + i, by0), (bx0 + i, by0 + bar_h)], fill=(r, g, b, 255))
+        draw.rectangle([bx0, by0, bx0 + bar_w, by0 + bar_h], outline=fg, width=2)
+        if coloring_mode == "putty_bfactor":
+            draw.text((bx0, by0 + bar_h + 4), "Rigid / Low B", fill=fg, font=f_lbl)
+            draw.text((bx0 + bar_w - 92, by0 + bar_h + 4), "Flex / High B", fill=fg, font=f_lbl)
+        else:
+            draw.text((bx0, by0 + bar_h + 4), "N-term", fill=fg, font=f_lbl)
+            draw.text((bx0 + bar_w - 54, by0 + bar_h + 4), "C-term", fill=fg, font=f_lbl)
+
 
 def compose_multi_panel(
     panel_paths: Dict[str, Path],
@@ -179,7 +229,7 @@ def compose_multi_panel(
     aspect = float(layout_cfg.get("aspect_ratio", 1.8))
     canvas_w = int(round(w_cm / 2.54 * dpi))
     header_h = int(canvas_w * 0.045) if title else 0
-    legend_h = int(canvas_w * 0.055) if coloring_mode in ("apbs", "plddt", "yrb") else 0
+    legend_h = int(canvas_w * 0.055) if coloring_mode in ("apbs", "plddt", "yrb", "hydrophobicity", "putty_bfactor", "pastel_rainbow") else 0
     body_h = int(round(canvas_w / aspect))
     canvas_h = header_h + body_h + legend_h
 

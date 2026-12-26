@@ -105,6 +105,10 @@ def render_one(args) -> dict:
     use_native_for_png = (label_mode == "native")
     use_callout_for_png = (label_mode == "callout_outer")
 
+    # cyanotype 反色工艺必须在白底黑线条件下 ray，再映射为深普鲁士蓝底 + 纯白墨线
+    is_cyanotype = (style_cfg.get("post_process") == "cyanotype")
+    effective_bg_override = "#FFFFFF" if is_cyanotype else args.bg
+
     with pymol2.PyMOL() as pm:
         cmd = pm.cmd
         pymol_ver = cmd.get_version()[0]
@@ -134,7 +138,7 @@ def render_one(args) -> dict:
             complex_info=cinfo,
             obj_name=obj_name,
             overlays=overlays,
-            bg_override=args.bg,
+            bg_override=effective_bg_override,
             gallery_mode=args.gallery_mode,
             pml_log=pml_log,
             enable_native_labels=use_native_for_png,
@@ -169,7 +173,7 @@ def render_one(args) -> dict:
                     complex_info=cinfo,
                     obj_name=obj_name,
                     overlays=overlays,
-                    bg_override=args.bg,
+                    bg_override=effective_bg_override,
                     gallery_mode=args.gallery_mode,
                     pml_log=None,
                     enable_native_labels=use_native_for_png,
@@ -211,7 +215,7 @@ def render_one(args) -> dict:
             complex_info=cinfo,
             obj_name=obj_name,
             overlays=overlays,
-            bg_override=args.bg,
+            bg_override=effective_bg_override,
             gallery_mode=args.gallery_mode,
             pml_log=None,
             enable_native_labels=(label_mode != "none"),
@@ -224,6 +228,21 @@ def render_one(args) -> dict:
     pml_log.append(f"# png {(outdir / (stem + '.png')).as_posix()}, width={px_w}, height={px_h}, dpi={args.dpi}, ray=1")
     pml_path = outdir / f"{stem}.pml"
     pml_path.write_text("\n".join(pml_log) + "\n", encoding="utf-8")
+
+    # 对 cyanotype 工程蓝图风：ray_trace_mode=2 生成纯黑白线稿，在此反相映射为深普鲁士蓝底 + 纯白墨线
+    if style_cfg.get("post_process") == "cyanotype":
+        import numpy as np
+        for pid, pp in list(panel_paths.items()):
+            arr = np.asarray(Image.open(pp).convert("RGB"), dtype=np.float32)
+            # 亮度 0 (黑线) -> t=1.0 (白线)；亮度 255 (白底) -> t=0.0 (普鲁士蓝)
+            lum = (0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]) / 255.0
+            t = np.clip(1.0 - lum, 0.0, 1.0)[..., None]
+            bg_c = np.array([13.0, 43.0, 69.0], dtype=np.float32)     # #0D2B45
+            ln_c = np.array([242.0, 248.0, 255.0], dtype=np.float32)  # #F2F8FF
+            out = np.clip(bg_c * (1.0 - t) + ln_c * t, 0, 255).astype(np.uint8)
+            Image.fromarray(out).save(str(pp), dpi=(args.dpi, args.dpi))
+        apply_res["bg_hex"] = "#0D2B45"
+        apply_res["bg_is_dark"] = True
 
     # 标注引线色：深底用霓虹青，浅底用配色板 outline 或深灰
     label_accent = "#00E5FF" if apply_res["bg_is_dark"] else palette_cfg.get("roles", {}).get("outline", "#343C48")

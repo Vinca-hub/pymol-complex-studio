@@ -1,6 +1,6 @@
 ---
 name: pymol-complex-studio
-description: Publication-ready PyMOL beautification and multi-panel figure toolkit covering protein-peptide, protein-ligand docking, antibody-antigen, and protein-protein complexes. Includes 15 locally verified styles, 12 curated palettes, an interactive bilingual style gallery, zero-overlap outer callout residue labels, automated multi-panel composition (Global+Inset / Open-book / Quad Full), and editable .pse + reproducible .pml exports.
+description: Publication-ready PyMOL beautification and multi-panel figure toolkit covering protein-peptide, protein-ligand docking, antibody-antigen, and protein-protein complexes. Includes 30 locally verified styles, 15 curated palettes, an interactive bilingual style gallery with live multi-panel previewer (12 real composite demos), zero-overlap outer callout residue labels, and editable .pse + reproducible .pml exports.
 ---
 
 # pymol-complex-studio

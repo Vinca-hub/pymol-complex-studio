@@ -5,19 +5,20 @@
 **English** · [简体中文](README_CN.md)
 
 [![PyMOL](https://img.shields.io/badge/PyMOL-2.5%2B%20%2F%203.x-0b6bcb)](https://pymol.org/)
-[![Styles](https://img.shields.io/badge/Verified%20Styles-15%20×%204%20Complexes-137333)](docs/index.html)
+[![Styles](https://img.shields.io/badge/Verified%20Styles-30%20×%204%20Complexes-137333)](https://vinca-hub.github.io/pymol-complex-studio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
 
 👉 **[Live Interactive Bilingual Style Gallery](https://vinca-hub.github.io/pymol-complex-studio/)** · ([Local file: `docs/index.html`](docs/index.html))
 
-![15 Publication-Ready PyMOL Styles](docs/hero_grid.png)
+![30 Publication-Ready PyMOL Styles](docs/hero_grid.png)
 
 ---
 
 ## Key Features
 
 - **4 Complex Types Auto-Detected**: Protein–peptide (`1YCR`), small-molecule docking (`1T46`), antibody–antigen (`1VFB`), and protein–protein (`1BRS`) — including automatic trimming of symmetric biological-unit copies.
-- **15 Verified Styles × 12 Curated Palettes**: From *Nature Crisp*, *Baker Lab Cutout*, *ChimeraX Soft AO*, *David Goodsell Toon*, *Cell Cylindrical*, and *JMC MedChem Pocket* to *YRB Interface*, *Electrostatic Surface*, *AlphaFold pLDDT*, *Spotlight Cutaway*, *Dark Cover Glow*, and *Ink Blueprint*.
+- **30 Verified Styles × 15 Curated Palettes**: From *Nature Crisp*, *Baker Cutout*, *ChimeraX Soft*, *Goodsell Toon*, *Cell Cylindrical*, *MolScript Fancy*, *Wireframe Mesh*, *Dot Cloud*, and *ACS Ball & Stick* to *YRB Interface*, *Eisenberg Hydrophobicity*, *APBS/Coulomb ESP*, *AlphaFold pLDDT*, *B-factor Putty*, *Cavity Shell*, *Nat. Biotechnol. Epitope*, *Okabe-Ito Colorblind-Safe*, *Dark Cover Glow*, and *Cyanotype Blueprint*.
+- **Interactive Multi-Panel Live Previewer**: **12 real pre-rendered multi-panel figures** (4 complex types × 3 layouts) plus instant live layout mockup switching inside `docs/index.html` whenever you pick any of the 30 styles and toggle `single` / `global_inset` / `triad_openbook` / `quad_full`.
 - **Zero-Overlap Outer Callout Residue Labels (`smart_labels.py`)**: Exact PyMOL `get_view()` 3D→2D projection (verified ≤ 1.5 px error in both orthoscopic and perspective modes), silhouette-aware left/right outer placement, non-crossing 2× supersampled elbow leaders, and smart multi-panel placement (labels only on close-up panels by default). Editable native PyMOL labels remain preserved inside `.pse`.
 - **Automated Multi-Panel Composition**: Built-in Pillow layouts for `single`, `global_inset` (2-panel), `triad_openbook` (3-panel), and `quad_full` (4-panel) with dashed zoom boxes, crisp panel tags (`a`–`d`), and color legends.
 - **Full Reproducibility**: Every run outputs **high-DPI PNG + composed figure + editable `.pse` session + reproducible `.pml` script + `metadata.json`**.
@@ -71,25 +72,40 @@ python scripts/build_showcase.py
 
 ---
 
-## Style Catalog (15 Core Presets)
+## Style Catalog (30 Core Presets)
 
-| # | Style ID | Name | Reference Aesthetic | Best For |
+| # | Style ID | Name | Group | Best For |
 |---|---|---|---|---|
-| 1 | `nature_crisp` | Nature Crisp | Nature / Science / NSMB | General manuscript main figures |
-| 2 | `baker_rfd` | Baker Cutout | Baker Lab / IPD / RFdiffusion | Designed peptides, PPI, hotspots |
-| 3 | `chimerax_soft` | ChimeraX Soft | UCSF ChimeraX / Cryo-EM | Deep crevices & large complexes |
-| 4 | `goodsell` | Goodsell Toon | David Goodsell · Molecule of the Month | Reviews, outreach, TOC graphics |
-| 5 | `cell_cylindrical` | Cell Cylindrical | Cell / Molecular Cell | Helix-rich receptors & complexes |
-| 6 | `alabaster_porcelain` | Alabaster Focus | Minimalist Nature / Cell reviews | Single-site / mutation spotlight |
-| 7 | `frosted_glass` | Frosted Glass | Two-sided envelope rendering | Buried pockets & internal folds |
-| 8 | `dark_cover_glow` | Dark Cover Glow | Nature / Cell cover posters | Covers, posters, slide openers |
-| 9 | `glossy_studio` | Glossy Studio | TOC / presentation 3D | Talks, graphical abstracts |
-| 10 | `jmc_medchem_pocket` | JMC MedChem | J. Med. Chem. / ACS | Ligand docking & SAR figures |
-| 11 | `yrb_interface` | YRB Interface | Hagemans et al. (2015) | PPI / antibody / peptide interfaces |
-| 12 | `apbs_electrostatic` | APBS Electrostatic | Nature / Cell ESP standard | Charge complementarity* |
-| 13 | `alphafold_plddt` | AlphaFold pLDDT | AFDB / ColabFold / AF3 | Predicted model confidence† |
-| 14 | `spotlight_cutaway` | Spotlight Cutaway | Pocket cross-section slab | Deep cavities & channels |
-| 15 | `ink_blueprint` | Ink Blueprint | Monochrome line drawing | Schematics, patents, tracing |
+| 1 | `nature_crisp` | Nature Crisp | Lighting/Material | General manuscript figures |
+| 2 | `baker_rfd` | Baker Cutout | Lighting/Material | Designed peptides, PPI, hotspots |
+| 3 | `chimerax_soft` | ChimeraX Soft | Lighting/Material | Deep crevices & large complexes |
+| 4 | `goodsell` | Goodsell Toon | Lighting/Material | Reviews, outreach, TOC graphics |
+| 5 | `cell_cylindrical` | Cell Cylindrical | Geometry | Helix-rich receptors & complexes |
+| 6 | `alabaster_porcelain` | Alabaster Focus | Lighting/Material | Single-site / mutation spotlight |
+| 7 | `frosted_glass` | Frosted Glass | Lighting/Material | Buried pockets & internal folds |
+| 8 | `dark_cover_glow` | Dark Cover Glow | Cover/Ink | Covers, posters, slide openers |
+| 9 | `glossy_studio` | Glossy Studio | Lighting/Material | Talks, graphical abstracts |
+| 10 | `jmc_medchem_pocket` | JMC MedChem | Specialty | Ligand docking & SAR figures |
+| 11 | `yrb_interface` | YRB Interface | Surface/Data | PPI / antibody / peptide interfaces |
+| 12 | `apbs_electrostatic` | APBS Electrostatic | Surface/Data | Charge complementarity* |
+| 13 | `alphafold_plddt` | AlphaFold pLDDT | Surface/Data | Predicted model confidence† |
+| 14 | `spotlight_cutaway` | Spotlight Cutaway | Specialty | Deep cavities & channels |
+| 15 | `ink_blueprint` | Ink Blueprint | Cover/Ink | Monochrome line drawing |
+| 16 | `molscript_fancy` | MolScript Fancy | Geometry | Classic dumbbell ribbons |
+| 17 | `minimal_tube` | Minimal Tube | Geometry | Large multimeric topology |
+| 18 | `licorice_dense` | Licorice Pocket | Geometry | Tight pocket steric packing |
+| 19 | `ball_and_stick_acs` | ACS Ball & Stick | Geometry | Small-molecule heteroatoms & chirality |
+| 20 | `qutemol_cavity` | QuteMol Deep AO | Lighting/Material | Strong AO crevice sculpting |
+| 21 | `wireframe_mesh` | Wireframe Mesh | Geometry | Engineering wireframe envelope |
+| 22 | `dot_envelope` | Dot Cloud Shell | Geometry | Unobstructed dot-cloud contour |
+| 23 | `pastel_ceramic` | Pastel Ceramic | Lighting/Material | Soft satin macaron ceramics |
+| 24 | `eisenberg_hydrophobicity` | Hydrophobicity Map | Surface/Data | Eisenberg (1984) surface polarity |
+| 25 | `bfactor_putty` | B-factor Putty | Surface/Data | Dual width+color flexibility |
+| 26 | `rainbow_pastel` | Pastel Topology | Surface/Data | Desaturated N→C chain gradient |
+| 27 | `pocket_cavity_shell` | Cavity Shell | Surface/Data | Inner binding cavity highlight |
+| 28 | `nat_biotech_cdr` | Immuno Epitope | Specialty | Antibody CDRs & antigen epitope |
+| 29 | `okabe_colorblind` | Colorblind-Safe | Specialty | Okabe-Ito accessible manuscripts |
+| 30 | `blueprint_cyanotype` | Cyanotype Blueprint | Cover/Ink | Prussian-blue white-line poster |
 
 *\*Honest Fallback Note*: When local `apbs` cannot run (e.g., missing Windows `MSVCR120.dll`), `electrostatic.py` automatically falls back to a smooth AMBER PQR Coulombic potential OpenDX grid and explicitly marks `coulomb_pqr_fallback` in `metadata.json` and the figure legend bar.  
 *†* For crystallographic PDBs whose B-factor column is not pLDDT, `plddt_is_true` is recorded as `false` and a continuous B-factor gradient is applied.
