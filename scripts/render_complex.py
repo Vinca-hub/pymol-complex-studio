@@ -13,6 +13,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import Dict, List, Optional
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
@@ -27,7 +28,9 @@ from compose_figure import compose_multi_panel  # noqa: E402
 from smart_labels import project_points, annotate_image_with_callouts  # noqa: E402
 from diagram_2d import generate_2d_diagram  # noqa: E402
 from export_report import export_contacts_tsv, export_interactive_report_html  # noqa: E402
-from interactions import analyze_complex_interactions  # noqa: E402
+from interactions import analyze_complex_interactions, resolve_cutoffs  # noqa: E402
+from interaction_backends import run_interaction_backend  # noqa: E402
+import importlib.util  # noqa: E402
 
 AUTO_2D_STYLE = {
     "jmc_medchem_pocket": "jmc_ligplot_2d",
@@ -43,7 +46,8 @@ AUTO_2D_STYLE = {
 
 def parse_args():
     p = argparse.ArgumentParser(description="PyMOL 顶刊复合物美化与 2D/3D 联拼出图工具")
-    p.add_argument("--input", required=True, help="输入 PDB / mmCIF 文件路径")
+    p.add_argument("--config", default=None, help="统一 JSON 参数文件（见 config/render_spec.example.json；CLI 显式参数优先级更高）")
+    p.add_argument("--input", default=None, help="输入 PDB / mmCIF 文件路径")
     p.add_argument("--style", default="nature_crisp", help="3D 风格 ID（见 config/styles.json）")
     p.add_argument("--style-2d", dest="style_2d", default=None, help="2D 交互图风格 ID（默认跟随 3D 风格自动配对）")
     p.add_argument("--mode-2d", dest="mode_2d", default="auto", choices=["auto", "maestro", "ligplot", "contact_map", "chord", "chem_res"], help="2D 图形态：小分子 maestro/ligplot；大分子 contact_map/chord/chem_res")
@@ -78,6 +82,25 @@ def parse_args():
     p.add_argument("--label-border", dest="label_border", default=None, help="自定义胶囊边框色 Hex 或 none")
     p.add_argument("--label-line-color", dest="label_line_color", default=None, help="自定义引导线与锚点颜色 Hex")
     p.add_argument("--label-size", dest="label_size", type=float, default=1.0, help="标签字号倍率（默认 1.0）")
+    # 关键残基与距离阈值（v2.3 Input Contract）
+    p.add_argument("--key-residues", dest="key_residues", default=None, help="强制展示并标字的关键残基，逗号分隔，如 A:54,A:72,B:23")
+    p.add_argument("--exclude-residues", dest="exclude_residues", default=None, help="排除不标字的残基，逗号分隔，如 A:12,A:99")
+    p.add_argument("--max-labels", dest="max_labels", type=int, default=5, help="自动标字最大数量（默认 5）")
+    p.add_argument("--pocket-cutoff", dest="pocket_cutoff", type=float, default=None, help="关键残基挑选距离阈值 Å（默认 4.5）")
+    p.add_argument("--hotspot-cutoff", dest="hotspot_cutoff", type=float, default=None, help="热点残基距离阈值 Å（默认 4.5）")
+    p.add_argument("--hbond-cutoff", dest="hbond_cutoff", type=float, default=None, help="氢键阈值 Å（默认 3.5）")
+    p.add_argument("--saltbridge-cutoff", dest="saltbridge_cutoff", type=float, default=None, help="盐桥阈值 Å（默认 4.0）")
+    p.add_argument("--hydrophobic-cutoff", dest="hydrophobic_cutoff", type=float, default=None, help="疏水接触阈值 Å（默认 3.9）")
+    p.add_argument("--pi-cutoff", dest="pi_cutoff", type=float, default=None, help="π-π 堆积环心阈值 Å（默认 5.6）")
+    p.add_argument("--halogen-cutoff", dest="halogen_cutoff", type=float, default=None, help="卤键阈值 Å（默认 3.8）")
+    p.add_argument("--cation-pi-cutoff", dest="cation_pi_cutoff", type=float, default=None, help="阳离子-π 阈值 Å（默认 6.0）")
+    p.add_argument("--metal-cutoff", dest="metal_cutoff", type=float, default=None, help="金属配位阈值 Å（默认 2.8）")
+    p.add_argument("--water-cutoff", dest="water_cutoff", type=float, default=None, help="水桥单侧阈值 Å（默认 3.5）")
+    # 相互作用检测后端与自定义脚本钩子
+    p.add_argument("--interaction-backend", dest="interaction_backend", default="auto", choices=["auto", "builtin", "plip", "custom_json"], help="交互检测后端：auto/builtin/plip/custom_json")
+    p.add_argument("--interactions-file", dest="interactions_file", default=None, help="custom_json 后端导入的 .json/.tsv 路径")
+    p.add_argument("--custom-pml", dest="custom_pml", default=None, help="渲染前执行的自定义 .pml 脚本路径（仅运行可信本地脚本）")
+    p.add_argument("--custom-py", dest="custom_py", default=None, help="渲染前执行的自定义 Python 钩子 apply_hook(cmd, complex_info, metadata)")
     # 导出规格
     p.add_argument("--dpi", type=int, default=300, help="导出 DPI（推荐 300 或 600）")
     p.add_argument("--width-cm", type=float, default=None, help="输出物理宽度（cm）")
@@ -88,8 +111,98 @@ def parse_args():
     return p.parse_args()
 
 
+def _merge_config_into_args(args):
+    cfg_path = getattr(args, "config", None)
+    if not cfg_path:
+        return args
+    cp = Path(cfg_path).resolve()
+    if not cp.exists():
+        raise FileNotFoundError(f"找不到配置文件: {cp}")
+    cfg = json.loads(cp.read_text(encoding="utf-8-sig"))
+    flat = {
+        "input": cfg.get("input"), "ctype": cfg.get("type"), "style": cfg.get("style"),
+        "palette": cfg.get("palette"), "layout": cfg.get("layout"), "style_2d": cfg.get("style_2d"),
+        "mode_2d": cfg.get("mode_2d"), "dpi": cfg.get("dpi"), "width_cm": cfg.get("width_cm"),
+        "bg": cfg.get("bg"), "interaction_backend": cfg.get("interaction_backend"),
+        "interactions_file": cfg.get("interactions_file"),
+        "export_contacts": cfg.get("export_contacts"), "report_html": cfg.get("report_html"),
+    }
+    roles = cfg.get("roles") or {}
+    flat.update({k: roles.get(k) for k in ("receptor", "partner", "ligand", "antibody_h", "antibody_l", "antigen")})
+    lbl = cfg.get("label") or {}
+    flat.update({"label_mode": lbl.get("mode"), "label_format": lbl.get("format"), "label_color": lbl.get("color"), "label_bg": lbl.get("bg"), "label_border": lbl.get("border"), "label_line_color": lbl.get("line_color"), "label_size": lbl.get("size")})
+    res_c = cfg.get("residues") or {}
+    if res_c.get("key_residues"):
+        flat["key_residues"] = ",".join(res_c["key_residues"]) if isinstance(res_c["key_residues"], list) else str(res_c["key_residues"])
+    if res_c.get("exclude_residues"):
+        flat["exclude_residues"] = ",".join(res_c["exclude_residues"]) if isinstance(res_c["exclude_residues"], list) else str(res_c["exclude_residues"])
+    if res_c.get("max_labels") is not None:
+        flat["max_labels"] = int(res_c["max_labels"])
+    if cfg.get("overlays") is not None:
+        ov = cfg["overlays"]
+        flat["overlays"] = ",".join(ov) if isinstance(ov, list) else str(ov)
+    cf = cfg.get("cutoffs") or {}
+    for k, attr in [("hbond", "hbond_cutoff"), ("saltbridge", "saltbridge_cutoff"), ("hydrophobic", "hydrophobic_cutoff"), ("pi_stack", "pi_cutoff"), ("halogen", "halogen_cutoff"), ("cation_pi", "cation_pi_cutoff"), ("metal", "metal_cutoff"), ("water_bridge", "water_cutoff"), ("hotspot", "hotspot_cutoff"), ("pocket", "pocket_cutoff")]:
+        if cf.get(k) is not None:
+            flat[attr] = float(cf[k])
+    hooks = cfg.get("hooks") or {}
+    flat["custom_pml"] = hooks.get("custom_pml")
+    flat["custom_py"] = hooks.get("custom_py")
+    # 仅在 CLI 为 None 或默认空值时填充 JSON 值
+    for attr, val in flat.items():
+        if val is None:
+            continue
+        cur = getattr(args, attr, None)
+        if cur is None or (attr in ("style", "layout", "ctype", "mode_2d", "label_mode", "label_format", "interaction_backend", "dpi", "max_labels", "label_size") and cur == _CLI_DEFAULTS.get(attr)):
+            setattr(args, attr, val)
+        elif attr in ("export_contacts", "report_html") and cur is False and val is True:
+            setattr(args, attr, True)
+    return args
+
+
+_CLI_DEFAULTS = {
+    "style": "nature_crisp", "layout": "single", "ctype": "auto", "mode_2d": "auto",
+    "label_mode": "callout_outer", "label_format": "short", "interaction_backend": "auto",
+    "dpi": 300, "max_labels": 5, "label_size": 1.0,
+}
+
+
+def _run_user_hooks(cmd, cinfo: Dict, hook_meta: Dict, custom_pml: Optional[str], custom_py: Optional[str], pml_log: Optional[list] = None) -> List[str]:
+    ran = []
+    if custom_pml:
+        pp = Path(custom_pml).resolve()
+        if not pp.exists():
+            raise FileNotFoundError(f"找不到 custom-pml 脚本: {pp}")
+        txt = pp.read_text(encoding="utf-8-sig")
+        for line in txt.splitlines():
+            s = line.strip()
+            if s and not s.startswith("#"):
+                cmd.do(s)
+        ran.append(f"pml:{pp.name}")
+        if pml_log is not None:
+            pml_log.append(f"# --- custom_pml: {pp.name} ---")
+            pml_log.extend(txt.splitlines())
+    if custom_py:
+        pyp = Path(custom_py).resolve()
+        if not pyp.exists():
+            raise FileNotFoundError(f"找不到 custom-py 钩子: {pyp}")
+        spec = importlib.util.spec_from_file_location("_pcs_user_hook", str(pyp))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        if not hasattr(mod, "apply_hook"):
+            raise AttributeError(f"custom-py 钩子必须定义 apply_hook(cmd, complex_info, metadata): {pyp}")
+        mod.apply_hook(cmd, cinfo, hook_meta)
+        ran.append(f"py:{pyp.name}")
+        if pml_log is not None:
+            pml_log.append(f"# --- custom_py applied: {pyp.name} ---")
+    return ran
+
+
 def render_one(args) -> dict:
     t0 = time.time()
+    args = _merge_config_into_args(args)
+    if not getattr(args, "input", None):
+        raise ValueError("必须提供 --input 或在 --config JSON 中指定 input 字段。")
     styles_db, palettes_db, layouts_db = load_configs(SKILL_ROOT)
     style_id = args.style
     if style_id not in styles_db["styles"]:
@@ -171,10 +284,36 @@ def render_one(args) -> dict:
         f"load {rel_in}, complex_raw",
     ]
 
+    cutoffs = resolve_cutoffs({
+        "hbond": getattr(args, "hbond_cutoff", None),
+        "saltbridge": getattr(args, "saltbridge_cutoff", None),
+        "hydrophobic": getattr(args, "hydrophobic_cutoff", None),
+        "pi_stack": getattr(args, "pi_cutoff", None),
+        "halogen": getattr(args, "halogen_cutoff", None),
+        "cation_pi": getattr(args, "cation_pi_cutoff", None),
+        "metal": getattr(args, "metal_cutoff", None),
+        "water_bridge": getattr(args, "water_cutoff", None),
+        "hotspot": getattr(args, "hotspot_cutoff", None),
+        "pocket": getattr(args, "pocket_cutoff", None),
+    })
+    key_res_raw = getattr(args, "key_residues", None)
+    excl_res_raw = getattr(args, "exclude_residues", None)
+    residue_spec = {
+        "key_residues": [x.strip() for x in key_res_raw.split(",") if x.strip()] if key_res_raw else [],
+        "exclude_residues": [x.strip() for x in excl_res_raw.split(",") if x.strip()] if excl_res_raw else [],
+        "max_labels": int(getattr(args, "max_labels", 5) or 5),
+    }
+    int_backend = getattr(args, "interaction_backend", "auto")
+    int_file = getattr(args, "interactions_file", None)
+    custom_pml = getattr(args, "custom_pml", None)
+    custom_py = getattr(args, "custom_py", None)
+
     is_cyanotype = (style_cfg.get("post_process") == "cyanotype")
     effective_bg_override = "#FFFFFF" if is_cyanotype else args.bg
 
     diagram_2d_info = None
+    hooks_ran = []
+    interaction_data = None
     with pymol2.PyMOL() as pm:
         cmd = pm.cmd
         pymol_ver = cmd.get_version()[0]
@@ -196,6 +335,20 @@ def render_one(args) -> dict:
         )
         cinfo["active_obj"] = obj_name
 
+        # 统一执行相互作用后端（builtin / plip / custom_json / auto）
+        interaction_data = run_interaction_backend(
+            backend=int_backend,
+            cmd=cmd,
+            pdb_path=str(in_path),
+            rec_sel=cinfo["receptor_sel"],
+            par_sel=cinfo["partner_sel"],
+            is_ligand=(cinfo.get("complex_type") == "ligand"),
+            cutoffs=cutoffs,
+            interactions_file=int_file,
+            pymol_py=sys.executable,
+            include_near_miss=True,
+        )
+
         apply_res = apply_style(
             cmd=cmd,
             style_cfg=style_cfg,
@@ -209,6 +362,9 @@ def render_one(args) -> dict:
             enable_native_labels=use_native_for_png,
             role_overrides=role_overrides,
             label_format=label_format,
+            cutoffs=cutoffs,
+            residue_spec=residue_spec,
+            precomputed_interactions=interaction_data,
         )
 
         if args.gallery_mode:
@@ -242,6 +398,8 @@ def render_one(args) -> dict:
                 mode_2d=getattr(args, "mode_2d", "auto"),
                 width=1000,
                 height=750,
+                cutoffs=cutoffs,
+                precomputed_interactions=interaction_data,
             )
             if "diagram2d" in layout_cfg["panels"]:
                 panel_paths["diagram2d"] = d2d_png
@@ -262,12 +420,7 @@ def render_one(args) -> dict:
                     out_html=outdir / f"{stem}_report.html",
                 )
         elif want_contacts:
-            ana = analyze_complex_interactions(
-                cmd, cinfo["receptor_sel"], cinfo["partner_sel"],
-                is_ligand=(cinfo.get("complex_type") == "ligand"),
-                include_near_miss=True,
-            )
-            contacts_tsv_path = export_contacts_tsv(ana["all_contacts"], outdir / f"{stem}.contacts.tsv")
+            contacts_tsv_path = export_contacts_tsv(interaction_data.get("all_contacts", []), outdir / f"{stem}.contacts.tsv")
 
         pymol_panels = [pid for pid in layout_cfg["panels"] if pid != "diagram2d"]
         for idx, pid in enumerate(pymol_panels):
@@ -289,6 +442,9 @@ def render_one(args) -> dict:
                     enable_native_labels=use_native_for_png,
                     role_overrides=role_overrides,
                     label_format=label_format,
+                    cutoffs=cutoffs,
+                    residue_spec=residue_spec,
+                    precomputed_interactions=interaction_data,
                 )
 
             # 仅当布局含独立 zoom 面板时才强制 overview 为全景（dual_3d_2d 中口袋风直接显示大特写更清晰！）
@@ -296,6 +452,8 @@ def render_one(args) -> dict:
                 cmd, cinfo, style_cfg, panel_id=pid, apply_result=apply_res,
                 force_global=("zoom" in layout_cfg["panels"] and pid == "overview"),
             )
+            if custom_pml or custom_py:
+                hooks_ran = _run_user_hooks(cmd, cinfo, {"style": style_id, "panel": pid, "cutoffs": cutoffs}, custom_pml, custom_py, pml_log=pml_log if idx == 0 else None)
             scene_view = list(cmd.get_view())
             views_saved[pid] = cam_info
 
@@ -333,8 +491,13 @@ def render_one(args) -> dict:
             enable_native_labels=(label_mode != "none"),
             role_overrides=role_overrides,
             label_format=label_format,
+            cutoffs=cutoffs,
+            residue_spec=residue_spec,
+            precomputed_interactions=interaction_data,
         )
         compute_smart_camera(cmd, cinfo, style_cfg, panel_id="overview", apply_result=apply_res)
+        if custom_pml or custom_py:
+            _run_user_hooks(cmd, cinfo, {"style": style_id, "panel": "pse", "cutoffs": cutoffs}, custom_pml, custom_py, pml_log=None)
         pse_path = outdir / f"{stem}.pse"
         cmd.save(str(pse_path))
 
@@ -406,7 +569,12 @@ def render_one(args) -> dict:
         "label_style": label_style,
         "layout": args.layout,
         "pymol_version": pymol_ver,
-        "interactions_method": "geometric_rule_based",
+        "interaction_backend_requested": int_backend,
+        "interaction_backend_used": interaction_data.get("method", "geometric_rule_based") if interaction_data else "none",
+        "cutoffs": cutoffs,
+        "residue_spec": residue_spec,
+        "hooks_ran": hooks_ran,
+        "interactions_method": interaction_data.get("method", "geometric_rule_based") if interaction_data else "geometric_rule_based",
         "complex_info": cinfo,
         "render_result": apply_res,
         "diagram_2d": diagram_2d_info,

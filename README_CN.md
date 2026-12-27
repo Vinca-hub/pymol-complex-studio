@@ -24,7 +24,7 @@
 - **顶刊多风格 2D 相互作用图模块（5 种学术形态 · 8 套皮肤 · SVG 矢量 + PNG 双输出）**：小分子采用 **RDKit** 标准 2D 化学式描绘，内置 **Schrödinger Maestro 分色口袋轮廓色带（`maestro`）** 与经典 **LigPlot+ 红睫毛弧（`ligplot`）**；多肽默认采用 **RDKit 真实氨基酸化学残基展开图（`chem_res`，含主链氢键 `(bb)` 标注）**；抗体/PPI 默认采用 *Nature/Cell* 级 **界面接触矩阵热图（`contact_map`，含 Hotspot 边缘柱条）** 与可选 **环形弦图（`chord`）**；支持 `--mode-2d` 切换与 **`dual_3d_2d` / `triad_3d_2d`** 3D+2D 联拼主图。
 - **多面板主图自动拼接**：内置 `single`、`global_inset`（双联）、`triad_openbook`（三联翻书）、`quad_full`（四联主图）、`dual_3d_2d`、`triad_3d_2d`，自动绘制虚线放大框、面板标号 `a`–`d` 与底部色标图例。
 - **可复现交付 & 交互式报告**：同步生成高清 PNG、多面板主图、矢量 SVG、`.pse` 会话、`.pml` 脚本与 `metadata.json`；支持 `--export-contacts`（机读 `.contacts.tsv`）与 **`--report-html`**（零 CDN 离线单文件交互报告：含 **`2.5–4.5 Å` 阈值滑块**、SVG ↔ 表格双向悬停高亮、统计图及 CSV/SVG/3× PNG 导出）。
-- **扩展相互作用与高频分析套件（v2.2）**：零外部 PLIP/MDAnalysis 依赖，内置几何规则检测 **卤键（`halogen`）、阳离子–π（`cation_pi`）、金属配位（`metal`）、水桥（`water_bridge`）**；配套 **单点突变对比（`analysis_views.py --mode mutation`）**、**多 Pose 叠合与 RMSD（`--mode overlay`）**、**多帧轨迹接触频率热图（`trajectory_contacts.py`）**、**批量对比网格（`batch_render.py`）** 以及 CI 校验与 `.skill` 自动打包工作流。
+- **扩展相互作用、输入规范与钩子（v2.2–v2.3）**：内置几何规则检测 **卤键 / 阳离子–π / 金属配位 / 水桥**；明确 **作图前输入规范**（`config/render_spec.example.json`），支持 **`--key-residues` / `--exclude-residues` / 各类作用力距离阈值全可配**、**`--interaction-backend auto|builtin|plip|custom_json`**（探测已装 PLIP 或导入外部 TSV/JSON）、**`--custom-pml` / `--custom-py` 渲染前钩子** 及只读依赖检查器 **`scripts/check_deps.py`**（仅在用户确认 `--yes` 后于独立 conda 环境安装）；配套突变对比、多 Pose 叠合、轨迹频率热图、批量对比网格与 `.skill` 自动打包。
 
 ![多面板自动拼图实测效果](docs/hero_multipanel.png)
 

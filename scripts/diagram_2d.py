@@ -1187,6 +1187,8 @@ def generate_2d_diagram(
     mode_2d: str = "auto",
     width: int = 1000,
     height: int = 750,
+    cutoffs: Optional[Dict[str, float]] = None,
+    precomputed_interactions: Optional[Dict] = None,
 ) -> Dict:
     skill_root = Path(__file__).resolve().parent.parent
     styles_2d = json.loads((skill_root / "config" / "styles_2d.json").read_text(encoding="utf-8"))["styles"]
@@ -1214,7 +1216,10 @@ def generate_2d_diagram(
     else:
         rec_label, par_label = "Partner A", "Partner B"
 
-    data = _extract_interactions_data(cmd, rec_sel, par_sel, is_ligand=is_ligand)
+    if precomputed_interactions is not None:
+        data = precomputed_interactions
+    else:
+        data = analyze_complex_interactions(cmd, rec_sel, par_sel, is_ligand=is_ligand, include_near_miss=True, cutoffs=cutoffs)
     plot_title = title or f"{ctype.upper()} · {st['name_en']}"
 
     if is_ligand and mode_2d in ("maestro", "ligplot"):

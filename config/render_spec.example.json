@@ -1,0 +1,66 @@
+{
+  "_comment": "pymol-complex-studio v2.3 作图前参数模板（命令行显式参数优先级高于本文件）",
+  "input": "assets/sample_pdbs/1T46.pdb",
+  "type": "auto",
+  "style": "jmc_medchem_pocket",
+  "palette": null,
+  "layout": "dual_3d_2d",
+  "style_2d": "nature_crisp_2d",
+  "mode_2d": "auto",
+  "dpi": 300,
+  "width_cm": 17.5,
+  "bg": null,
+  "roles": {
+    "receptor": null,
+    "partner": null,
+    "ligand": null,
+    "antibody_h": null,
+    "antibody_l": null,
+    "antigen": null
+  },
+  "overlays": [
+    "hbonds",
+    "saltbridge",
+    "pi_stack",
+    "halogen",
+    "cation_pi",
+    "metal",
+    "water_bridge",
+    "hotspots",
+    "labels"
+  ],
+  "cutoffs": {
+    "hbond": 3.5,
+    "saltbridge": 4.0,
+    "hydrophobic": 3.9,
+    "pi_stack": 5.6,
+    "halogen": 3.8,
+    "cation_pi": 6.0,
+    "metal": 2.8,
+    "water_bridge": 3.5,
+    "hotspot": 4.5,
+    "pocket": 4.5
+  },
+  "residues": {
+    "key_residues": [],
+    "exclude_residues": [],
+    "max_labels": 5
+  },
+  "label": {
+    "mode": "callout_outer",
+    "format": "short",
+    "color": null,
+    "bg": null,
+    "border": null,
+    "line_color": null,
+    "size": 1.0
+  },
+  "interaction_backend": "auto",
+  "interactions_file": null,
+  "export_contacts": true,
+  "report_html": true,
+  "hooks": {
+    "custom_pml": null,
+    "custom_py": null
+  }
+}

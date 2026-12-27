@@ -299,6 +299,9 @@ def apply_style(
     enable_native_labels: bool = True,
     role_overrides: Optional[Dict[str, str]] = None,
     label_format: str = "short",
+    cutoffs: Optional[Dict[str, float]] = None,
+    residue_spec: Optional[Dict] = None,
+    precomputed_interactions: Optional[Dict] = None,
 ) -> Dict:
     """将完整风格 + 配色 + 角色表征 + 相互作用叠加层应用到当前 PyMOL 对象。"""
     settings = dict(style_cfg.get("settings", {}))
@@ -683,6 +686,9 @@ def apply_style(
         pml_log=pml_log,
         enable_native_labels=enable_native_labels,
         label_format=label_format,
+        cutoffs=cutoffs,
+        residue_spec=residue_spec,
+        precomputed_interactions=precomputed_interactions,
     )
 
     return {

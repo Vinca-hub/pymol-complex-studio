@@ -205,6 +205,29 @@ def _nearest_carbon(atom, pool: list) -> Optional[Tuple[float, float, float]]:
     return best_c
 
 
+DEFAULT_CUTOFFS = {
+    "hbond": 3.5,
+    "saltbridge": 4.0,
+    "hydrophobic": 3.9,
+    "pi_stack": 5.6,
+    "halogen": 3.8,
+    "cation_pi": 6.0,
+    "metal": 2.8,
+    "water_bridge": 3.5,
+    "hotspot": 4.5,
+    "pocket": 4.5,
+}
+
+
+def resolve_cutoffs(cutoffs: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+    out = dict(DEFAULT_CUTOFFS)
+    if cutoffs:
+        for k, v in cutoffs.items():
+            if v is not None and k in out:
+                out[k] = float(v)
+    return out
+
+
 def analyze_complex_interactions(
     cmd,
     rec_sel: str,
@@ -213,20 +236,31 @@ def analyze_complex_interactions(
     include_near_miss: bool = True,
     near_miss_max: float = 4.5,
     state: int = 1,
+    cutoffs: Optional[Dict[str, float]] = None,
 ) -> Dict:
     """
-    统一几何规则非共价相互作用分析器（供 2D 引擎、contacts.tsv、report.html 与轨迹统计复用）。
-    返回:
-      {
-        "method": "geometric_rule_based",
-        "edges": [...],         # 满足严格截断阈值的主交互（供 2D/3D 默认渲染）
-        "all_contacts": [...],  # 含 near-miss 临界距离记录（供 TSV 与滑块报告动态筛选）
-        "rec_nodes": {...},
-        "par_nodes": {...},
-        "lig_atoms": [...],
-        "cutoff_rules": {...},
-      }
+    统一几何规则非共价相互作用分析器（支持自定义全部距离阈值 cutoffs）。
     """
+    cf = resolve_cutoffs(cutoffs)
+    c_hb = cf["hbond"]
+    c_sb = cf["saltbridge"]
+    c_hp = cf["hydrophobic"]
+    c_pi = cf["pi_stack"]
+    c_hal = cf["halogen"]
+    c_cp = cf["cation_pi"]
+    c_met = cf["metal"]
+    c_wb = cf["water_bridge"]
+    near_miss_max = max(near_miss_max, c_hb + 0.5, c_sb + 0.3, c_hp + 0.4)
+    rules_eff = {
+        "hbond": f"N/O···N/O ≤ {c_hb:.1f} Å",
+        "saltbridge": f"acidic O···basic N ≤ {c_sb:.1f} Å",
+        "pi_stack": f"aromatic ring centroids 2.8–{c_pi:.1f} Å",
+        "hydrophobic": f"nonpolar C···C ≤ {c_hp:.1f} Å",
+        "halogen": f"F/Cl/Br/I···O/N/S ≤ {c_hal:.1f} Å (angle ≥ 140° preferred)",
+        "cation_pi": f"cationic N···ring centroid ≤ {c_cp:.1f} Å",
+        "metal": f"metal ion···O/N/S ≤ {c_met:.1f} Å",
+        "water_bridge": f"water O bridged to both sides, each ≤ {c_wb:.1f} Å",
+    }
     m_rec = cmd.get_model(rec_sel, state=state)
     m_par = cmd.get_model(par_sel, state=state)
     rec_atoms = [a for a in m_rec.atom if (getattr(a, "symbol", "") or "").upper() != "H"]
@@ -240,7 +274,7 @@ def analyze_complex_interactions(
             "rec_nodes": {},
             "par_nodes": {},
             "lig_atoms": [],
-            "cutoff_rules": CUTOFF_RULES,
+            "cutoff_rules": rules_eff,
         }
 
     par_coords = np.array([a.coord for a in par_atoms], dtype=np.float32)
@@ -302,7 +336,7 @@ def analyze_complex_interactions(
 
             # 盐桥
             if (r_acid and p_base) or (r_base and p_acid):
-                if d <= 4.0:
+                if d <= c_sb:
                     record(rkey, rmeta, pkey, pmeta, "saltbridge", d, pa.coord, ra.coord, ra.name, pa.name)
                     continue
                 if include_near_miss and d <= near_miss_max:
@@ -310,7 +344,7 @@ def analyze_complex_interactions(
                     continue
             # 卤键（C-X···O/N/S）
             if (rsym in HALOGEN_ELEMS and psym in ("O", "N", "S")) or (psym in HALOGEN_ELEMS and rsym in ("O", "N", "S")):
-                if d <= 3.8:
+                if d <= c_hal:
                     if psym in HALOGEN_ELEMS:
                         c_nbr = _nearest_carbon(pa, par_atoms)
                         ang = _angle_deg(c_nbr, pa.coord, ra.coord) if c_nbr else None
@@ -323,7 +357,7 @@ def analyze_complex_interactions(
                         continue
             # 氢键
             if rsym in ("N", "O") and psym in ("N", "O"):
-                if d <= 3.5:
+                if d <= c_hb:
                     record(rkey, rmeta, pkey, pmeta, "hbond", d, pa.coord, ra.coord, ra.name, pa.name)
                     continue
                 if include_near_miss and d <= near_miss_max:
@@ -331,7 +365,7 @@ def analyze_complex_interactions(
                     continue
             # 疏水接触
             if rsym == "C" and psym == "C":
-                if d <= 3.9:
+                if d <= c_hp:
                     record(rkey, rmeta, pkey, pmeta, "hydrophobic", d, pa.coord, ra.coord, ra.name, pa.name)
                 elif include_near_miss and d <= near_miss_max:
                     record(rkey, rmeta, pkey, pmeta, "hydrophobic", d, pa.coord, ra.coord, ra.name, pa.name, near_miss=True)
@@ -342,7 +376,7 @@ def analyze_complex_interactions(
     for rring in rr:
         for pring in pr:
             d = _dist(rring["center"], pring["center"])
-            if 2.8 <= d <= 5.6:
+            if 2.8 <= d <= c_pi:
                 record(rring["key"], rring["meta"], pring["key"], pring["meta"], "pi_stack", d, pring["center"], rring["center"], "RING", "RING")
 
     # 阳离子–π：正电 N ↔ 芳香环心（≤ 6.0 Å）；配体端排除芳香杂环氮和酰胺氮，仅保留形式正电荷或脂肪胺 N，防止误报
@@ -369,17 +403,17 @@ def analyze_complex_interactions(
         rm = {"chain": ca.chain or "_", "resn": ca.resn, "resi": str(ca.resi), "coord": tuple(ca.coord)}
         for pring in pr:
             d = _dist(ca.coord, pring["center"])
-            if d <= 6.0:
+            if d <= c_cp:
                 record(rk, rm, pring["key"], pring["meta"], "cation_pi", d, pring["center"], ca.coord, ca.name, "RING")
     for ca in par_cats:
         pk = "LIG" if is_ligand else f"{ca.chain or '_'}:{ca.resn}:{ca.resi}"
         pm = {"chain": ca.chain or "_", "resn": ca.resn, "resi": str(ca.resi), "coord": tuple(ca.coord)}
         for rring in rr:
             d = _dist(ca.coord, rring["center"])
-            if d <= 6.0:
+            if d <= c_cp:
                 record(rring["key"], rring["meta"], pk, pm, "cation_pi", d, ca.coord, rring["center"], "RING", ca.name)
 
-    # 3. 金属配位（场景中存在的金属离子同时配位受体/伴侣，<= 2.8 Å）
+    # 3. 金属配位（场景中存在的金属离子同时配位受体/伴侣）
     metal_expr = "resn " + "+".join(sorted(METAL_RESNS))
     try:
         m_met = cmd.get_model(metal_expr, state=state)
@@ -387,8 +421,8 @@ def analyze_complex_interactions(
     except Exception:
         metals = []
     for met in metals:
-        near_r = [(a, _dist(met.coord, a.coord)) for a in rec_keep if (getattr(a, "symbol", "") or "").upper() in ("O", "N", "S") and _dist(met.coord, a.coord) <= 2.8]
-        near_p = [(a, _dist(met.coord, a.coord)) for a in par_keep if (getattr(a, "symbol", "") or "").upper() in ("O", "N", "S") and _dist(met.coord, a.coord) <= 2.8]
+        near_r = [(a, _dist(met.coord, a.coord)) for a in rec_keep if (getattr(a, "symbol", "") or "").upper() in ("O", "N", "S") and _dist(met.coord, a.coord) <= c_met]
+        near_p = [(a, _dist(met.coord, a.coord)) for a in par_keep if (getattr(a, "symbol", "") or "").upper() in ("O", "N", "S") and _dist(met.coord, a.coord) <= c_met]
         if near_r and near_p:
             ra, dr = min(near_r, key=lambda x: x[1])
             pa, dp = min(near_p, key=lambda x: x[1])
@@ -406,8 +440,8 @@ def analyze_complex_interactions(
     except Exception:
         waters = []
     for w in waters:
-        wr = [(a, _dist(w.coord, a.coord)) for a in rec_keep if (getattr(a, "symbol", "") or "").upper() in ("N", "O") and _dist(w.coord, a.coord) <= 3.5]
-        wp = [(a, _dist(w.coord, a.coord)) for a in par_keep if (getattr(a, "symbol", "") or "").upper() in ("N", "O") and _dist(w.coord, a.coord) <= 3.5]
+        wr = [(a, _dist(w.coord, a.coord)) for a in rec_keep if (getattr(a, "symbol", "") or "").upper() in ("N", "O") and _dist(w.coord, a.coord) <= c_wb]
+        wp = [(a, _dist(w.coord, a.coord)) for a in par_keep if (getattr(a, "symbol", "") or "").upper() in ("N", "O") and _dist(w.coord, a.coord) <= c_wb]
         if wr and wp:
             ra, dr = min(wr, key=lambda x: x[1])
             pa, dp = min(wp, key=lambda x: x[1])
@@ -497,6 +531,14 @@ def color_heteroatoms(cmd, selection: str, pml_log: Optional[list] = None) -> No
                 pml_log.append(f"color {cname}, {sel}")
 
 
+def _parse_res_token(tok: str) -> Tuple[str, str]:
+    s = tok.strip()
+    if ":" in s:
+        ch, ri = s.split(":", 1)
+        return ch.strip(), ri.strip()
+    return "", s
+
+
 def select_label_candidates(
     cmd,
     rec_sel: str,
@@ -504,11 +546,66 @@ def select_label_candidates(
     max_labels: int = 5,
     cutoff: float = 4.5,
     label_format: str = "short",
+    include_residues: Optional[List[str]] = None,
+    exclude_residues: Optional[List[str]] = None,
 ) -> List[Dict]:
-    candidates = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=cutoff, top_k=18)
+    """挑选关键残基：优先包含用户指定 include_residues，跳过 exclude_residues，其余按接触热度自动补齐。"""
+    excl = {_parse_res_token(x) for x in (exclude_residues or []) if x.strip()}
+
+    def _is_excluded(ch: str, ri: str) -> bool:
+        return (ch, ri) in excl or ("", ri) in excl
+
+    def _fmt_lbl(ch: str, rn: str, ri: str) -> str:
+        rn_u = rn.upper()
+        if label_format == "oneletter":
+            return f"{ONE_LETTER.get(rn_u, rn_u[:1])}{ri}"
+        if label_format == "chain" and ch and ch != "_":
+            return f"{rn.capitalize()}{ri}({ch})"
+        return f"{rn.capitalize()}{ri}"
+
     picked: List[Dict] = []
     picked_coords: List[Tuple[float, float, float]] = []
+    seen_keys = set()
+
+    # 1. 优先强制加入用户手动指定的关键残基（同时兼容受体与伴侣侧）
+    if include_residues:
+        for tok in include_residues:
+            if not tok.strip():
+                continue
+            ch, ri = _parse_res_token(tok)
+            if _is_excluded(ch, ri):
+                continue
+            expr = f"({rec_sel} or {par_sel}) and name CA and resi {ri}" + (f" and chain {ch}" if ch else "")
+            m = cmd.get_model(expr)
+            if not m.atom:
+                continue
+            at = m.atom[0]
+            ac = at.chain or "_"
+            key = (ac, str(at.resi))
+            if key in seen_keys:
+                continue
+            ri_num = int("".join(c for c in str(at.resi) if c.isdigit()) or "0")
+            pos = tuple(float(v) for v in at.coord)
+            picked.append({
+                "text": _fmt_lbl(ac, at.resn, str(at.resi)),
+                "chain": ac,
+                "resn": at.resn,
+                "resi": str(at.resi),
+                "ri_num": ri_num,
+                "coord": pos,
+                "score": 999,
+            })
+            picked_coords.append(pos)
+            seen_keys.add(key)
+        # 若用户显式指定了关键残基，默认精确只标这些残基（避免多塞不需要的）
+        if picked:
+            return picked[:max(max_labels, len(picked))]
+
+    # 2. 自动按接触原子数挑选
+    candidates = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=cutoff, top_k=24)
     for ch, rn, ri, cnt in candidates:
+        if _is_excluded(ch, str(ri)) or (ch, str(ri)) in seen_keys:
+            continue
         ri_num = int("".join(c for c in str(ri) if c.isdigit()) or "0")
         if any(p["chain"] == ch and abs(p["ri_num"] - ri_num) < 4 for p in picked):
             continue
@@ -519,15 +616,8 @@ def select_label_candidates(
         pos = tuple(float(v) for v in m.atom[0].coord)
         if any(_dist(pos, pc) < 7.5 for pc in picked_coords):
             continue
-        rn_u = rn.upper()
-        if label_format == "oneletter":
-            text = f"{ONE_LETTER.get(rn_u, rn_u[:1])}{ri}"
-        elif label_format == "chain" and ch and ch != "_":
-            text = f"{rn.capitalize()}{ri}({ch})"
-        else:
-            text = f"{rn.capitalize()}{ri}"
         picked.append({
-            "text": text,
+            "text": _fmt_lbl(ch, rn, str(ri)),
             "chain": ch,
             "resn": rn,
             "resi": str(ri),
@@ -536,6 +626,7 @@ def select_label_candidates(
             "score": int(cnt),
         })
         picked_coords.append(pos)
+        seen_keys.add((ch, str(ri)))
         if len(picked) >= max_labels:
             break
     return picked
@@ -552,10 +643,16 @@ def apply_overlays(
     pml_log: Optional[list] = None,
     enable_native_labels: bool = True,
     label_format: str = "short",
+    cutoffs: Optional[Dict[str, float]] = None,
+    residue_spec: Optional[Dict] = None,
+    precomputed_interactions: Optional[Dict] = None,
 ) -> Dict:
-    """绘制选定的相互作用与标签叠加层（支持 8 类非共价作用 + 热点 + 智能标签锚点）。"""
+    """绘制选定的相互作用与标签叠加层（支持自定义阈值、关键残基与外部/PLIP 后端）。"""
+    cf = resolve_cutoffs(cutoffs)
+    rspec = residue_spec or {}
     stats = {
-        "method": "geometric_rule_based",
+        "method": precomputed_interactions.get("method", "geometric_rule_based") if precomputed_interactions else "geometric_rule_based",
+        "cutoffs": cf,
         "hbonds": 0,
         "saltbridges": 0,
         "pi_stacks": 0,
@@ -613,7 +710,7 @@ def apply_overlays(
     if "hbonds" in ov_set:
         c_hb = _hex_to_color(cmd, "role_hbond", roles.get("hbond", "#2A6F97"), pml_log)
         try:
-            cmd.distance("int_hbonds", rec_sel, par_sel, cutoff=3.5, mode=2)
+            cmd.distance("int_hbonds", rec_sel, par_sel, cutoff=cf["hbond"], mode=2)
             cmd.set("dash_color", c_hb, "int_hbonds")
             cmd.color(c_hb, "int_hbonds")
             cmd.set("dash_width", 2.4, "int_hbonds")
@@ -622,7 +719,7 @@ def apply_overlays(
             stats["hbonds"] = 1
             if pml_log is not None:
                 pml_log.extend([
-                    f"distance int_hbonds, ({rec_sel}), ({par_sel}), 3.5, mode=2",
+                    f"distance int_hbonds, ({rec_sel}), ({par_sel}), {cf['hbond']}, mode=2",
                     f"set dash_color, {c_hb}, int_hbonds",
                     f"color {c_hb}, int_hbonds",
                     "hide labels, int_hbonds",
@@ -639,16 +736,16 @@ def apply_overlays(
         base_a = f"({rec_sel}) and ((resn LYS and name NZ) or (resn ARG and name NE+NH1+NH2))"
         created = False
         for tag, s1, s2 in [("ab", acid_a, base_b), ("ba", acid_b, base_a)]:
-            if cmd.count_atoms(s1) > 0 and cmd.count_atoms(s2) > 0 and cmd.count_atoms(f"({s1}) within 4.0 of ({s2})") > 0:
+            if cmd.count_atoms(s1) > 0 and cmd.count_atoms(s2) > 0 and cmd.count_atoms(f"({s1}) within {cf['saltbridge']} of ({s2})") > 0:
                 dn = f"int_salt_{tag}"
-                cmd.distance(dn, s1, s2, cutoff=4.0, mode=0)
+                cmd.distance(dn, s1, s2, cutoff=cf["saltbridge"], mode=0)
                 cmd.set("dash_color", c_sb, dn)
                 cmd.set("dash_gap", 0.18, dn)
                 cmd.hide("labels", dn)
                 stats["created_objects"].append(dn)
                 created = True
                 if pml_log is not None:
-                    pml_log.extend([f"distance {dn}, ({s1}), ({s2}), 4.0, mode=0", f"set dash_color, {c_sb}, {dn}", f"hide labels, {dn}"])
+                    pml_log.extend([f"distance {dn}, ({s1}), ({s2}), {cf['saltbridge']}, mode=0", f"set dash_color, {c_sb}, {dn}", f"hide labels, {dn}"])
         if created:
             stats["saltbridges"] = 1
 
@@ -657,7 +754,7 @@ def apply_overlays(
         c_pi = _hex_to_color(cmd, "role_pi_stack", roles.get("pi_stack", "#7A4988"), pml_log)
         rings_rec = _protein_aromatic_rings(cmd, rec_sel)
         rings_par = _ligand_aromatic_clusters(cmd, par_sel) if complex_type == "ligand" else _protein_aromatic_rings(cmd, par_sel)
-        pairs = [(ra, rb, _dist(ra["center"], rb["center"])) for ra in rings_rec for rb in rings_par if 2.8 <= _dist(ra["center"], rb["center"]) <= 5.6]
+        pairs = [(ra, rb, _dist(ra["center"], rb["center"])) for ra in rings_rec for rb in rings_par if 2.8 <= _dist(ra["center"], rb["center"]) <= cf["pi_stack"]]
         for idx, (ra, rb, _) in enumerate(pairs[:4], start=1):
             _draw_pseudo_pair(idx, "pi", ra["center"], rb["center"], c_pi, sphere_r=0.22, gap=0.35)
         stats["pi_stacks"] = len(pairs[:4])
@@ -667,8 +764,8 @@ def apply_overlays(
         c_hp = _hex_to_color(cmd, "role_hydrophobic", roles.get("hydrophobic", "#D9A05B"), pml_log)
         ca = f"({rec_sel}) and elem C and not (neighbor (elem N or elem O))"
         cb = f"({par_sel}) and elem C and not (neighbor (elem N or elem O))"
-        if cmd.count_atoms(f"({ca}) within 3.9 of ({cb})") > 0:
-            cmd.distance("int_hydrophobic", ca, cb, cutoff=3.9, mode=0)
+        if cmd.count_atoms(f"({ca}) within {cf['hydrophobic']} of ({cb})") > 0:
+            cmd.distance("int_hydrophobic", ca, cb, cutoff=cf["hydrophobic"], mode=0)
             cmd.set("dash_color", c_hp, "int_hydrophobic")
             cmd.set("dash_gap", 0.40, "int_hydrophobic")
             cmd.set("dash_radius", 0.06, "int_hydrophobic")
@@ -676,11 +773,11 @@ def apply_overlays(
             stats["created_objects"].append("int_hydrophobic")
             stats["hydrophobic"] = 1
             if pml_log is not None:
-                pml_log.extend([f"distance int_hydrophobic, ({ca}), ({cb}), 3.9, mode=0", f"set dash_color, {c_hp}, int_hydrophobic", "hide labels, int_hydrophobic"])
+                pml_log.extend([f"distance int_hydrophobic, ({ca}), ({cb}), {cf['hydrophobic']}, mode=0", f"set dash_color, {c_hp}, int_hydrophobic", "hide labels, int_hydrophobic"])
 
-    # 5–8. 扩展几何规则作用（halogen / cation_pi / metal / water_bridge）
+    # 5–8. 扩展几何规则作用或 PLIP/外部导入结果
     if ov_set & {"halogen", "cation_pi", "metal", "water_bridge"}:
-        ana = analyze_complex_interactions(cmd, rec_sel, par_sel, is_ligand=(complex_type == "ligand"), include_near_miss=False)
+        ana = precomputed_interactions if precomputed_interactions is not None else analyze_complex_interactions(cmd, rec_sel, par_sel, is_ligand=(complex_type == "ligand"), include_near_miss=False, cutoffs=cf)
         color_cfg = {
             "halogen": ("role_halogen", roles.get("halogen", "#0891B2"), 0.16, 0.24),
             "cation_pi": ("role_cation_pi", roles.get("cation_pi", "#DB2777"), 0.22, 0.34),
@@ -702,8 +799,8 @@ def apply_overlays(
     # 9. 热点残基（Hotspots）
     if "hotspots" in ov_set:
         c_hs = _hex_to_color(cmd, "role_hotspot", roles.get("hotspot", "#E76F51"), pml_log)
-        hs_rec = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=4.5, top_k=4)
-        hs_par = [] if complex_type == "ligand" else find_hotspot_residues(cmd, par_sel, rec_sel, cutoff=4.5, top_k=4)
+        hs_rec = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=cf["hotspot"], top_k=4)
+        hs_par = [] if complex_type == "ligand" else find_hotspot_residues(cmd, par_sel, rec_sel, cutoff=cf["hotspot"], top_k=4)
         stats["hotspots_rec"] = [f"{ch}:{rn}{ri}({cnt})" for ch, rn, ri, cnt in hs_rec]
         stats["hotspots_par"] = [f"{ch}:{rn}{ri}({cnt})" for ch, rn, ri, cnt in hs_par]
         sel_hs_rec = _res_list_to_sel(rec_sel, hs_rec)
@@ -731,7 +828,14 @@ def apply_overlays(
 
     # 10. 精简残基标签
     if "labels" in ov_set:
-        picked = select_label_candidates(cmd, rec_sel, par_sel, max_labels=5, cutoff=4.5, label_format=label_format)
+        picked = select_label_candidates(
+            cmd, rec_sel, par_sel,
+            max_labels=int(rspec.get("max_labels", 5)),
+            cutoff=cf["pocket"],
+            label_format=label_format,
+            include_residues=rspec.get("key_residues"),
+            exclude_residues=rspec.get("exclude_residues"),
+        )
         stats["label_candidates"] = picked
         if enable_native_labels and picked:
             sel_parts = [(f"(chain {p['chain']} and resi {p['resi']})" if p["chain"] and p["chain"] != "_" else f"(resi {p['resi']})") for p in picked]

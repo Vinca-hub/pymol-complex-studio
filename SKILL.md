@@ -48,7 +48,13 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
    - `--label-format <short|chain|oneletter>` (`Leu54` / `Leu54(A)` / `L54`)
    - `--label-color "#0F172A" --label-bg "#FEF3C7EE" --label-border "#D97706" --label-line-color "#B45309" --label-size 1.0`
    - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d> --mode-2d <auto|maestro|ligplot|chem_res|contact_map|chord>` (RDKit 2D chemistry for ligand Maestro/LigPlot+ & peptide DimPlot; Contact Map heatmap & Circular Chord for antibody/PPI; dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)
-   - `--overlays <hbonds,saltbridge,pi_stack,hydrophobic,halogen,cation_pi,metal,water_bridge,hotspots,labels>` (geometric rule-based, zero external PLIP dependency)
+   - `--overlays <hbonds,saltbridge,pi_stack,hydrophobic,halogen,cation_pi,metal,water_bridge,hotspots,labels>` (geometric rule-based by default, or PLIP / custom file via `--interaction-backend`)
+   - **Input Contract & Hooks (v2.3)**:
+     - Dependency check (read-only by default; ask user before `--install-pymol/--install-plip --yes`): `python "<SKILL_DIR>/scripts/check_deps.py"`
+     - Config file: `--config render_spec.json` (template: [config/render_spec.example.json](config/render_spec.example.json); CLI overrides JSON)
+     - Explicit key residues & cutoffs: `--key-residues A:54,B:23 --exclude-residues A:12 --pocket-cutoff 4.5 --max-labels 5 --hbond-cutoff 3.5 --saltbridge-cutoff 4.0 --hydrophobic-cutoff 3.9 --pi-cutoff 5.6 --halogen-cutoff 3.8 --cation-pi-cutoff 6.0 --metal-cutoff 2.8 --water-cutoff 3.5`
+     - Pluggable backends: `--interaction-backend <auto|builtin|plip|custom_json> [--interactions-file contacts.json|.tsv]`
+     - Custom hooks (run only user-trusted local scripts before `ray` & `.pse` save): `--custom-pml tweaks.pml --custom-py hook.py` (hook signature: `apply_hook(cmd, complex_info, metadata)`)
    - `--export-contacts` & `--report-html` (exports `<stem>.contacts.tsv` + offline interactive HTML report with `2.5–4.5 Å` slider, SVG↔table hover linking, charts & CSV/SVG/PNG export)
 
    Special Analysis & Batch Modes:
