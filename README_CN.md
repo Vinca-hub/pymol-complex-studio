@@ -23,7 +23,8 @@
 - **标注与配色全自由定制（v2.0）**：支持 **外环引线式（`callout_outer`）**、**贴近残基防碰撞胶囊式（`capsule_inline`）** 与 **纯文字无修饰防遮挡（`plain_text`：零底色/零边框/零引线，自动避开结构落位到空白区）** 自由切换，自定义文字色、胶囊底色、边框色、引线色、字号倍率及格式（`Leu54` / `Leu54(A)` / `L54`）；支持自由指定 **受体 / 伴侣 / 配体 / 热点 / CDR / 表位** Hex 颜色。
 - **顶刊多风格 2D 相互作用图模块（5 种学术形态 · 8 套皮肤 · SVG 矢量 + PNG 双输出）**：小分子采用 **RDKit** 标准 2D 化学式描绘，内置 **Schrödinger Maestro 分色口袋轮廓色带（`maestro`）** 与经典 **LigPlot+ 红睫毛弧（`ligplot`）**；多肽默认采用 **RDKit 真实氨基酸化学残基展开图（`chem_res`，含主链氢键 `(bb)` 标注）**；抗体/PPI 默认采用 *Nature/Cell* 级 **界面接触矩阵热图（`contact_map`，含 Hotspot 边缘柱条）** 与可选 **环形弦图（`chord`）**；支持 `--mode-2d` 切换与 **`dual_3d_2d` / `triad_3d_2d`** 3D+2D 联拼主图。
 - **多面板主图自动拼接**：内置 `single`、`global_inset`（双联）、`triad_openbook`（三联翻书）、`quad_full`（四联主图）、`dual_3d_2d`、`triad_3d_2d`，自动绘制虚线放大框、面板标号 `a`–`d` 与底部色标图例。
-- **可复现交付**：同步生成高清 PNG、多面板主图、`.pse` 会话、`.pml` 脚本和 `metadata.json`。
+- **可复现交付 & 交互式报告**：同步生成高清 PNG、多面板主图、矢量 SVG、`.pse` 会话、`.pml` 脚本与 `metadata.json`；支持 `--export-contacts`（机读 `.contacts.tsv`）与 **`--report-html`**（零 CDN 离线单文件交互报告：含 **`2.5–4.5 Å` 阈值滑块**、SVG ↔ 表格双向悬停高亮、统计图及 CSV/SVG/3× PNG 导出）。
+- **扩展相互作用与高频分析套件（v2.2）**：零外部 PLIP/MDAnalysis 依赖，内置几何规则检测 **卤键（`halogen`）、阳离子–π（`cation_pi`）、金属配位（`metal`）、水桥（`water_bridge`）**；配套 **单点突变对比（`analysis_views.py --mode mutation`）**、**多 Pose 叠合与 RMSD（`--mode overlay`）**、**多帧轨迹接触频率热图（`trajectory_contacts.py`）**、**批量对比网格（`batch_render.py`）** 以及 CI 校验与 `.skill` 自动打包工作流。
 
 ![多面板自动拼图实测效果](docs/hero_multipanel.png)
 

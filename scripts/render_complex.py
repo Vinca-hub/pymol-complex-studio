@@ -26,6 +26,8 @@ from style_engine import load_configs, apply_style, compute_smart_camera  # noqa
 from compose_figure import compose_multi_panel  # noqa: E402
 from smart_labels import project_points, annotate_image_with_callouts  # noqa: E402
 from diagram_2d import generate_2d_diagram  # noqa: E402
+from export_report import export_contacts_tsv, export_interactive_report_html  # noqa: E402
+from interactions import analyze_complex_interactions  # noqa: E402
 
 AUTO_2D_STYLE = {
     "jmc_medchem_pocket": "jmc_ligplot_2d",
@@ -48,6 +50,8 @@ def parse_args():
     p.add_argument("--palette", default=None, help="配色板 ID（留空使用风格默认）")
     p.add_argument("--layout", default="single", choices=["single", "global_inset", "triad_openbook", "quad_full", "dual_3d_2d", "triad_3d_2d"])
     p.add_argument("--diagram-2d", dest="diagram_2d", action="store_true", help="即使在非 2D 布局中也额外导出独立 2D 交互图 (.svg/.png)")
+    p.add_argument("--export-contacts", dest="export_contacts", action="store_true", help="导出机读接触明细表 <stem>.contacts.tsv（含 near-miss）")
+    p.add_argument("--report-html", dest="report_html", action="store_true", help="导出离线零 CDN 单文件交互报告 <stem>_report.html（含滑块与双向高亮）")
     p.add_argument("--type", dest="ctype", default="auto", choices=["auto", "peptide", "ligand", "antibody", "ppi"])
     p.add_argument("--receptor", default=None, help="手动指定受体链 ID")
     p.add_argument("--partner", default=None, help="手动指定伴侣/多肽链 ID")
@@ -149,7 +153,9 @@ def render_one(args) -> dict:
 
     use_native_for_png = (label_mode == "native")
     use_2d_overlay_for_png = label_mode in ("callout_outer", "capsule_inline", "plain_text")
-    want_2d = bool(getattr(args, "diagram_2d", False)) or ("diagram2d" in layout_cfg["panels"])
+    want_contacts = bool(getattr(args, "export_contacts", False))
+    want_report = bool(getattr(args, "report_html", False))
+    want_2d = bool(getattr(args, "diagram_2d", False)) or ("diagram2d" in layout_cfg["panels"]) or want_report
     style_2d_id = getattr(args, "style_2d", None) or AUTO_2D_STYLE.get(style_id, "nature_crisp_2d")
 
     try:
@@ -219,7 +225,9 @@ def render_one(args) -> dict:
         panel_annotations = {}
         views_saved = {}
 
-        # 若需要 2D 相互作用图，直接在当前已加载对象上提取几何并导出 .svg + .png
+        # 若需要 2D 相互作用图，直接在当前已加载对象上提取几何并导出 .svg + .png（+ TSV / HTML 报告）
+        contacts_tsv_path = None
+        report_html_path = None
         if want_2d:
             d2d_png = outdir / f"{stem}_diagram2d.png"
             d2d_svg = outdir / f"{stem}_diagram2d.svg"
@@ -237,6 +245,29 @@ def render_one(args) -> dict:
             )
             if "diagram2d" in layout_cfg["panels"]:
                 panel_paths["diagram2d"] = d2d_png
+            all_contacts = diagram_2d_info.pop("all_contacts", [])
+            if want_contacts or want_report:
+                contacts_tsv_path = export_contacts_tsv(all_contacts, outdir / f"{stem}.contacts.tsv")
+            if want_report:
+                report_html_path = export_interactive_report_html(
+                    svg_path=d2d_svg,
+                    contacts=all_contacts,
+                    title=f"{in_path.stem} · 2D Interaction Report",
+                    meta_summary={
+                        "complex_type": cinfo.get("complex_type"),
+                        "mode_2d": diagram_2d_info.get("mode"),
+                        "style_2d": diagram_2d_info.get("style_2d"),
+                        "method": diagram_2d_info.get("method", "geometric_rule_based"),
+                    },
+                    out_html=outdir / f"{stem}_report.html",
+                )
+        elif want_contacts:
+            ana = analyze_complex_interactions(
+                cmd, cinfo["receptor_sel"], cinfo["partner_sel"],
+                is_ligand=(cinfo.get("complex_type") == "ligand"),
+                include_near_miss=True,
+            )
+            contacts_tsv_path = export_contacts_tsv(ana["all_contacts"], outdir / f"{stem}.contacts.tsv")
 
         pymol_panels = [pid for pid in layout_cfg["panels"] if pid != "diagram2d"]
         for idx, pid in enumerate(pymol_panels):
@@ -375,6 +406,7 @@ def render_one(args) -> dict:
         "label_style": label_style,
         "layout": args.layout,
         "pymol_version": pymol_ver,
+        "interactions_method": "geometric_rule_based",
         "complex_info": cinfo,
         "render_result": apply_res,
         "diagram_2d": diagram_2d_info,
@@ -384,6 +416,8 @@ def render_one(args) -> dict:
             "panels": {k: str(v) for k, v in panel_paths.items()},
             "pse": str(pse_path),
             "pml": str(pml_path),
+            "contacts_tsv": str(contacts_tsv_path) if contacts_tsv_path else None,
+            "report_html": str(report_html_path) if report_html_path else None,
         },
         "elapsed_sec": round(time.time() - t0, 2),
     }

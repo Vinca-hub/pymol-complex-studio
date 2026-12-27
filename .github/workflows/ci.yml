@@ -1,0 +1,51 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python scripts
+        run: python -m py_compile scripts/*.py
+      - name: Validate JSON configs and .pml portability
+        run: |
+          python - <<'PY'
+          import json, pathlib, re, sys
+          root = pathlib.Path(".")
+          for name, key, min_cnt in [
+              ("config/styles.json", "styles", 30),
+              ("config/styles_2d.json", "styles", 8),
+              ("config/palettes.json", "palettes", 15),
+              ("config/layouts.json", "layouts", 6),
+          ]:
+              data = json.loads((root / name).read_text(encoding="utf-8"))
+              assert len(data[key]) >= min_cnt, f"{name} count too low"
+              print(f"OK {name}: {len(data[key])} items")
+          html = (root / "docs" / "index.html").read_text(encoding="utf-8")
+          assert "panel.html" not in html, "Legacy panel.html ref found"
+          abs_pmls = []
+          for pml in sorted((root / "assets" / "gallery" / "_demos").glob("*.pml")):
+              if re.search(r"[A-Za-z]:[/\\]", pml.read_text(encoding="utf-8")):
+                  abs_pmls.append(str(pml))
+          assert not abs_pmls, f"Absolute paths in .pml: {abs_pmls}"
+          print("OK showcase & portable .pml checks passed")
+          PY
+      - name: Check inline JS syntax in docs/index.html
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          const html = fs.readFileSync('docs/index.html', 'utf8');
+          const m = html.match(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/);
+          if (!m) process.exit(1);
+          new Function(m[1]);
+          console.log('OK docs/index.html inline JS syntax valid');
+          JS

@@ -386,6 +386,11 @@ def _build_html(styles_db, styles_2d_db, palettes_db, layouts_db, manifest, mani
       <div class="ov-grid" id="ovGrid"></div>
     </div>
 
+    <div class="field" style="display:flex;gap:10px;font-size:11px;flex-wrap:wrap;">
+      <label class="ov-item" style="flex:1;"><input type="checkbox" id="chkExportTsv" checked /><span>.contacts.tsv</span></label>
+      <label class="ov-item" style="flex:1;"><input type="checkbox" id="chkReportHtml" checked /><span>交互报告 HTML</span></label>
+    </div>
+
     <div class="field">
       <div class="code-tabs">
         <button id="tabAgent" class="active"></button>
@@ -408,7 +413,7 @@ const I18N = {{
     types:[["peptide","多肽 (1YCR)"],["ligand","小分子 (1T46)"],["antibody","抗体 (1VFB)"],["ppi","PPI (1BRS)"]],
     groups:[["all","全部 (30)"],["hot","★ 热门 (8)"],["material","光影材质"],["geometry","几何表征"],["surface","表面属性"],["specialty","专题场景"],["poster","封面线稿"]],
     tags:{{all:"全部",outline:"描边",matte:"哑光",ao:"AO",glossy:"光泽",surface:"表面",functional:"数据映射",transparent:"透明",minimal:"极简",dark:"暗黑",sketch:"线稿"}},
-    ov:[["hbonds","氢键"],["saltbridge","盐桥"],["pi_stack","π-π"],["hydrophobic","疏水"],["hotspots","热点"],["labels","残基标签"]],
+    ov:[["hbonds","氢键"],["saltbridge","盐桥"],["pi_stack","π-π"],["hydrophobic","疏水"],["halogen","卤键"],["cation_pi","阳离子-π"],["metal","金属配位"],["water_bridge","水桥"],["hotspots","热点"],["labels","残基标签"]],
     layouts:[["single","单图 3D"],["global_inset","双联 3D"],["triad_openbook","三联 翻书"],["quad_full","四联 3D"],["dual_3d_2d","双联 3D+2D"],["triad_3d_2d","三联 3D+2D"]],
     stageTitle:(c,l)=>`实时效果预览 · ${{c}} · ${{l}}`,
     badgeReal:"真实 PyMOL 多面板成图（点击放大）", badgeSingle:"真实 PyMOL 单图（点击放大）", badgeLive:"实时布局联动示意（3D+2D 可实时切换）",
@@ -424,7 +429,7 @@ const I18N = {{
     types:[["peptide","Peptide (1YCR)"],["ligand","Ligand (1T46)"],["antibody","Antibody (1VFB)"],["ppi","PPI (1BRS)"]],
     groups:[["all","All (30)"],["hot","★ Popular (8)"],["material","Material"],["geometry","Geometry"],["surface","Surface/Data"],["specialty","Specialty"],["poster","Cover/Ink"]],
     tags:{{all:"All",outline:"Outline",matte:"Matte",ao:"AO",glossy:"Glossy",surface:"Surface",functional:"Data Map",transparent:"Glass",minimal:"Minimal",dark:"Dark",sketch:"Sketch"}},
-    ov:[["hbonds","H-bonds"],["saltbridge","Salt"],["pi_stack","π-π"],["hydrophobic","Hydroph."],["hotspots","Hotspots"],["labels","Labels"]],
+    ov:[["hbonds","H-bonds"],["saltbridge","Salt"],["pi_stack","π-π"],["hydrophobic","Hydroph."],["halogen","Halogen"],["cation_pi","Cation-π"],["metal","Metal"],["water_bridge","Water br."],["hotspots","Hotspots"],["labels","Labels"]],
     layouts:[["single","Single 3D"],["global_inset","2-Panel 3D"],["triad_openbook","Open-book"],["quad_full","4-Panel 3D"],["dual_3d_2d","3D + 2D Dual"],["triad_3d_2d","3D + 2D Triad"]],
     stageTitle:(c,l)=>`Live Preview · ${{c}} · ${{l}}`,
     badgeReal:"Real PyMOL Multi-Panel Render (click to zoom)", badgeSingle:"Real PyMOL Single Render (click to zoom)", badgeLive:"Live Linked Mockup (3D + 2D)",
@@ -443,7 +448,7 @@ let lang = localStorage.getItem("pcs_lang") || (navigator.language.startsWith("z
 let state = {{
   ctype:"ligand", group:"all", tag:"all", q:"", selected:"jmc_medchem_pocket",
   style2d:"nature_crisp_2d", mode2d:"auto", palette:"", layout:"dual_3d_2d", dpi:"300",
-  overlays:new Set(["hbonds","saltbridge","pi_stack","labels"]), codeMode:"agent",
+  overlays:new Set(["hbonds","saltbridge","pi_stack","labels"]), exportContacts:true, reportHtml:true, codeMode:"agent",
   roleColors:{{receptor:null, partner:null, ligand:null, hotspot:null}},
   labelMode:"capsule_inline", labelFormat:"short",
   labelColors:{{color:null, bg:null, border:null, line_color:null}}, labelScale:1.0
@@ -611,6 +616,8 @@ function updatePrompt() {{
     `--overlays ${{ov}} --label-mode ${{state.labelMode}} --label-format ${{state.labelFormat}} --label-size ${{state.labelScale}}`
   ];
   if (want2d) cliParts.push(`--diagram-2d --style-2d ${{state.style2d}} --mode-2d ${{state.mode2d}}`);
+  if (state.exportContacts) cliParts.push(`--export-contacts`);
+  if (state.reportHtml) cliParts.push(`--report-html`);
   if (rc.receptor) cliParts.push(`--receptor-color "${{rc.receptor}}"`);
   if (rc.partner) cliParts.push(`--partner-color "${{rc.partner}}"`);
   if (rc.ligand) cliParts.push(`--ligand-color "${{rc.ligand}}"`);
@@ -628,6 +635,8 @@ function updatePrompt() {{
     `叠加: ${{ov}}`, `标注: ${{state.labelMode}}(${{state.labelFormat}}, x${{state.labelScale}})`,
   ];
   if (want2d) kv.push(`2D风格: ${{state.style2d}} (${{state.mode2d}})`);
+  if (state.exportContacts) kv.push(`导出TSV: yes`);
+  if (state.reportHtml) kv.push(`交互HTML报告: yes`);
   const customC = Object.entries(rc).filter(([,v])=>v).map(([k,v])=>`${{k}}=${{v}}`);
   const customL = Object.entries(lc).filter(([,v])=>v).map(([k,v])=>`lbl_${{k}}=${{v}}`);
   if (customC.length) kv.push(`角色色: ${{customC.join(",")}}`);
@@ -654,6 +663,8 @@ function renderAll() {{ renderStatic(); render2dGallery(); renderGroups(); rende
 document.getElementById("langBtn").onclick = ()=>{{lang=lang==="zh"?"en":"zh"; localStorage.setItem("pcs_lang",lang); renderAll();}};
 document.getElementById("searchBox").oninput = e=>{{state.q=e.target.value; renderGrid();}};
 document.getElementById("labelModeSel").onchange = e=>{{state.labelMode=e.target.value; syncLabelUI(); updatePrompt();}};
+document.getElementById("chkExportTsv").onchange = e=>{{state.exportContacts=e.target.checked; updatePrompt();}};
+document.getElementById("chkReportHtml").onchange = e=>{{state.reportHtml=e.target.checked; updatePrompt();}};
 document.getElementById("labelFmtSel").onchange = e=>{{state.labelFormat=e.target.value; updatePrompt();}};
 document.getElementById("lblScale").oninput = e=>{{state.labelScale=parseFloat(e.target.value); document.getElementById("lblScaleVal").textContent=state.labelScale.toFixed(2); updatePrompt();}};
 [["cReceptor","receptor"],["cPartner","partner"],["cLigand","ligand"],["cHotspot","hotspot"]].forEach(([id,k])=>document.getElementById(id).oninput=e=>{{state.roleColors[k]=e.target.value; updatePrompt();}});

@@ -1,22 +1,62 @@
 # -*- coding: utf-8 -*-
 """
-非共价相互作用检测与可视化模块（零外部 PLIP 依赖）：
-- 氢键（hbonds）:     PyMOL mode=2, cutoff=3.5 Å
-- 盐桥（saltbridge）: Asp/Glu 羧基氧 <-> Lys/Arg/His 碱性氮或配体氮, <= 4.0 Å
-- π-π 堆积（pi_stack）: 芳香环质心计算（Phe/Tyr/Trp/His + 有机配体 6 元芳香环粗略匹配），<= 5.5 Å
-- 疏水接触（hydrophobic）: 非极性纯碳间 <= 4.0 Å（按需开启）
-- 热点残基（hotspots）: 按界面接触重原子数挑选 Top-K 关键锚定残基
-- 精简标签（labels）:   对发生极性接触或热点残基标注 "ResnResi"
+非共价相互作用检测与可视化模块（零外部 PLIP/ProLIF 依赖，geometric_rule_based）：
+- 氢键（hbonds / hbond）         : 极性 N/O 间 <= 3.5 Å（near-miss 3.5–4.2 Å）
+- 盐桥（saltbridge）             : Asp/Glu 羧基氧 <-> Lys/Arg/His 碱性氮或配体氮, <= 4.0 Å
+- π-π 堆积（pi_stack）           : 芳香环质心 <= 5.6 Å
+- 疏水接触（hydrophobic）        : 非极性纯碳间 <= 3.9 Å
+- 卤键（halogen）                : F/Cl/Br/I <-> O/N/S <= 3.8 Å，优先检验 C-X...O/N 角 >= 140°
+- 阳离子–π（cation_pi）          : Lys/Arg 正电氮或配体氮 <-> 芳香环质心 <= 6.0 Å
+- 金属配位（metal）              : MG/ZN/FE/MN/CA/CU/CO/NI/CD <-> O/N/S <= 2.8 Å
+- 水桥（water_bridge）           : 单个结晶水氧同时连接受体侧与伴侣/配体侧 N/O（各 <= 3.5 Å）
+- 热点残基（hotspots）           : 按界面接触重原子数挑选 Top-K 关键锚定残基
+- 精简标签（labels）             : 对发生接触或热点残基标注 "ResnResi"
 """
 
 from typing import Dict, List, Optional, Tuple
 import math
+import numpy as np
 
 AROMATIC_AA = {
     "PHE": ["CG", "CD1", "CD2", "CE1", "CE2", "CZ"],
     "TYR": ["CG", "CD1", "CD2", "CE1", "CE2", "CZ"],
     "TRP": ["CD2", "CE2", "CE3", "CZ2", "CZ3", "CH2"],
     "HIS": ["CG", "ND1", "CD2", "CE1", "NE2"],
+}
+ACIDIC_AA = {"ASP", "GLU"}
+BASIC_AA = {"LYS", "ARG"}
+ACID_ATOMS = {"OD1", "OD2", "OE1", "OE2"}
+BASE_ATOMS = {"NZ", "NE", "NH1", "NH2"}
+HALOGEN_ELEMS = {"F", "CL", "BR", "I"}
+METAL_RESNS = {"MG", "ZN", "FE", "FE2", "MN", "CA", "CU", "CO", "NI", "CD"}
+WATER_RESNS = {"HOH", "WAT", "TIP3", "SOL"}
+
+ONE_LETTER = {
+    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q", "GLU": "E",
+    "GLY": "G", "HIS": "H", "ILE": "I", "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F",
+    "PRO": "P", "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
+}
+
+CUTOFF_RULES = {
+    "hbond": "N/O···N/O ≤ 3.5 Å",
+    "saltbridge": "acidic O···basic N ≤ 4.0 Å",
+    "pi_stack": "aromatic ring centroids 2.8–5.6 Å",
+    "hydrophobic": "nonpolar C···C ≤ 3.9 Å",
+    "halogen": "F/Cl/Br/I···O/N/S ≤ 3.8 Å (angle ≥ 140° preferred)",
+    "cation_pi": "cationic N···ring centroid ≤ 6.0 Å",
+    "metal": "metal ion···O/N/S ≤ 2.8 Å",
+    "water_bridge": "water O bridged to both sides, each ≤ 3.5 Å",
+}
+
+PRIORITY_ORDER = {
+    "metal": 6,
+    "saltbridge": 5,
+    "cation_pi": 4,
+    "hbond": 3,
+    "halogen": 3,
+    "water_bridge": 2,
+    "pi_stack": 2,
+    "hydrophobic": 1,
 }
 
 
@@ -31,6 +71,18 @@ def _hex_to_color(cmd, name: str, hex_str: str, pml_log: Optional[list] = None) 
 
 def _dist(a: Tuple[float, float, float], b: Tuple[float, float, float]) -> float:
     return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
+
+
+def _angle_deg(a, b, c) -> Optional[float]:
+    """计算 ∠ABC（顶点在 B）角度（度）。"""
+    v1 = np.array([a[0] - b[0], a[1] - b[1], a[2] - b[2]], dtype=np.float64)
+    v2 = np.array([c[0] - b[0], c[1] - b[1], c[2] - b[2]], dtype=np.float64)
+    n1 = float(np.linalg.norm(v1))
+    n2 = float(np.linalg.norm(v2))
+    if n1 < 1e-4 or n2 < 1e-4:
+        return None
+    cos_v = max(-1.0, min(1.0, float(np.dot(v1, v2) / (n1 * n2))))
+    return round(math.degrees(math.acos(cos_v)), 1)
 
 
 def _centroid(coords: List[Tuple[float, float, float]]) -> Tuple[float, float, float]:
@@ -48,16 +100,16 @@ def _protein_aromatic_rings(cmd, sel: str) -> List[Dict]:
     for at in model.atom:
         rn = at.resn.upper()
         if rn in AROMATIC_AA and at.name in AROMATIC_AA[rn]:
-            grouped.setdefault((at.chain, at.resn, at.resi), []).append(tuple(at.coord))
+            grouped.setdefault((at.chain or "_", at.resn, str(at.resi)), []).append(tuple(at.coord))
     rings = []
     for (ch, rn, ri), coords in grouped.items():
         if len(coords) >= 5:
-            rings.append({"id": f"{ch}:{rn}{ri}", "center": _centroid(coords), "chain": ch, "resn": rn, "resi": ri})
+            rings.append({"id": f"{ch}:{rn}:{ri}", "center": _centroid(coords), "chain": ch, "resn": rn, "resi": ri})
     return rings
 
 
 def _ligand_aromatic_clusters(cmd, sel: str) -> List[Dict]:
-    """用简单成环邻接（6 元碳/氮环）检测有机小分子中的平面芳香环中心。"""
+    """用简单成环邻接（5/6 元碳/氮环）检测有机小分子中的平面芳香环中心。"""
     model = cmd.get_model(f"({sel}) and (elem C or elem N)")
     if not model.atom:
         return []
@@ -67,13 +119,12 @@ def _ligand_aromatic_clusters(cmd, sel: str) -> List[Dict]:
     for i in range(n):
         for j in range(i + 1, n):
             d = _dist(coords[i], coords[j])
-            if 1.25 <= d <= 1.52:
+            if 1.22 <= d <= 1.54:
                 adj[i].add(j)
                 adj[j].add(i)
 
     found_sets = set()
     rings = []
-    # DFS 找 5 元或 6 元芳香候选环
     for start in range(n):
         stack = [(start, [start])]
         while stack:
@@ -84,16 +135,316 @@ def _ligand_aromatic_clusters(cmd, sel: str) -> List[Dict]:
                     if key not in found_sets:
                         found_sets.add(key)
                         rc = [coords[k] for k in path]
-                        # 简易共面性检查（最大质心到平面偏差）
                         ctr = _centroid(rc)
-                        if max(_dist(p, ctr) for p in rc) <= 1.60:
-                            rings.append({"id": f"LIG_R{len(rings)+1}", "center": ctr})
+                        if max(_dist(p, ctr) for p in rc) <= 1.62:
+                            rings.append({"id": "LIG", "center": ctr, "chain": "_", "resn": model.atom[0].resn, "resi": "1"})
                 if len(path) == 6:
                     continue
-            for nxt in adj[curr]:
-                if nxt > start and nxt not in path:
-                    stack.append((nxt, path + [nxt]))
+            if len(path) < 6:
+                for nxt in adj[curr]:
+                    if nxt > start and nxt not in path:
+                        stack.append((nxt, path + [nxt]))
     return rings
+
+
+def _rings_from_atoms(atoms: list, is_ligand_flag: bool = False) -> List[Dict]:
+    if not is_ligand_flag:
+        grp: Dict[str, List] = {}
+        for a in atoms:
+            rn = a.resn.upper()
+            if rn in AROMATIC_AA and a.name in AROMATIC_AA[rn]:
+                grp.setdefault(f"{a.chain or '_'}:{a.resn}:{a.resi}", []).append(a)
+        out = []
+        for k, al in grp.items():
+            if len(al) >= 5:
+                c = tuple(np.mean([x.coord for x in al], axis=0))
+                out.append({"key": k, "meta": {"chain": al[0].chain or "_", "resn": al[0].resn, "resi": str(al[0].resi), "coord": c}, "center": c})
+        return out
+    cn_atoms = [a for a in atoms if (getattr(a, "symbol", "") or "").upper() in ("C", "N")]
+    coords = [tuple(a.coord) for a in cn_atoms]
+    n = len(coords)
+    adj = [set() for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            if 1.22 <= _dist(coords[i], coords[j]) <= 1.54:
+                adj[i].add(j)
+                adj[j].add(i)
+    found, rings = set(), []
+    for s in range(n):
+        stack = [(s, [s])]
+        while stack:
+            cur, path = stack.pop()
+            if len(path) >= 5 and s in adj[cur]:
+                key = tuple(sorted(path))
+                if key not in found:
+                    found.add(key)
+                    rc = [coords[k] for k in path]
+                    ctr = _centroid(rc)
+                    if max(_dist(p, ctr) for p in rc) <= 1.62:
+                        rings.append({"key": "LIG", "meta": {"chain": "_", "resn": cn_atoms[0].resn, "resi": "1", "coord": ctr}, "center": ctr})
+                if len(path) == 6:
+                    continue
+            if len(path) < 6:
+                for nxt in adj[cur]:
+                    if nxt > s and nxt not in path:
+                        stack.append((nxt, path + [nxt]))
+    return rings
+
+
+def _nearest_carbon(atom, pool: list) -> Optional[Tuple[float, float, float]]:
+    best_d, best_c = 99.0, None
+    for other in pool:
+        if other is atom:
+            continue
+        sym = (getattr(other, "symbol", "") or "").upper()
+        if sym != "C":
+            continue
+        d = _dist(atom.coord, other.coord)
+        if 1.1 <= d <= 2.3 and d < best_d:
+            best_d, best_c = d, tuple(other.coord)
+    return best_c
+
+
+def analyze_complex_interactions(
+    cmd,
+    rec_sel: str,
+    par_sel: str,
+    is_ligand: bool = False,
+    include_near_miss: bool = True,
+    near_miss_max: float = 4.5,
+    state: int = 1,
+) -> Dict:
+    """
+    统一几何规则非共价相互作用分析器（供 2D 引擎、contacts.tsv、report.html 与轨迹统计复用）。
+    返回:
+      {
+        "method": "geometric_rule_based",
+        "edges": [...],         # 满足严格截断阈值的主交互（供 2D/3D 默认渲染）
+        "all_contacts": [...],  # 含 near-miss 临界距离记录（供 TSV 与滑块报告动态筛选）
+        "rec_nodes": {...},
+        "par_nodes": {...},
+        "lig_atoms": [...],
+        "cutoff_rules": {...},
+      }
+    """
+    m_rec = cmd.get_model(rec_sel, state=state)
+    m_par = cmd.get_model(par_sel, state=state)
+    rec_atoms = [a for a in m_rec.atom if (getattr(a, "symbol", "") or "").upper() != "H"]
+    par_atoms = [a for a in m_par.atom if (getattr(a, "symbol", "") or "").upper() != "H"]
+
+    if not rec_atoms or not par_atoms:
+        return {
+            "method": "geometric_rule_based",
+            "edges": [],
+            "all_contacts": [],
+            "rec_nodes": {},
+            "par_nodes": {},
+            "lig_atoms": [],
+            "cutoff_rules": CUTOFF_RULES,
+        }
+
+    par_coords = np.array([a.coord for a in par_atoms], dtype=np.float32)
+    rec_coords = np.array([a.coord for a in rec_atoms], dtype=np.float32)
+    rec_keep = [a for i, a in enumerate(rec_atoms) if float(np.min(np.sum((par_coords - rec_coords[i]) ** 2, axis=1))) <= 42.0]
+    par_keep = [a for j, a in enumerate(par_atoms) if float(np.min(np.sum((rec_coords - par_coords[j]) ** 2, axis=1))) <= 42.0]
+
+    edges_map: Dict[Tuple[str, str, str], Dict] = {}
+    all_map: Dict[Tuple[str, str, str, bool], Dict] = {}
+    rec_nodes: Dict[str, Dict] = {}
+    par_nodes: Dict[str, Dict] = {}
+
+    def record(rk, rmeta, pk, pmeta, kind, d, patom_coord, ratom_coord, ratom_name="", patom_name="", angle=None, near_miss=False, bridge_water=""):
+        k_all = (rk, pk, kind, near_miss)
+        entry = {
+            "rec": rk,
+            "par": pk,
+            "rec_chain": rmeta["chain"],
+            "rec_resn": rmeta["resn"],
+            "rec_resi": rmeta["resi"],
+            "rec_atom": ratom_name,
+            "par_chain": pmeta["chain"],
+            "par_resn": pmeta["resn"],
+            "par_resi": pmeta["resi"],
+            "par_atom": patom_name,
+            "kind": kind,
+            "dist": round(float(d), 2),
+            "angle": angle,
+            "near_miss": bool(near_miss),
+            "bridge_water": bridge_water,
+            "patom_coord": tuple(float(x) for x in patom_coord),
+            "ratom_coord": tuple(float(x) for x in ratom_coord),
+        }
+        if k_all not in all_map or d < all_map[k_all]["dist"]:
+            all_map[k_all] = entry
+        if not near_miss:
+            rec_nodes.setdefault(rk, rmeta)
+            par_nodes.setdefault(pk, pmeta)
+            k_main = (rk, pk, kind)
+            if k_main not in edges_map or d < edges_map[k_main]["dist"]:
+                edges_map[k_main] = entry
+
+    # 1. 成对原子级：saltbridge / hbond / halogen / hydrophobic (+ near_miss)
+    for ra in rec_keep:
+        rsym = (getattr(ra, "symbol", "") or "").upper()
+        rkey = f"{ra.chain or '_'}:{ra.resn}:{ra.resi}"
+        rmeta = {"chain": ra.chain or "_", "resn": ra.resn, "resi": str(ra.resi), "coord": tuple(ra.coord)}
+        r_acid = ra.resn.upper() in ACIDIC_AA and ra.name in ACID_ATOMS
+        r_base = ra.resn.upper() in BASIC_AA and ra.name in BASE_ATOMS
+        for pa in par_keep:
+            d = _dist(ra.coord, pa.coord)
+            if d > max(near_miss_max, 4.2):
+                continue
+            psym = (getattr(pa, "symbol", "") or "").upper()
+            pkey = "LIG" if is_ligand else f"{pa.chain or '_'}:{pa.resn}:{pa.resi}"
+            pmeta = {"chain": pa.chain or "_", "resn": pa.resn, "resi": str(pa.resi), "coord": tuple(pa.coord)}
+            p_acid = (pa.resn.upper() in ACIDIC_AA and pa.name in ACID_ATOMS) or (is_ligand and psym == "O")
+            p_base = (pa.resn.upper() in BASIC_AA and pa.name in BASE_ATOMS) or (is_ligand and psym == "N")
+
+            # 盐桥
+            if (r_acid and p_base) or (r_base and p_acid):
+                if d <= 4.0:
+                    record(rkey, rmeta, pkey, pmeta, "saltbridge", d, pa.coord, ra.coord, ra.name, pa.name)
+                    continue
+                if include_near_miss and d <= near_miss_max:
+                    record(rkey, rmeta, pkey, pmeta, "saltbridge", d, pa.coord, ra.coord, ra.name, pa.name, near_miss=True)
+                    continue
+            # 卤键（C-X···O/N/S）
+            if (rsym in HALOGEN_ELEMS and psym in ("O", "N", "S")) or (psym in HALOGEN_ELEMS and rsym in ("O", "N", "S")):
+                if d <= 3.8:
+                    if psym in HALOGEN_ELEMS:
+                        c_nbr = _nearest_carbon(pa, par_atoms)
+                        ang = _angle_deg(c_nbr, pa.coord, ra.coord) if c_nbr else None
+                    else:
+                        c_nbr = _nearest_carbon(ra, rec_atoms)
+                        ang = _angle_deg(c_nbr, ra.coord, pa.coord) if c_nbr else None
+                    is_nm = (ang is not None and ang < 130.0)
+                    record(rkey, rmeta, pkey, pmeta, "halogen", d, pa.coord, ra.coord, ra.name, pa.name, angle=ang, near_miss=is_nm)
+                    if not is_nm:
+                        continue
+            # 氢键
+            if rsym in ("N", "O") and psym in ("N", "O"):
+                if d <= 3.5:
+                    record(rkey, rmeta, pkey, pmeta, "hbond", d, pa.coord, ra.coord, ra.name, pa.name)
+                    continue
+                if include_near_miss and d <= near_miss_max:
+                    record(rkey, rmeta, pkey, pmeta, "hbond", d, pa.coord, ra.coord, ra.name, pa.name, near_miss=True)
+                    continue
+            # 疏水接触
+            if rsym == "C" and psym == "C":
+                if d <= 3.9:
+                    record(rkey, rmeta, pkey, pmeta, "hydrophobic", d, pa.coord, ra.coord, ra.name, pa.name)
+                elif include_near_miss and d <= near_miss_max:
+                    record(rkey, rmeta, pkey, pmeta, "hydrophobic", d, pa.coord, ra.coord, ra.name, pa.name, near_miss=True)
+
+    # 2. π-π 堆积 & 阳离子–π
+    rr = _rings_from_atoms(rec_keep, False)
+    pr = _rings_from_atoms(par_keep, is_ligand)
+    for rring in rr:
+        for pring in pr:
+            d = _dist(rring["center"], pring["center"])
+            if 2.8 <= d <= 5.6:
+                record(rring["key"], rring["meta"], pring["key"], pring["meta"], "pi_stack", d, pring["center"], rring["center"], "RING", "RING")
+
+    # 阳离子–π：正电 N ↔ 芳香环心（≤ 6.0 Å）；配体端排除芳香杂环氮和酰胺氮，仅保留形式正电荷或脂肪胺 N，防止误报
+    rec_cats = [a for a in rec_keep if a.resn.upper() in BASIC_AA and a.name in BASE_ATOMS]
+    def _is_cationic_lig_n(atom) -> bool:
+        if (getattr(atom, "symbol", "") or "").upper() != "N":
+            return False
+        if getattr(atom, "formal_charge", 0) and atom.formal_charge > 0:
+            return True
+        nbrs_c = [o for o in par_atoms if o is not atom and (getattr(o, "symbol", "") or "").upper() == "C" and 1.1 <= _dist(atom.coord, o.coord) <= 1.62]
+        if len(nbrs_c) < 1:
+            return False
+        # 芳香 C-N 键长通常 1.32–1.38 Å；脂肪胺 sp3 C-N 键长通常 1.44–1.52 Å
+        if any(_dist(atom.coord, c.coord) < 1.41 for c in nbrs_c):
+            return False
+        # 排除酰胺 N（邻接 C 上连有 O，C-O <= 1.30 Å）
+        for c in nbrs_c:
+            if any((getattr(x, "symbol", "") or "").upper() == "O" and _dist(c.coord, x.coord) <= 1.32 for x in par_atoms):
+                return False
+        return True
+    par_cats = [a for a in par_keep if (a.resn.upper() in BASIC_AA and a.name in BASE_ATOMS) or (is_ligand and _is_cationic_lig_n(a))]
+    for ca in rec_cats:
+        rk = f"{ca.chain or '_'}:{ca.resn}:{ca.resi}"
+        rm = {"chain": ca.chain or "_", "resn": ca.resn, "resi": str(ca.resi), "coord": tuple(ca.coord)}
+        for pring in pr:
+            d = _dist(ca.coord, pring["center"])
+            if d <= 6.0:
+                record(rk, rm, pring["key"], pring["meta"], "cation_pi", d, pring["center"], ca.coord, ca.name, "RING")
+    for ca in par_cats:
+        pk = "LIG" if is_ligand else f"{ca.chain or '_'}:{ca.resn}:{ca.resi}"
+        pm = {"chain": ca.chain or "_", "resn": ca.resn, "resi": str(ca.resi), "coord": tuple(ca.coord)}
+        for rring in rr:
+            d = _dist(ca.coord, rring["center"])
+            if d <= 6.0:
+                record(rring["key"], rring["meta"], pk, pm, "cation_pi", d, ca.coord, rring["center"], "RING", ca.name)
+
+    # 3. 金属配位（场景中存在的金属离子同时配位受体/伴侣，<= 2.8 Å）
+    metal_expr = "resn " + "+".join(sorted(METAL_RESNS))
+    try:
+        m_met = cmd.get_model(metal_expr, state=state)
+        metals = [a for a in m_met.atom if (a.resn.upper() in METAL_RESNS)]
+    except Exception:
+        metals = []
+    for met in metals:
+        near_r = [(a, _dist(met.coord, a.coord)) for a in rec_keep if (getattr(a, "symbol", "") or "").upper() in ("O", "N", "S") and _dist(met.coord, a.coord) <= 2.8]
+        near_p = [(a, _dist(met.coord, a.coord)) for a in par_keep if (getattr(a, "symbol", "") or "").upper() in ("O", "N", "S") and _dist(met.coord, a.coord) <= 2.8]
+        if near_r and near_p:
+            ra, dr = min(near_r, key=lambda x: x[1])
+            pa, dp = min(near_p, key=lambda x: x[1])
+            rk = f"{ra.chain or '_'}:{ra.resn}:{ra.resi}"
+            pk = "LIG" if is_ligand else f"{pa.chain or '_'}:{pa.resn}:{pa.resi}"
+            rm = {"chain": ra.chain or "_", "resn": ra.resn, "resi": str(ra.resi), "coord": tuple(ra.coord)}
+            pm = {"chain": pa.chain or "_", "resn": pa.resn, "resi": str(pa.resi), "coord": tuple(pa.coord)}
+            record(rk, rm, pk, pm, "metal", max(dr, dp), pa.coord, ra.coord, ra.name, pa.name, bridge_water=f"{met.resn}{met.resi}({met.chain or '_'})")
+
+    # 4. 水桥（单个结晶水同时距两侧极性 N/O <= 3.5 Å）
+    wat_expr = "resn " + "+".join(sorted(WATER_RESNS)) + " and elem O"
+    try:
+        m_wat = cmd.get_model(wat_expr, state=state)
+        waters = list(m_wat.atom)
+    except Exception:
+        waters = []
+    for w in waters:
+        wr = [(a, _dist(w.coord, a.coord)) for a in rec_keep if (getattr(a, "symbol", "") or "").upper() in ("N", "O") and _dist(w.coord, a.coord) <= 3.5]
+        wp = [(a, _dist(w.coord, a.coord)) for a in par_keep if (getattr(a, "symbol", "") or "").upper() in ("N", "O") and _dist(w.coord, a.coord) <= 3.5]
+        if wr and wp:
+            ra, dr = min(wr, key=lambda x: x[1])
+            pa, dp = min(wp, key=lambda x: x[1])
+            rk = f"{ra.chain or '_'}:{ra.resn}:{ra.resi}"
+            pk = "LIG" if is_ligand else f"{pa.chain or '_'}:{pa.resn}:{pa.resi}"
+            rm = {"chain": ra.chain or "_", "resn": ra.resn, "resi": str(ra.resi), "coord": tuple(ra.coord)}
+            pm = {"chain": pa.chain or "_", "resn": pa.resn, "resi": str(pa.resi), "coord": tuple(pa.coord)}
+            record(rk, rm, pk, pm, "water_bridge", max(dr, dp), pa.coord, ra.coord, ra.name, pa.name, bridge_water=f"HOH{w.resi}({w.chain or '_'})")
+
+    # 分配稳定 edge_id 并排序
+    def _sort_key(e):
+        return (1 if e["near_miss"] else 0, -PRIORITY_ORDER.get(e["kind"], 0), e["dist"], e["rec"], e["par"])
+
+    edges = sorted(edges_map.values(), key=_sort_key)
+    for i, e in enumerate(edges, 1):
+        e["edge_id"] = f"E{i:03d}"
+
+    # 对 all_contacts 复用主边 edge_id，near_miss 编为 N###
+    main_id_lookup = {(e["rec"], e["par"], e["kind"]): e["edge_id"] for e in edges}
+    all_contacts = sorted(all_map.values(), key=_sort_key)
+    nm_idx = 1
+    for e in all_contacts:
+        if not e["near_miss"] and (e["rec"], e["par"], e["kind"]) in main_id_lookup:
+            e["edge_id"] = main_id_lookup[(e["rec"], e["par"], e["kind"])]
+        else:
+            e["edge_id"] = f"N{nm_idx:03d}"
+            nm_idx += 1
+
+    return {
+        "method": "geometric_rule_based",
+        "edges": edges,
+        "all_contacts": all_contacts,
+        "rec_nodes": rec_nodes,
+        "par_nodes": par_nodes,
+        "lig_atoms": par_atoms if is_ligand else [],
+        "cutoff_rules": CUTOFF_RULES,
+    }
 
 
 def find_hotspot_residues(
@@ -103,7 +454,6 @@ def find_hotspot_residues(
     cutoff: float = 4.5,
     top_k: int = 5,
 ) -> List[Tuple[str, str, str, int]]:
-    """按与 target_sel 发生接触（<= cutoff Å）的原子数量排序返回 Top-K 热点残基。"""
     near_sel = f"({source_sel}) within {cutoff} of ({target_sel})"
     model = cmd.get_model(near_sel)
     counts: Dict[Tuple[str, str, str], int] = {}
@@ -147,13 +497,6 @@ def color_heteroatoms(cmd, selection: str, pml_log: Optional[list] = None) -> No
                 pml_log.append(f"color {cname}, {sel}")
 
 
-ONE_LETTER = {
-    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q", "GLU": "E",
-    "GLY": "G", "HIS": "H", "ILE": "I", "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F",
-    "PRO": "P", "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
-}
-
-
 def select_label_candidates(
     cmd,
     rec_sel: str,
@@ -162,7 +505,6 @@ def select_label_candidates(
     cutoff: float = 4.5,
     label_format: str = "short",
 ) -> List[Dict]:
-    """挑选关键界面接触残基（做 3D 间距 >= 7.5 Å 与序列间隔 >= 3 过滤），支持 short/chain/oneletter 格式。"""
     candidates = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=cutoff, top_k=18)
     picked: List[Dict] = []
     picked_coords: List[Tuple[float, float, float]] = []
@@ -211,12 +553,17 @@ def apply_overlays(
     enable_native_labels: bool = True,
     label_format: str = "short",
 ) -> Dict:
-    """绘制选定的相互作用与标签叠加层，返回统计、候选 2D 锚点与创建的命名选择集。"""
+    """绘制选定的相互作用与标签叠加层（支持 8 类非共价作用 + 热点 + 智能标签锚点）。"""
     stats = {
+        "method": "geometric_rule_based",
         "hbonds": 0,
         "saltbridges": 0,
         "pi_stacks": 0,
         "hydrophobic": 0,
+        "halogen": 0,
+        "cation_pi": 0,
+        "metal": 0,
+        "water_bridge": 0,
         "hotspots_rec": [],
         "hotspots_par": [],
         "label_candidates": [],
@@ -226,7 +573,6 @@ def apply_overlays(
     if rec_sel == par_sel or cmd.count_atoms(rec_sel) == 0 or cmd.count_atoms(par_sel) == 0:
         return stats
 
-    # 统一虚线圆润质感
     cmd.set("dash_round_ends", 1)
     cmd.set("dash_gap", 0.28)
     cmd.set("dash_length", 0.22)
@@ -239,12 +585,35 @@ def apply_overlays(
             "set dash_radius, 0.09",
         ])
 
+    def _draw_pseudo_pair(idx: int, prefix: str, p_a, p_b, color_name: str, sphere_r: float = 0.20, gap: float = 0.30):
+        p1, p2, dn = f"{prefix}_a_{idx}", f"{prefix}_b_{idx}", f"int_{prefix}_{idx}"
+        cmd.pseudoatom(p1, pos=list(p_a))
+        cmd.pseudoatom(p2, pos=list(p_b))
+        cmd.show("spheres", f"{p1} or {p2}")
+        cmd.set("sphere_scale", sphere_r, f"{p1} or {p2}")
+        cmd.color(color_name, f"{p1} or {p2}")
+        cmd.distance(dn, p1, p2)
+        cmd.set("dash_color", color_name, dn)
+        cmd.set("dash_gap", gap, dn)
+        cmd.hide("labels", dn)
+        stats["created_objects"].extend([p1, p2, dn])
+        if pml_log is not None:
+            pml_log.extend([
+                f"pseudoatom {p1}, pos={[round(x, 3) for x in p_a]}",
+                f"pseudoatom {p2}, pos={[round(x, 3) for x in p_b]}",
+                f"show spheres, {p1} or {p2}",
+                f"set sphere_scale, {sphere_r}, {p1} or {p2}",
+                f"color {color_name}, {p1} or {p2}",
+                f"distance {dn}, {p1}, {p2}",
+                f"set dash_color, {color_name}, {dn}",
+                f"hide labels, {dn}",
+            ])
+
     # 1. 氢键（mode=2）
     if "hbonds" in ov_set:
         c_hb = _hex_to_color(cmd, "role_hbond", roles.get("hbond", "#2A6F97"), pml_log)
         try:
             cmd.distance("int_hbonds", rec_sel, par_sel, cutoff=3.5, mode=2)
-            cmd.set("dash_color", c_hb)
             cmd.set("dash_color", c_hb, "int_hbonds")
             cmd.color(c_hb, "int_hbonds")
             cmd.set("dash_width", 2.4, "int_hbonds")
@@ -269,80 +638,31 @@ def apply_overlays(
         acid_b = f"({par_sel}) and ((resn ASP and name OD1+OD2) or (resn GLU and name OE1+OE2) or (hetatm and elem O))"
         base_a = f"({rec_sel}) and ((resn LYS and name NZ) or (resn ARG and name NE+NH1+NH2))"
         created = False
-        if cmd.count_atoms(acid_a) > 0 and cmd.count_atoms(base_b) > 0:
-            if cmd.count_atoms(f"({acid_a}) within 4.0 of ({base_b})") > 0:
-                cmd.distance("int_salt_ab", acid_a, base_b, cutoff=4.0, mode=0)
-                cmd.set("dash_color", c_sb, "int_salt_ab")
-                cmd.set("dash_gap", 0.18, "int_salt_ab")
-                cmd.hide("labels", "int_salt_ab")
-                stats["created_objects"].append("int_salt_ab")
+        for tag, s1, s2 in [("ab", acid_a, base_b), ("ba", acid_b, base_a)]:
+            if cmd.count_atoms(s1) > 0 and cmd.count_atoms(s2) > 0 and cmd.count_atoms(f"({s1}) within 4.0 of ({s2})") > 0:
+                dn = f"int_salt_{tag}"
+                cmd.distance(dn, s1, s2, cutoff=4.0, mode=0)
+                cmd.set("dash_color", c_sb, dn)
+                cmd.set("dash_gap", 0.18, dn)
+                cmd.hide("labels", dn)
+                stats["created_objects"].append(dn)
                 created = True
                 if pml_log is not None:
-                    pml_log.extend([
-                        f"distance int_salt_ab, ({acid_a}), ({base_b}), 4.0, mode=0",
-                        f"set dash_color, {c_sb}, int_salt_ab",
-                        "hide labels, int_salt_ab",
-                    ])
-        if cmd.count_atoms(acid_b) > 0 and cmd.count_atoms(base_a) > 0:
-            if cmd.count_atoms(f"({acid_b}) within 4.0 of ({base_a})") > 0:
-                cmd.distance("int_salt_ba", acid_b, base_a, cutoff=4.0, mode=0)
-                cmd.set("dash_color", c_sb, "int_salt_ba")
-                cmd.set("dash_gap", 0.18, "int_salt_ba")
-                cmd.hide("labels", "int_salt_ba")
-                stats["created_objects"].append("int_salt_ba")
-                created = True
-                if pml_log is not None:
-                    pml_log.extend([
-                        f"distance int_salt_ba, ({acid_b}), ({base_a}), 4.0, mode=0",
-                        f"set dash_color, {c_sb}, int_salt_ba",
-                        "hide labels, int_salt_ba",
-                    ])
+                    pml_log.extend([f"distance {dn}, ({s1}), ({s2}), 4.0, mode=0", f"set dash_color, {c_sb}, {dn}", f"hide labels, {dn}"])
         if created:
             stats["saltbridges"] = 1
 
-    # 3. π-π 堆积（芳香环中心）
+    # 3. π-π 堆积
     if "pi_stack" in ov_set:
         c_pi = _hex_to_color(cmd, "role_pi_stack", roles.get("pi_stack", "#7A4988"), pml_log)
         rings_rec = _protein_aromatic_rings(cmd, rec_sel)
-        rings_par = (
-            _ligand_aromatic_clusters(cmd, par_sel)
-            if complex_type == "ligand"
-            else _protein_aromatic_rings(cmd, par_sel)
-        )
-        pairs = []
-        for ra in rings_rec:
-            for rb in rings_par:
-                d = _dist(ra["center"], rb["center"])
-                if 2.8 <= d <= 5.6:
-                    pairs.append((ra, rb, d))
-        for idx, (ra, rb, d) in enumerate(pairs[:4], start=1):
-            p1 = f"pi_c1_{idx}"
-            p2 = f"pi_c2_{idx}"
-            dname = f"int_pi_{idx}"
-            cmd.pseudoatom(p1, pos=list(ra["center"]))
-            cmd.pseudoatom(p2, pos=list(rb["center"]))
-            cmd.show("spheres", f"{p1} or {p2}")
-            cmd.set("sphere_scale", 0.22, f"{p1} or {p2}")
-            cmd.color(c_pi, f"{p1} or {p2}")
-            cmd.distance(dname, p1, p2)
-            cmd.set("dash_color", c_pi, dname)
-            cmd.set("dash_gap", 0.35, dname)
-            cmd.hide("labels", dname)
-            stats["created_objects"].extend([p1, p2, dname])
-            if pml_log is not None:
-                pml_log.extend([
-                    f"pseudoatom {p1}, pos={[round(x, 3) for x in ra['center']]}",
-                    f"pseudoatom {p2}, pos={[round(x, 3) for x in rb['center']]}",
-                    f"show spheres, {p1} or {p2}",
-                    f"set sphere_scale, 0.22, {p1} or {p2}",
-                    f"color {c_pi}, {p1} or {p2}",
-                    f"distance {dname}, {p1}, {p2}",
-                    f"set dash_color, {c_pi}, {dname}",
-                    f"hide labels, {dname}",
-                ])
+        rings_par = _ligand_aromatic_clusters(cmd, par_sel) if complex_type == "ligand" else _protein_aromatic_rings(cmd, par_sel)
+        pairs = [(ra, rb, _dist(ra["center"], rb["center"])) for ra in rings_rec for rb in rings_par if 2.8 <= _dist(ra["center"], rb["center"]) <= 5.6]
+        for idx, (ra, rb, _) in enumerate(pairs[:4], start=1):
+            _draw_pseudo_pair(idx, "pi", ra["center"], rb["center"], c_pi, sphere_r=0.22, gap=0.35)
         stats["pi_stacks"] = len(pairs[:4])
 
-    # 4. 疏水接触（可选）
+    # 4. 疏水接触
     if "hydrophobic" in ov_set:
         c_hp = _hex_to_color(cmd, "role_hydrophobic", roles.get("hydrophobic", "#D9A05B"), pml_log)
         ca = f"({rec_sel}) and elem C and not (neighbor (elem N or elem O))"
@@ -356,21 +676,34 @@ def apply_overlays(
             stats["created_objects"].append("int_hydrophobic")
             stats["hydrophobic"] = 1
             if pml_log is not None:
-                pml_log.extend([
-                    f"distance int_hydrophobic, ({ca}), ({cb}), 3.9, mode=0",
-                    f"set dash_color, {c_hp}, int_hydrophobic",
-                    "hide labels, int_hydrophobic",
-                ])
+                pml_log.extend([f"distance int_hydrophobic, ({ca}), ({cb}), 3.9, mode=0", f"set dash_color, {c_hp}, int_hydrophobic", "hide labels, int_hydrophobic"])
 
-    # 5. 热点残基（Hotspots）
+    # 5–8. 扩展几何规则作用（halogen / cation_pi / metal / water_bridge）
+    if ov_set & {"halogen", "cation_pi", "metal", "water_bridge"}:
+        ana = analyze_complex_interactions(cmd, rec_sel, par_sel, is_ligand=(complex_type == "ligand"), include_near_miss=False)
+        color_cfg = {
+            "halogen": ("role_halogen", roles.get("halogen", "#0891B2"), 0.16, 0.24),
+            "cation_pi": ("role_cation_pi", roles.get("cation_pi", "#DB2777"), 0.22, 0.34),
+            "metal": ("role_metal", roles.get("metal", "#B45309"), 0.26, 0.16),
+            "water_bridge": ("role_water_bridge", roles.get("water_bridge", "#0284C7"), 0.20, 0.26),
+        }
+        for kind in ("halogen", "cation_pi", "metal", "water_bridge"):
+            if kind not in ov_set:
+                continue
+            matched = [e for e in ana["edges"] if e["kind"] == kind]
+            if not matched:
+                continue
+            cname, hx, sr, gp = color_cfg[kind]
+            cc = _hex_to_color(cmd, cname, hx, pml_log)
+            for idx, e in enumerate(matched[:5], start=1):
+                _draw_pseudo_pair(idx, kind, e["ratom_coord"], e["patom_coord"], cc, sphere_r=sr, gap=gp)
+            stats[kind] = len(matched[:5])
+
+    # 9. 热点残基（Hotspots）
     if "hotspots" in ov_set:
         c_hs = _hex_to_color(cmd, "role_hotspot", roles.get("hotspot", "#E76F51"), pml_log)
         hs_rec = find_hotspot_residues(cmd, rec_sel, par_sel, cutoff=4.5, top_k=4)
-        hs_par = (
-            []
-            if complex_type == "ligand"
-            else find_hotspot_residues(cmd, par_sel, rec_sel, cutoff=4.5, top_k=4)
-        )
+        hs_par = [] if complex_type == "ligand" else find_hotspot_residues(cmd, par_sel, rec_sel, cutoff=4.5, top_k=4)
         stats["hotspots_rec"] = [f"{ch}:{rn}{ri}({cnt})" for ch, rn, ri, cnt in hs_rec]
         stats["hotspots_par"] = [f"{ch}:{rn}{ri}({cnt})" for ch, rn, ri, cnt in hs_par]
         sel_hs_rec = _res_list_to_sel(rec_sel, hs_rec)
@@ -381,11 +714,7 @@ def apply_overlays(
             color_heteroatoms(cmd, "hotspots_receptor", pml_log)
             stats["created_objects"].append("hotspots_receptor")
             if pml_log is not None:
-                pml_log.extend([
-                    f"select hotspots_receptor, {sel_hs_rec}",
-                    "show sticks, hotspots_receptor and (not name N+O or resn PRO)",
-                    f"color {c_hs}, hotspots_receptor and elem C",
-                ])
+                pml_log.extend([f"select hotspots_receptor, {sel_hs_rec}", "show sticks, hotspots_receptor and (not name N+O or resn PRO)", f"color {c_hs}, hotspots_receptor and elem C"])
         if hs_par:
             sel_hs_par = _res_list_to_sel(par_sel, hs_par)
             if sel_hs_par != "none" and cmd.count_atoms(sel_hs_par) > 0:
@@ -394,25 +723,18 @@ def apply_overlays(
                 color_heteroatoms(cmd, "hotspots_partner", pml_log)
                 stats["created_objects"].append("hotspots_partner")
                 if pml_log is not None:
-                    pml_log.extend([
-                        f"select hotspots_partner, {sel_hs_par}",
-                        "show sticks, hotspots_partner and (not name N+O or resn PRO)",
-                    ])
+                    pml_log.extend([f"select hotspots_partner, {sel_hs_par}", "show sticks, hotspots_partner and (not name N+O or resn PRO)"])
 
-    # 统一先彻底隐藏全部虚线距离数值，避免重叠杂乱
     cmd.hide("labels", "all")
     if pml_log is not None:
         pml_log.append("hide labels, all")
 
-    # 6. 精简残基标签（记录 3D CA 锚点供 2D 外环引线/胶囊引擎使用；仅当 enable_native_labels=True 时写 PyMOL 原生标签供 .pse 手工微调）
+    # 10. 精简残基标签
     if "labels" in ov_set:
         picked = select_label_candidates(cmd, rec_sel, par_sel, max_labels=5, cutoff=4.5, label_format=label_format)
         stats["label_candidates"] = picked
         if enable_native_labels and picked:
-            sel_parts = [
-                (f"(chain {p['chain']} and resi {p['resi']})" if p["chain"] and p["chain"] != "_" else f"(resi {p['resi']})")
-                for p in picked
-            ]
+            sel_parts = [(f"(chain {p['chain']} and resi {p['resi']})" if p["chain"] and p["chain"] != "_" else f"(resi {p['resi']})") for p in picked]
             sel_lbl = f"({rec_sel}) and ({' or '.join(sel_parts)})"
             if cmd.count_atoms(f"({sel_lbl}) and name CA") > 0:
                 lcol = "white" if bg_is_dark else "black"

@@ -73,7 +73,9 @@ ELEM_HEX_DARK = {6: (0.89, 0.91, 0.94), 7: (0.38, 0.65, 0.98), 8: (0.97, 0.44, 0
 ELEM_HEX_MONO = {k: (0.05, 0.05, 0.05) for k in ELEM_HEX_LIGHT}
 ELEM_HEX_CYANO = {k: (0.94, 0.98, 1.0) for k in ELEM_HEX_LIGHT}
 
-PRIORITY_ORDER = {"saltbridge": 4, "pi_stack": 3, "hbond": 2, "hydrophobic": 1}
+from interactions import analyze_complex_interactions, PRIORITY_ORDER as _INT_PRIORITY
+
+PRIORITY_ORDER = dict(_INT_PRIORITY)
 
 
 def _hex_rgb(hx: str) -> Tuple[int, int, int]:
@@ -172,6 +174,13 @@ def _extract_svg_inner(svg_text: str) -> str:
     return inner
 
 
+def _edge_attrs(edge: Dict) -> str:
+    eid = html.escape(str(edge.get("edge_id", "")))
+    kd = html.escape(str(edge.get("kind", "")))
+    d = float(edge.get("dist", 0.0))
+    return f' data-edge-id="{eid}" data-kind="{kd}" data-dist="{d:.2f}"' if eid else ""
+
+
 class _SvgCanvas:
     def __init__(self, w: int, h: int, bg: str, border: str = ""):
         self.w, self.h = w, h
@@ -184,33 +193,33 @@ class _SvgCanvas:
         if snippet:
             self.parts.append(snippet)
 
-    def rect(self, x, y, w, h, fill="none", stroke="none", sw=1.2, rx=6, opacity=1.0):
+    def rect(self, x, y, w, h, fill="none", stroke="none", sw=1.2, rx=6, opacity=1.0, attrs=""):
         op = f' opacity="{opacity:.2f}"' if opacity < 0.999 else ""
-        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}"{op}/>')
+        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}"{op}{attrs}/>')
 
-    def circle(self, cx, cy, r, fill="none", stroke="none", sw=1.5, opacity=1.0):
+    def circle(self, cx, cy, r, fill="none", stroke="none", sw=1.5, opacity=1.0, attrs=""):
         op = f' opacity="{opacity:.2f}"' if opacity < 0.999 else ""
-        self.parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}"{op}/>')
+        self.parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}"{op}{attrs}/>')
 
-    def polygon(self, pts, fill="none", stroke="none", sw=1.5, opacity=1.0):
+    def polygon(self, pts, fill="none", stroke="none", sw=1.5, opacity=1.0, attrs=""):
         ps = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
         op = f' opacity="{opacity:.2f}"' if opacity < 0.999 else ""
-        self.parts.append(f'<polygon points="{ps}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linejoin="round"{op}/>')
+        self.parts.append(f'<polygon points="{ps}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linejoin="round"{op}{attrs}/>')
 
-    def line(self, x1, y1, x2, y2, stroke="#111", sw=1.8, dash="", opacity=1.0):
+    def line(self, x1, y1, x2, y2, stroke="#111", sw=1.8, dash="", opacity=1.0, attrs=""):
         da = f' stroke-dasharray="{dash}"' if dash else ""
         op = f' opacity="{opacity:.2f}"' if opacity < 0.999 else ""
-        self.parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linecap="round"{da}{op}/>')
+        self.parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linecap="round"{da}{op}{attrs}/>')
 
-    def path(self, d: str, fill="none", stroke="none", sw=2.0, dash="", opacity=1.0, linecap="round"):
+    def path(self, d: str, fill="none", stroke="none", sw=2.0, dash="", opacity=1.0, linecap="round", attrs=""):
         da = f' stroke-dasharray="{dash}"' if dash else ""
         op = f' opacity="{opacity:.2f}"' if opacity < 0.999 else ""
-        self.parts.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linecap="{linecap}" stroke-linejoin="round"{da}{op}/>')
+        self.parts.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linecap="{linecap}" stroke-linejoin="round"{da}{op}{attrs}/>')
 
-    def text(self, x, y, txt, fill="#111", size=13, weight="normal", anchor="middle", rotate=None):
+    def text(self, x, y, txt, fill="#111", size=13, weight="normal", anchor="middle", rotate=None, attrs=""):
         esc = html.escape(str(txt))
         tr = f' transform="rotate({rotate:.1f} {x:.1f} {y:.1f})"' if rotate is not None else ""
-        self.parts.append(f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="{size:.1f}" font-weight="{weight}" text-anchor="{anchor}" dominant-baseline="central"{tr}>{esc}</text>')
+        self.parts.append(f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" font-family="Arial, Segoe UI, Microsoft YaHei, sans-serif" font-size="{size:.1f}" font-weight="{weight}" text-anchor="{anchor}" dominant-baseline="central"{tr}{attrs}>{esc}</text>')
 
     def finish(self) -> str:
         return "\n".join(self.parts + ["</svg>"])
@@ -297,119 +306,8 @@ def _teardrop_polygon(cx, cy, target_x, target_y, rx=34.0, ry=23.0) -> List[Tupl
 
 
 def _extract_interactions_data(cmd, rec_sel: str, par_sel: str, is_ligand: bool) -> Dict:
-    """精确提取跨界面残基对的氢键、盐桥、π-π 堆积与疏水接触（含双方原子坐标与环心）。"""
-    m_rec = cmd.get_model(rec_sel)
-    m_par = cmd.get_model(par_sel)
-    rec_atoms = [a for a in m_rec.atom if (getattr(a, "symbol", "") or "").upper() != "H"]
-    par_atoms = [a for a in m_par.atom if (getattr(a, "symbol", "") or "").upper() != "H"]
-
-    par_coords = np.array([a.coord for a in par_atoms], dtype=np.float32) if par_atoms else np.zeros((0, 3), dtype=np.float32)
-    rec_coords = np.array([a.coord for a in rec_atoms], dtype=np.float32) if rec_atoms else np.zeros((0, 3), dtype=np.float32)
-    if len(par_coords) == 0 or len(rec_coords) == 0:
-        return {"edges": [], "rec_nodes": {}, "par_nodes": {}, "lig_atoms": []}
-
-    rec_keep = [a for i, a in enumerate(rec_atoms) if np.min(np.sum((par_coords - rec_coords[i]) ** 2, axis=1)) <= 32.0]
-    par_keep = [a for j, a in enumerate(par_atoms) if np.min(np.sum((rec_coords - par_coords[j]) ** 2, axis=1)) <= 32.0]
-
-    edges_map: Dict[Tuple[str, str, str], Dict] = {}
-    rec_nodes: Dict[str, Dict] = {}
-    par_nodes: Dict[str, Dict] = {}
-
-    def add_edge(rk, rmeta, pk, pmeta, kind, d, patom_coord, ratom_name="", patom_name=""):
-        rec_nodes.setdefault(rk, rmeta)
-        par_nodes.setdefault(pk, pmeta)
-        k = (rk, pk, kind)
-        if k not in edges_map or d < edges_map[k]["dist"]:
-            edges_map[k] = {
-                "rec": rk,
-                "par": pk,
-                "kind": kind,
-                "dist": round(float(d), 1),
-                "patom_coord": tuple(patom_coord),
-                "ratom_name": ratom_name,
-                "patom_name": patom_name,
-            }
-
-    acid_names = {"OD1", "OD2", "OE1", "OE2"}
-    base_names = {"NZ", "NE", "NH1", "NH2"}
-
-    for ra in rec_keep:
-        rsym = (getattr(ra, "symbol", "") or "").upper()
-        rkey = f"{ra.chain or '_'}:{ra.resn}:{ra.resi}"
-        rmeta = {"chain": ra.chain or "_", "resn": ra.resn, "resi": str(ra.resi), "coord": tuple(ra.coord)}
-        for pa in par_keep:
-            d = _dist(ra.coord, pa.coord)
-            if d > 4.2:
-                continue
-            psym = (getattr(pa, "symbol", "") or "").upper()
-            pkey = "LIG" if is_ligand else f"{pa.chain or '_'}:{pa.resn}:{pa.resi}"
-            pmeta = {"chain": pa.chain or "_", "resn": pa.resn, "resi": str(pa.resi), "coord": tuple(pa.coord)}
-            r_acid = ra.resn.upper() in ACIDIC_AA and ra.name in acid_names
-            r_base = ra.resn.upper() in BASIC_AA and ra.name in base_names
-            p_acid = (pa.resn.upper() in ACIDIC_AA and pa.name in acid_names) or (is_ligand and psym == "O")
-            p_base = (pa.resn.upper() in BASIC_AA and pa.name in base_names) or (is_ligand and psym == "N")
-            if d <= 4.0 and ((r_acid and p_base) or (r_base and p_acid)):
-                add_edge(rkey, rmeta, pkey, pmeta, "saltbridge", d, pa.coord, ra.name, pa.name)
-                continue
-            if d <= 3.5 and rsym in ("N", "O") and psym in ("N", "O"):
-                add_edge(rkey, rmeta, pkey, pmeta, "hbond", d, pa.coord, ra.name, pa.name)
-                continue
-            if d <= 3.9 and rsym == "C" and psym == "C":
-                add_edge(rkey, rmeta, pkey, pmeta, "hydrophobic", d, pa.coord, ra.name, pa.name)
-
-    def ring_centers(atoms, is_lig_flag=False):
-        if not is_lig_flag:
-            grp = {}
-            for a in atoms:
-                rn = a.resn.upper()
-                if rn in AROMATIC_RING_ATOMS and a.name in AROMATIC_RING_ATOMS[rn]:
-                    grp.setdefault(f"{a.chain or '_'}:{a.resn}:{a.resi}", []).append(a)
-            out = []
-            for k, al in grp.items():
-                if len(al) >= 5:
-                    c = tuple(np.mean([x.coord for x in al], axis=0))
-                    out.append((k, {"chain": al[0].chain or "_", "resn": al[0].resn, "resi": str(al[0].resi), "coord": c}, c))
-            return out
-        # 小分子直接通过 RDKit 环检测在调用端映射，这里也返回近似 3D 环心用于发现 π-π 对
-        cn_atoms = [a for a in atoms if (getattr(a, "symbol", "") or "").upper() in ("C", "N")]
-        coords = [tuple(a.coord) for a in cn_atoms]
-        n = len(coords)
-        adj = [set() for _ in range(n)]
-        for i in range(n):
-            for j in range(i + 1, n):
-                if 1.22 <= _dist(coords[i], coords[j]) <= 1.54:
-                    adj[i].add(j)
-                    adj[j].add(i)
-        found, rings = set(), []
-        for s in range(n):
-            stack = [(s, [s])]
-            while stack:
-                cur, path = stack.pop()
-                if len(path) >= 5 and s in adj[cur]:
-                    key = tuple(sorted(path))
-                    if key not in found:
-                        found.add(key)
-                        rc = np.array([coords[k] for k in path])
-                        ctr = tuple(np.mean(rc, axis=0))
-                        if max(_dist(p, ctr) for p in rc) <= 1.62:
-                            rings.append(("LIG", {"chain": "_", "resn": cn_atoms[0].resn, "resi": "1", "coord": ctr}, ctr))
-                    if len(path) == 6:
-                        continue
-                if len(path) < 6:
-                    for nxt in adj[cur]:
-                        if nxt > s and nxt not in path:
-                            stack.append((nxt, path + [nxt]))
-        return rings
-
-    rr = ring_centers(rec_keep, False)
-    pr = ring_centers(par_keep, is_ligand)
-    for rk, rm, rc in rr:
-        for pk, pm, pc in pr:
-            d = _dist(rc, pc)
-            if 2.8 <= d <= 5.6:
-                add_edge(rk, rm, pk, pm, "pi_stack", d, pc, "RING", "RING")
-
-    return {"edges": list(edges_map.values()), "rec_nodes": rec_nodes, "par_nodes": par_nodes, "lig_atoms": par_atoms if is_ligand else []}
+    """复用 interactions.analyze_complex_interactions()，统一 3D / 2D / TSV / HTML 报告数据源。"""
+    return analyze_complex_interactions(cmd, rec_sel, par_sel, is_ligand=is_ligand, include_near_miss=True)
 
 
 def _load_rdkit_ligand_mol(cmd, par_sel: str):
@@ -497,9 +395,9 @@ def _draw_ligand_pocket_2d(cmd, par_sel: str, data: Dict, style_id: str, st: Dic
             c2 = atom_xy_arr[list(ring)].mean(axis=0)
             ring_centers.append((c3, (float(c2[0]), float(c2[1]))))
 
-    def map_anchor_2d(patom_coord, kind: str) -> Tuple[float, float, int]:
+    def map_anchor_2d(patom_coord, kind: str, is_ring: bool = False) -> Tuple[float, float, int]:
         pc = np.array(patom_coord, dtype=np.float64)
-        if kind == "pi_stack" and ring_centers:
+        if (kind == "pi_stack" or (kind == "cation_pi" and is_ring)) and ring_centers:
             best = min(ring_centers, key=lambda rc: float(np.linalg.norm(rc[0] - pc)))
             return best[1][0], best[1][1], -1
         dists = np.linalg.norm(coords3d - pc, axis=1)
@@ -515,7 +413,7 @@ def _draw_ligand_pocket_2d(cmd, par_sel: str, data: Dict, style_id: str, st: Dic
     for rk, el in by_rec.items():
         el_sorted = sorted(el, key=lambda x: (-PRIORITY_ORDER[x["kind"]], x["dist"]))
         primary = el_sorted[0]
-        ax, ay, aidx = map_anchor_2d(primary["patom_coord"], primary["kind"])
+        ax, ay, aidx = map_anchor_2d(primary["patom_coord"], primary["kind"], is_ring=(primary.get("par_atom") == "RING"))
         ang = math.atan2(ay - lig_cy, ax - lig_cx)
         rmeta = data["rec_nodes"][rk]
         # 记录该残基所有非疏水（或全部）作用
@@ -630,6 +528,7 @@ def _draw_ligand_pocket_2d(cmd, par_sel: str, data: Dict, style_id: str, st: Dic
 
     # 4. 绘制精确原子级作用连线（氢键 / 盐桥 / π–π）
     drawn_lines = 0
+    drawn_extra_kinds = set()
     for it in rec_items:
         # 同一残基只绘制最强 1 条（或若同时有氢键+π-π 最多 2 条不同类型）
         shown_kinds = set()
@@ -640,29 +539,40 @@ def _draw_ligand_pocket_2d(cmd, par_sel: str, data: Dict, style_id: str, st: Dic
             if kind in shown_kinds:
                 continue
             shown_kinds.add(kind)
-            ax, ay, _ = map_anchor_2d(e["patom_coord"], kind)
+            if kind in ("halogen", "cation_pi", "metal", "water_bridge"):
+                drawn_extra_kinds.add(kind)
+            ax, ay, _ = map_anchor_2d(e["patom_coord"], kind, is_ring=(e.get("par_atom") == "RING"))
             ex, ey = it["edge_pt"]
             drawn_lines += 1
+            ea = _edge_attrs(e)
             if kind == "hbond":
                 col = st["hbond_color"]
-                svg.line(ax, ay, ex, ey, stroke=col, sw=2.0, dash="5,4")
+                svg.line(ax, ay, ex, ey, stroke=col, sw=2.0, dash="5,4", attrs=ea)
                 _draw_dashed_poly(draw, [(ax * ss, ay * ss), (ex * ss, ey * ss)], _hex_rgba(col), width=int(2.0 * ss), dash=6 * ss, gap=4 * ss)
-                # 箭头指向配体/受体端
                 _draw_arrow_head(draw, svg, ex, ey, ax + (ex - ax) * 0.14, ay + (ey - ay) * 0.14, col, ss, size=7.5)
             elif kind == "saltbridge":
                 c1, c2 = st["saltbridge_color"], st["saltbridge_alt"]
                 mx, my = (ax + ex) / 2, (ay + ey) / 2
-                svg.line(ax, ay, mx, my, stroke=c2, sw=2.8)
-                svg.line(mx, my, ex, ey, stroke=c1, sw=2.8)
+                svg.line(ax, ay, mx, my, stroke=c2, sw=2.8, attrs=ea)
+                svg.line(mx, my, ex, ey, stroke=c1, sw=2.8, attrs=ea)
                 draw.line([(ax * ss, ay * ss), (mx * ss, my * ss)], fill=_hex_rgba(c2), width=int(2.8 * ss))
                 draw.line([(mx * ss, my * ss), (ex * ss, ey * ss)], fill=_hex_rgba(c1), width=int(2.8 * ss))
                 col = c1
-            else:  # pi_stack
-                col = st["pi_stack_color"]
-                svg.line(ax, ay, ex, ey, stroke=col, sw=2.0, dash="3,4")
+            elif kind in ("pi_stack", "cation_pi"):
+                col = st.get(f"{kind}_color", st["pi_stack_color"])
+                svg.line(ax, ay, ex, ey, stroke=col, sw=2.0, dash="3,4", attrs=ea)
                 _draw_dashed_poly(draw, [(ax * ss, ay * ss), (ex * ss, ey * ss)], _hex_rgba(col), width=int(2.0 * ss), dash=4 * ss, gap=4 * ss)
-                svg.circle(ax, ay, 4.2, fill=st["bg"], stroke=col, sw=1.8)
+                svg.circle(ax, ay, 4.2, fill=st["bg"], stroke=col, sw=1.8, attrs=ea)
                 draw.ellipse([(ax - 4.2) * ss, (ay - 4.2) * ss, (ax + 4.2) * ss, (ay + 4.2) * ss], fill=_hex_rgba(st["bg"]), outline=_hex_rgba(col), width=int(1.8 * ss))
+            else:  # halogen / metal / water_bridge
+                col = st.get(f"{kind}_color", st["hbond_color"])
+                dash_pat = "2,3" if kind == "water_bridge" else ("6,2" if kind == "metal" else "7,3")
+                svg.line(ax, ay, ex, ey, stroke=col, sw=2.2, dash=dash_pat, attrs=ea)
+                _draw_dashed_poly(draw, [(ax * ss, ay * ss), (ex * ss, ey * ss)], _hex_rgba(col), width=int(2.2 * ss), dash=5 * ss, gap=3 * ss)
+                if kind in ("metal", "water_bridge"):
+                    mx, my = (ax + ex) / 2, (ay + ey) / 2
+                    svg.circle(mx, my, 4.6, fill=col, stroke=st["bg"], sw=1.2, attrs=ea)
+                    draw.ellipse([(mx - 4.6) * ss, (my - 4.6) * ss, (mx + 4.6) * ss, (my + 4.6) * ss], fill=_hex_rgba(col), outline=_hex_rgba(st["bg"]), width=int(1.2 * ss))
             # 距离小标注（干净光晕无笨重框，尽量放中段远离红睫毛弧）
             lx, ly = ax + (ex - ax) * 0.58, ay + (ey - ay) * 0.58
             _draw_halo_text(draw, svg, lx, ly, f"{e['dist']:.1f} Å", col, st["bg"], ss, size=10.5, bold=True)
@@ -703,7 +613,7 @@ def _draw_ligand_pocket_2d(cmd, par_sel: str, data: Dict, style_id: str, st: Dic
 
     # 6. 顶部标题与底部双排图例
     _draw_title(draw, svg, title, f"RDKit {'Maestro Pocket' if mode == 'maestro' else 'LigPlot+'} 2D Interaction Map · {len(rec_items)} pocket residues", st, W, ss)
-    _draw_pocket_legend(draw, svg, st, W, H, ss, mode)
+    _draw_pocket_legend(draw, svg, st, W, H, ss, mode, extra_kinds=drawn_extra_kinds)
 
     final_img = img.resize((W, H), Image.Resampling.LANCZOS).convert("RGB")
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -723,12 +633,16 @@ def _draw_title(draw: ImageDraw.ImageDraw, svg: _SvgCanvas, title: str, subtitle
     draw.text((W * ss / 2 - (bs[2] - bs[0]) / 2 - bs[0], 47 * ss - (bs[3] - bs[1]) / 2 - bs[1]), subtitle, fill=_hex_rgba(st["subtitle_color"]), font=fs)
 
 
-def _draw_pocket_legend(draw: ImageDraw.ImageDraw, svg: _SvgCanvas, st: Dict, W: int, H: int, ss: int, mode: str):
-    f = _load_font(10.8 * ss, bold=False)
-    # 第一排：相互作用线
+def _draw_pocket_legend(draw: ImageDraw.ImageDraw, svg: _SvgCanvas, st: Dict, W: int, H: int, ss: int, mode: str, extra_kinds=None):
+    f = _load_font(10.6 * ss, bold=False)
+    # 第一排：相互作用线（动态追加实际出现的扩展作用类型）
     y1 = H - 48
-    items1 = [("H-bond", st["hbond_color"], "hbond"), ("Salt bridge", st["saltbridge_color"], "salt"), ("π–π stacking", st["pi_stack_color"], "pi"), ("Hydrophobic contact", st["eyelash_color"] if mode == "ligplot" else st["pocket_hydrophobic_edge"], "hydro")]
-    tw1 = min(W - 80, 740)
+    items1 = [("H-bond", st["hbond_color"], "hbond"), ("Salt bridge", st["saltbridge_color"], "salt"), ("π–π stacking", st["pi_stack_color"], "pi"), ("Hydrophobic", st["eyelash_color"] if mode == "ligplot" else st["pocket_hydrophobic_edge"], "hydro")]
+    extra_map = {"cation_pi": "Cation–π", "halogen": "Halogen", "metal": "Metal", "water_bridge": "Water bridge"}
+    for ek in sorted(extra_kinds or ()):
+        if ek in extra_map:
+            items1.append((extra_map[ek], st.get(f"{ek}_color", st["pi_stack_color"]), ek))
+    tw1 = min(W - 60, max(720, len(items1) * 145))
     sx1 = (W - tw1) / 2
     for i, (lbl, col, k) in enumerate(items1):
         px = sx1 + i * (tw1 / len(items1))
@@ -743,9 +657,12 @@ def _draw_pocket_legend(draw: ImageDraw.ImageDraw, svg: _SvgCanvas, st: Dict, W:
         elif k == "pi":
             svg.line(px, y1, px + 28, y1, stroke=col, sw=2.0, dash="3,3")
             _draw_dashed_poly(draw, [(px * ss, y1 * ss), ((px + 28) * ss, y1 * ss)], _hex_rgba(col), width=int(2.0 * ss), dash=3 * ss, gap=3 * ss)
-        else:
+        elif k == "hydro":
             svg.circle(px + 14, y1, 6.5, fill=col, opacity=0.45 if mode == "maestro" else 0.9)
             draw.ellipse([(px + 7.5) * ss, (y1 - 6.5) * ss, (px + 20.5) * ss, (y1 + 6.5) * ss], fill=_hex_rgba(col, 115 if mode == "maestro" else 230))
+        else:
+            svg.line(px, y1, px + 28, y1, stroke=col, sw=2.2, dash="4,3")
+            _draw_dashed_poly(draw, [(px * ss, y1 * ss), ((px + 28) * ss, y1 * ss)], _hex_rgba(col), width=int(2.2 * ss), dash=5 * ss, gap=3 * ss)
         svg.text(px + 34, y1, lbl, fill=st["subtitle_color"], size=10.5, anchor="start")
         bb = draw.textbbox((0, 0), lbl, font=f)
         draw.text(((px + 34) * ss, y1 * ss - (bb[3] - bb[1]) / 2 - bb[1]), lbl, fill=_hex_rgba(st["subtitle_color"]), font=f)
@@ -849,7 +766,8 @@ def _draw_contact_map_2d(data: Dict, style_id: str, st: Dict, title: str, label_
             edges.sort(key=lambda e: (-PRIORITY_ORDER[e["kind"]], e["dist"]))
             prim = edges[0]
             col = _kind_color(prim["kind"], st)
-            svg.rect(x, y, w_c, w_c, fill=col, stroke="none", rx=5, opacity=0.92)
+            ea = _edge_attrs(prim)
+            svg.rect(x, y, w_c, w_c, fill=col, stroke="none", rx=5, opacity=0.92, attrs=ea)
             draw.rounded_rectangle([x * ss, y * ss, (x + w_c) * ss, (y + w_c) * ss], radius=5 * ss, fill=_hex_rgba(col, 235))
             # 若存在第二类交互（例如氢键+疏水），右上角绘制副色三角标识
             kinds_u = []
@@ -995,7 +913,7 @@ def _draw_chord_2d(data: Dict, style_id: str, st: Dict, title: str, label_fmt: s
         col = _kind_color(e["kind"], st)
         op = 0.28 if e["kind"] == "hydrophobic" else (0.72 if e["kind"] == "saltbridge" else 0.56)
         sw = 4.2 if e["kind"] == "saltbridge" else (2.8 if e["kind"] in ("hbond", "pi_stack") else 1.9)
-        svg.path(f"M {p0[0]:.1f} {p0[1]:.1f} Q {cx:.1f} {cy:.1f}, {p1[0]:.1f} {p1[1]:.1f}", stroke=col, sw=sw, opacity=op)
+        svg.path(f"M {p0[0]:.1f} {p0[1]:.1f} Q {cx:.1f} {cy:.1f}, {p1[0]:.1f} {p1[1]:.1f}", stroke=col, sw=sw, opacity=op, attrs=_edge_attrs(e))
         pts_q = [((1 - t / 24) ** 2 * p0[0] + 2 * (1 - t / 24) * (t / 24) * cx + (t / 24) ** 2 * p1[0], (1 - t / 24) ** 2 * p0[1] + 2 * (1 - t / 24) * (t / 24) * cy + (t / 24) ** 2 * p1[1]) for t in range(25)]
         draw.line([(p[0] * ss, p[1] * ss) for p in pts_q], fill=_hex_rgba(col, int(op * 255)), width=int(sw * ss), joint="curve")
 
@@ -1203,20 +1121,21 @@ def _draw_chem_residues_2d(data: Dict, style_id: str, st: Dict, title: str, labe
         ax1, ay1 = _edge_anchor(anc_r[e["rec"]], e.get("ratom_name", ""), e["kind"])
         ax2, ay2 = _edge_anchor(anc_p[e["par"]], e.get("patom_name", ""), e["kind"])
         col = _kind_color(e["kind"], st)
+        ea = _edge_attrs(e)
         if e["kind"] == "hbond":
-            svg.line(ax1, ay1, ax2, ay2, stroke=col, sw=2.1, dash="5,4")
+            svg.line(ax1, ay1, ax2, ay2, stroke=col, sw=2.1, dash="5,4", attrs=ea)
             _draw_dashed_poly(draw, [(ax1 * ss, ay1 * ss), (ax2 * ss, ay2 * ss)], _hex_rgba(col), width=int(2.1 * ss), dash=6 * ss, gap=4 * ss)
         elif e["kind"] == "saltbridge":
             mx, my = (ax1 + ax2) / 2, (ay1 + ay2) / 2
-            svg.line(ax1, ay1, mx, my, stroke=st["saltbridge_color"], sw=2.9)
-            svg.line(mx, my, ax2, ay2, stroke=st["saltbridge_alt"], sw=2.9)
+            svg.line(ax1, ay1, mx, my, stroke=st["saltbridge_color"], sw=2.9, attrs=ea)
+            svg.line(mx, my, ax2, ay2, stroke=st["saltbridge_alt"], sw=2.9, attrs=ea)
             draw.line([(ax1 * ss, ay1 * ss), (mx * ss, my * ss)], fill=_hex_rgba(st["saltbridge_color"]), width=int(2.9 * ss))
             draw.line([(mx * ss, my * ss), (ax2 * ss, ay2 * ss)], fill=_hex_rgba(st["saltbridge_alt"]), width=int(2.9 * ss))
-        else:  # pi_stack
-            svg.line(ax1, ay1, ax2, ay2, stroke=col, sw=2.2, dash="3,4")
+        else:  # pi_stack / cation_pi / halogen / metal / water_bridge
+            svg.line(ax1, ay1, ax2, ay2, stroke=col, sw=2.2, dash="3,4", attrs=ea)
             _draw_dashed_poly(draw, [(ax1 * ss, ay1 * ss), (ax2 * ss, ay2 * ss)], _hex_rgba(col), width=int(2.2 * ss), dash=4 * ss, gap=4 * ss)
             for px, py in [(ax1, ay1), (ax2, ay2)]:
-                svg.circle(px, py, 4.5, fill=st["bg"], stroke=col, sw=1.8)
+                svg.circle(px, py, 4.5, fill=st["bg"], stroke=col, sw=1.8, attrs=ea)
                 draw.ellipse([(px - 4.5) * ss, (py - 4.5) * ss, (px + 4.5) * ss, (py + 4.5) * ss], fill=_hex_rgba(st["bg"]), outline=_hex_rgba(col), width=int(1.8 * ss))
         t_pos = 0.42 + (hash((e["rec"], e["par"])) % 3) * 0.09
         lx = ax1 + (ax2 - ax1) * t_pos
@@ -1299,9 +1218,13 @@ def generate_2d_diagram(
     plot_title = title or f"{ctype.upper()} · {st['name_en']}"
 
     if is_ligand and mode_2d in ("maestro", "ligplot"):
-        return _draw_ligand_pocket_2d(cmd, par_sel, data, style_2d_id, st, mode_2d, plot_title, label_format, width, height, out_png, out_svg)
-    if mode_2d == "chord":
-        return _draw_chord_2d(data, style_2d_id, st, plot_title, label_format, rec_label, par_label, width, height, out_png, out_svg)
-    if mode_2d == "chem_res":
-        return _draw_chem_residues_2d(data, style_2d_id, st, plot_title, label_format, rec_label, par_label, width, height, out_png, out_svg)
-    return _draw_contact_map_2d(data, style_2d_id, st, plot_title, label_format, rec_label, par_label, width, height, out_png, out_svg)
+        res = _draw_ligand_pocket_2d(cmd, par_sel, data, style_2d_id, st, mode_2d, plot_title, label_format, width, height, out_png, out_svg)
+    elif mode_2d == "chord":
+        res = _draw_chord_2d(data, style_2d_id, st, plot_title, label_format, rec_label, par_label, width, height, out_png, out_svg)
+    elif mode_2d == "chem_res":
+        res = _draw_chem_residues_2d(data, style_2d_id, st, plot_title, label_format, rec_label, par_label, width, height, out_png, out_svg)
+    else:
+        res = _draw_contact_map_2d(data, style_2d_id, st, plot_title, label_format, rec_label, par_label, width, height, out_png, out_svg)
+    res["method"] = data.get("method", "geometric_rule_based")
+    res["all_contacts"] = data.get("all_contacts", [])
+    return res

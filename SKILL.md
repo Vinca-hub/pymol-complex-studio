@@ -48,6 +48,14 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
    - `--label-format <short|chain|oneletter>` (`Leu54` / `Leu54(A)` / `L54`)
    - `--label-color "#0F172A" --label-bg "#FEF3C7EE" --label-border "#D97706" --label-line-color "#B45309" --label-size 1.0`
    - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d> --mode-2d <auto|maestro|ligplot|chem_res|contact_map|chord>` (RDKit 2D chemistry for ligand Maestro/LigPlot+ & peptide DimPlot; Contact Map heatmap & Circular Chord for antibody/PPI; dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)
+   - `--overlays <hbonds,saltbridge,pi_stack,hydrophobic,halogen,cation_pi,metal,water_bridge,hotspots,labels>` (geometric rule-based, zero external PLIP dependency)
+   - `--export-contacts` & `--report-html` (exports `<stem>.contacts.tsv` + offline interactive HTML report with `2.5–4.5 Å` slider, SVG↔table hover linking, charts & CSV/SVG/PNG export)
+
+   Special Analysis & Batch Modes:
+   - Mutation comparison: `python scripts/analysis_views.py --mode mutation --wt wt.pdb --mut mut.pdb --site A:54 --outdir ./out`
+   - Multi-structure / docking overlay + RMSD: `python scripts/analysis_views.py --mode overlay --inputs a.pdb,b.pdb,c.pdb --outdir ./out`
+   - Multi-frame trajectory contact persistence heatmap: `python scripts/trajectory_contacts.py --inputs traj.pdb --outdir ./out`
+   - Batch comparison grid: `python scripts/batch_render.py --input-dir ./poses --style nature_crisp --cols 3 --outdir ./batch_out`
 
    Optional manual role flags:
    - `--receptor A --partner B` (peptide / PPI)
