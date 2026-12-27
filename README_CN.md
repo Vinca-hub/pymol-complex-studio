@@ -24,9 +24,48 @@
 - **顶刊多风格 2D 相互作用图模块（5 种学术形态 · 8 套皮肤 · SVG 矢量 + PNG 双输出）**：小分子采用 **RDKit** 标准 2D 化学式描绘，内置 **Schrödinger Maestro 分色口袋轮廓色带（`maestro`）** 与经典 **LigPlot+ 红睫毛弧（`ligplot`）**；多肽默认采用 **RDKit 真实氨基酸化学残基展开图（`chem_res`，含主链氢键 `(bb)` 标注）**；抗体/PPI 默认采用 *Nature/Cell* 级 **界面接触矩阵热图（`contact_map`，含 Hotspot 边缘柱条）** 与可选 **环形弦图（`chord`）**；支持 `--mode-2d` 切换与 **`dual_3d_2d` / `triad_3d_2d`** 3D+2D 联拼主图。
 - **多面板主图自动拼接**：内置 `single`、`global_inset`（双联）、`triad_openbook`（三联翻书）、`quad_full`（四联主图）、`dual_3d_2d`、`triad_3d_2d`，自动绘制虚线放大框、面板标号 `a`–`d` 与底部色标图例。
 - **可复现交付 & 交互式报告**：同步生成高清 PNG、多面板主图、矢量 SVG、`.pse` 会话、`.pml` 脚本与 `metadata.json`；支持 `--export-contacts`（机读 `.contacts.tsv`）与 **`--report-html`**（零 CDN 离线单文件交互报告：含 **`2.5–4.5 Å` 阈值滑块**、SVG ↔ 表格双向悬停高亮、统计图及 CSV/SVG/3× PNG 导出）。
-- **扩展相互作用、输入规范与钩子（v2.2–v2.3）**：内置几何规则检测 **卤键 / 阳离子–π / 金属配位 / 水桥**；明确 **作图前输入规范**（`config/render_spec.example.json`），支持 **`--key-residues` / `--exclude-residues` / 各类作用力距离阈值全可配**、**`--interaction-backend auto|builtin|plip|custom_json`**（探测已装 PLIP 或导入外部 TSV/JSON）、**`--custom-pml` / `--custom-py` 渲染前钩子** 及只读依赖检查器 **`scripts/check_deps.py`**（仅在用户确认 `--yes` 后于独立 conda 环境安装）；配套突变对比、多 Pose 叠合、轨迹频率热图、批量对比网格与 `.skill` 自动打包。
+- **扩展相互作用、输入规范与钩子（v2.2–v2.3）**：内置几何规则检测 **卤键 / 阳离子–π / 金属配位 / 水桥**；明确 **作图前输入规范**（`config/render_spec.example.json`），支持 **`--key-residues` / `--exclude-residues` / 各类作用力距离阈值全可配**、**`--interaction-backend auto|builtin|plip|custom_json`**（探测已装 PLIP 或导入外部 TSV/JSON）、**`--custom-pml` / `--custom-py` 渲染前钩子** 及两阶段只读依赖检查器 **`scripts/check_deps.py`**（启动仅跑 `--stage core` 检查必备依赖，未提供关键残基时才按需跑 `--stage plip`；仅在用户确认 `--yes` 后于独立 conda 环境安装）；配套突变对比、多 Pose 叠合、轨迹频率热图、批量对比网格与 `.skill` 自动打包。
 
 ![多面板自动拼图实测效果](docs/hero_multipanel.png)
+
+---
+
+## 完整工作流程
+
+```mermaid
+flowchart TD
+    S0["阶段 0: check_deps.py --stage core"] --> C0{"核心依赖齐备?"}
+    C0 -- 否 --> I0["确认后建独立 pymol_studio 环境"]
+    C0 -- 是 --> S1["阶段 1: 选风格与输入规范 (qa_flow.md)"]
+    I0 --> S1
+
+    S1 --> C1{"已给关键残基或接触表?"}
+    C1 -- 是 --> S2["阶段 2: 结构加载与自动识别"]
+    C1 -- 否 --> P0["按需跑 --stage plip"]
+    P0 -- 已装 --> S2
+    P0 -- 未装 --> P1["二选一: 内置 builtin 或独立装 plip"]
+    P1 --> S2
+
+    S2 --> S3["阶段 3: 统一相互作用计算 (8 类作用力)"]
+    S3 --> S4["阶段 4: RDKit 2D 图与离线 HTML 报告"]
+    S3 --> S5["阶段 5: PyMOL 3D 渲染与钩子脚本"]
+    S4 --> S6["阶段 6: 防遮挡标注与多面板自动拼图"]
+    S5 --> S6
+    S6 --> S7["阶段 7: 输出 PNG/SVG/.pse/.pml/metadata.json"]
+```
+
+| 阶段 | 核心脚本 | 主要职责与可选分支 |
+|---|---|---|
+| **0. 两阶段依赖检查** | `scripts/check_deps.py`、`find_pymol.py` | 必查 `--stage core`（`PyMOL / NumPy / Pillow / RDKit`）；仅在未给 `--key-residues` 或 `--interactions-file` 且需自动分析时按需跑 `--stage plip` |
+| **1. 选风格与确认参数** | `docs/index.html`、`references/qa_flow.md` | 浏览器选风格复制口令，或传 `--config render_spec.json`（模板：`config/render_spec.example.json`；CLI 覆盖 JSON） |
+| **2. 结构解析** | `render_complex.py`、`complex_detect.py` | headless `pymol2` 真实加载 `.pdb/.cif`，自动判别 `peptide / ligand / antibody / ppi`（支持手动指定链与 `--keep-all-chains`） |
+| **3. 相互作用计算** | `interaction_backends.py`、`interactions.py` | 支持 `auto / builtin / plip / custom_json`；一次计算 8 类作用力（氢键、盐桥、疏水、π–π、卤键、阳离子–π、金属、水桥），供 3D/2D/TSV/HTML 共用 |
+| **4. 2D 图与报告** | `diagram_2d.py`、`export_report.py` | RDKit 绘制 `maestro / ligplot / chem_res` 或输出 `contact_map / chord`（`.png + .svg`）；按需导出 `.contacts.tsv` 与离线交互式 `_report.html` |
+| **5. 3D 逐面板渲染** | `style_engine.py`、`electrostatic.py` | 应用风格、配色与自定义角色颜色，计算智能镜头，在 `ray` 前执行可选 `--custom-pml / --custom-py` 钩子，真实 `cmd.ray()` 出图 |
+| **6. 标注与拼图** | `smart_labels.py`、`compose_figure.py` | 精确 3D→2D 投影防遮挡标注（`callout_outer / capsule_inline / plain_text / native`），按顶刊栏宽与 DPI 自动合成 `single / global_inset / triad_openbook / quad_full / dual_3d_2d / triad_3d_2d` |
+| **7. 交付与透明披露** | `render_complex.py` | 输出主图 PNG、分面板 PNG、可拖标签 `.pse`、相对路径 `.pml` 及审计用 `_metadata.json`（披露后端、阈值、静电降级与 pLDDT 标记） |
+
+> **主流程外独立分析脚本**：突变对比 / 多结构叠合（`scripts/analysis_views.py`）· 多帧轨迹接触频率热图（`scripts/trajectory_contacts.py`）· 批量多姿态对比网格（`scripts/batch_render.py`）。
 
 ---
 

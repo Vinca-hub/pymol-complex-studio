@@ -24,9 +24,48 @@
 - **2D Interaction Diagram Module (5 Academic Modes · 8 Matching Themes · Dual SVG + PNG)**: Uses built-in **RDKit** 2D depiction (`MolDraw2DCairo` / `MolDraw2DSVG`) for textbook-grade **Maestro pocket ribbon** & classic **LigPlot+** small-molecule diagrams and **DimPlot-style chemical residue interfaces (`chem_res`)** for peptides; plus zero-dependency **Contact Map heatmaps** (with marginal Hotspot bars) and **Circular Chord diagrams** for antibodies and PPIs — with one-click **`dual_3d_2d`** and **`triad_3d_2d`** composite layouts (`--mode-2d auto|maestro|ligplot|chem_res|contact_map|chord`).
 - **Automated Multi-Panel Composition**: Built-in Pillow layouts for `single`, `global_inset` (2-panel), `triad_openbook` (3-panel), `quad_full` (4-panel), `dual_3d_2d`, and `triad_3d_2d` with dashed zoom boxes, crisp panel tags (`a`–`d`), and color legends.
 - **Full Reproducibility**: Every run outputs **high-DPI PNG + composed figure + editable `.pse` session + reproducible `.pml` script + `metadata.json`** — plus optional **`.contacts.tsv`** and zero-CDN **interactive HTML report (`--report-html`)** with a live `2.5–4.5 Å` distance slider and bidirectional SVG↔table hover highlighting.
-- **Extended Interactions & Analysis Suites (v2.2–v2.3)**: Geometric rule-based detection (no PLIP/MDAnalysis required) for **H-bonds, salt bridges, π–π stacking, hydrophobic contacts, halogen bonds, cation–π, metal coordination, and water bridges** — with full **Input Contract** (`config/render_spec.example.json`), custom **`--key-residues` / `--exclude-residues` / per-interaction distance cutoffs**, pluggable **`--interaction-backend auto|builtin|plip|custom_json`**, custom **`--custom-pml` / `--custom-py` hooks**, and read-only dependency checker **`scripts/check_deps.py`** (optional isolated conda install only with `--yes`). Includes standalone CLIs for **mutation comparison**, **multi-pose overlay & RMSD**, **multi-frame contact persistence heatmaps**, **batch comparison grids**, CI validation, and `.skill` release packaging.
+- **Extended Interactions & Analysis Suites (v2.2–v2.3)**: Geometric rule-based detection (no PLIP/MDAnalysis required) for **H-bonds, salt bridges, π–π stacking, hydrophobic contacts, halogen bonds, cation–π, metal coordination, and water bridges** — with full **Input Contract** (`config/render_spec.example.json`), custom **`--key-residues` / `--exclude-residues` / per-interaction distance cutoffs**, pluggable **`--interaction-backend auto|builtin|plip|custom_json`**, custom **`--custom-pml` / `--custom-py` hooks**, and two-stage read-only dependency checker **`scripts/check_deps.py`** (`--stage core` first; `--stage plip` lazily only when key residues are not provided; optional isolated conda install only with `--yes`). Includes standalone CLIs for **mutation comparison**, **multi-pose overlay & RMSD**, **multi-frame contact persistence heatmaps**, **batch comparison grids**, CI validation, and `.skill` release packaging.
 
 ![Automated Multi-Panel Composition Demos](docs/hero_multipanel.png)
+
+---
+
+## End-to-End Workflow
+
+```mermaid
+flowchart TD
+    S0["Stage 0: check_deps.py --stage core"] --> C0{"Core deps ready?"}
+    C0 -- No --> I0["Confirm & create isolated pymol_studio env"]
+    C0 -- Yes --> S1["Stage 1: Style & Input Contract (qa_flow.md)"]
+    I0 --> S1
+
+    S1 --> C1{"Key residues or contacts provided?"}
+    C1 -- Yes --> S2["Stage 2: Structure Load & Auto-Detect"]
+    C1 -- No --> P0["Lazy check: --stage plip"]
+    P0 -- Found --> S2
+    P0 -- Missing --> P1["Choice: built-in rules or isolated plip env"]
+    P1 --> S2
+
+    S2 --> S3["Stage 3: Unified Interactions (8 Types)"]
+    S3 --> S4["Stage 4: RDKit 2D Diagram & HTML Report"]
+    S3 --> S5["Stage 5: PyMOL 3D Ray-Trace & User Hooks"]
+    S4 --> S6["Stage 6: Zero-Overlap Labels & Composition"]
+    S5 --> S6
+    S6 --> S7["Stage 7: PNG / SVG / .pse / .pml / metadata.json"]
+```
+
+| Stage | Scripts | Responsibility & Options |
+|---|---|---|
+| **0. Two-Stage Dep Check** | `scripts/check_deps.py`, `find_pymol.py` | Always run `--stage core` (`PyMOL / NumPy / Pillow / RDKit`); run `--stage plip` only when `--key-residues` and `--interactions-file` are omitted |
+| **1. Style & Contract** | `docs/index.html`, `references/qa_flow.md` | Pick a style & copy prompt, or supply `--config render_spec.json` (template: `config/render_spec.example.json`; CLI overrides JSON) |
+| **2. Structure Detection** | `render_complex.py`, `complex_detect.py` | Headless `pymol2` loads `.pdb/.cif` and classifies `peptide / ligand / antibody / ppi` (manual roles & `--keep-all-chains` supported) |
+| **3. Interactions** | `interaction_backends.py`, `interactions.py` | `auto / builtin / plip / custom_json` computes 8 interaction types once (H-bond, salt bridge, hydrophobic, π–π, halogen, cation–π, metal, water bridge) for 3D, 2D, TSV & HTML |
+| **4. 2D Map & Report** | `diagram_2d.py`, `export_report.py` | RDKit `maestro / ligplot / chem_res` or `contact_map / chord` (`.png + .svg`), optional `.contacts.tsv` & offline interactive `_report.html` |
+| **5. 3D Panel Rendering** | `style_engine.py`, `electrostatic.py` | Applies style, palette, custom role colors & smart camera; runs optional `--custom-pml / --custom-py` hooks before `cmd.ray()` |
+| **6. Labels & Layout** | `smart_labels.py`, `compose_figure.py` | Exact 3D→2D projection (`callout_outer / capsule_inline / plain_text / native`) and journal-sized `single / global_inset / triad_openbook / quad_full / dual_3d_2d / triad_3d_2d` composition |
+| **7. Outputs & Caveats** | `render_complex.py` | Writes final PNG, panel PNGs, editable `.pse` (with draggable labels), relative-path `.pml`, and `metadata.json` disclosing backend, cutoffs & any fallbacks |
+
+> **Standalone analysis utilities**: Mutation & multi-pose overlay (`scripts/analysis_views.py`) · Multi-frame trajectory contact heatmap (`scripts/trajectory_contacts.py`) · Batch pose comparison grid (`scripts/batch_render.py`).
 
 ---
 
