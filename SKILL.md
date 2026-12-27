@@ -11,15 +11,22 @@ description: Publication-ready PyMOL beautification and multi-panel figure toolk
 - Producing **high-DPI PNG + auto-composed multi-panel main figures + editable `.pse` + reproducible `.pml`**.
 
 ## Cross-Platform PyMOL Discovery
-Do not hardcode a machine-specific path. Locate the best local PyMOL Python interpreter first:
+Do not hardcode a machine-specific path. Check **core dependencies only** first (does **not** check or mention PLIP):
 
 ```bash
+python "<SKILL_DIR>/scripts/check_deps.py" --stage core
 python "<SKILL_DIR>/scripts/find_pymol.py"
 ```
 
-Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Conda environments). The script prefers an environment equipped with `pymol2`, `Pillow`, `NumPy`, and `pdb2pqr`.
+Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Conda environments). The script prefers an environment equipped with `pymol2`, `Pillow`, `NumPy`, `RDKit`, and `pdb2pqr`.
 
 ## Workflow
+
+0. **Two-Stage On-Demand Dependency Check**
+   - **Stage 1 (Always, core only):** Run `python "<SKILL_DIR>/scripts/check_deps.py" --stage core` to check `PyMOL`, `NumPy`, `Pillow`, and `RDKit`. Do **not** probe or propose installing PLIP yet. If `core_ready` is `false`, report the missing packages and estimated time (`1–3 min` via `conda-forge`) and obtain explicit user confirmation before running `--install-pymol --yes` (creates an isolated `pymol_studio` conda env).
+   - **Stage 2 (Lazy, PLIP only when needed):**
+     - If the user **already provides** `--key-residues` or `--interactions-file`, **skip PLIP completely** and proceed directly to rendering.
+     - Only if the user **does not** provide key residues and wants automatic interaction/hotspot detection, run `python "<SKILL_DIR>/scripts/check_deps.py" --stage plip`. If `plip_found` is `true`, use `--interaction-backend plip`; otherwise offer a clear choice: **(a)** zero-install built-in geometry rules (`builtin`, instant), or **(b)** user-approved installation into an isolated `plip` conda env (`--install-plip --yes`, ~2–5 min, never modifies the existing PyMOL env).
 
 1. **Interactive Style Selection (Q&A)**
    - If the user has **not** picked a style yet, direct them to open `<SKILL_DIR>/docs/index.html` in a browser to compare all 30 verified 3D styles and 8 2D interaction styles and copy a customized prompt. Then confirm in one concise turn per [qa_flow.md](references/qa_flow.md): input PDB/mmCIF & chain roles, style ID, palette/overlays, and layout/DPI.
@@ -50,7 +57,7 @@ Set `PYMOL_PYTHON` to override automatic discovery (e.g., Windows/macOS/Linux Co
    - `--diagram-2d --style-2d <nature_crisp_2d|jmc_ligplot_2d|baker_pastel_2d|morandi_2d|okabe_colorblind_2d|dark_cover_2d|blueprint_cyanotype_2d|monochrome_ink_2d> --mode-2d <auto|maestro|ligplot|chem_res|contact_map|chord>` (RDKit 2D chemistry for ligand Maestro/LigPlot+ & peptide DimPlot; Contact Map heatmap & Circular Chord for antibody/PPI; dual SVG + PNG; combine with `--layout dual_3d_2d` or `triad_3d_2d`)
    - `--overlays <hbonds,saltbridge,pi_stack,hydrophobic,halogen,cation_pi,metal,water_bridge,hotspots,labels>` (geometric rule-based by default, or PLIP / custom file via `--interaction-backend`)
    - **Input Contract & Hooks (v2.3)**:
-     - Dependency check (read-only by default; ask user before `--install-pymol/--install-plip --yes`): `python "<SKILL_DIR>/scripts/check_deps.py"`
+     - Two-stage dependency check (read-only by default; ask user before `--install-pymol/--install-plip --yes`): `python "<SKILL_DIR>/scripts/check_deps.py" --stage core` (required core only); run `--stage plip` **only** when the user does not provide `--key-residues` or `--interactions-file`
      - Config file: `--config render_spec.json` (template: [config/render_spec.example.json](config/render_spec.example.json); CLI overrides JSON)
      - Explicit key residues & cutoffs: `--key-residues A:54,B:23 --exclude-residues A:12 --pocket-cutoff 4.5 --max-labels 5 --hbond-cutoff 3.5 --saltbridge-cutoff 4.0 --hydrophobic-cutoff 3.9 --pi-cutoff 5.6 --halogen-cutoff 3.8 --cation-pi-cutoff 6.0 --metal-cutoff 2.8 --water-cutoff 3.5`
      - Pluggable backends: `--interaction-backend <auto|builtin|plip|custom_json> [--interactions-file contacts.json|.tsv]`

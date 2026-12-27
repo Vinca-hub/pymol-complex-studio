@@ -75,40 +75,79 @@ def _find_plip_cli(pymol_py: Optional[str]) -> Optional[str]:
     return None
 
 
-def detect_all() -> Dict:
+def detect_all(stage: str = "all") -> Dict:
     pymol_py = _find_pymol_python()
     conda_exe = _find_conda(pymol_py)
     docker_exe = shutil.which("docker")
-    plip_cli = _find_plip_cli(pymol_py)
-    plip_py = _probe_pkg_in_python(pymol_py, "plip") if pymol_py else False
+    os_name = platform.system()
+
     pkgs = {}
     if pymol_py:
-        for pkg in ("rdkit", "numpy", "PIL", "Bio", "openbabel"):
+        check_list = ("rdkit", "numpy", "PIL", "Bio") if stage == "core" else ("rdkit", "numpy", "PIL", "Bio", "openbabel")
+        for pkg in check_list:
             pkgs[pkg] = _probe_pkg_in_python(pymol_py, pkg)
     else:
-        for pkg in ("rdkit", "numpy", "PIL", "Bio", "openbabel"):
+        check_list = ("rdkit", "numpy", "PIL", "Bio") if stage == "core" else ("rdkit", "numpy", "PIL", "Bio", "openbabel")
+        for pkg in check_list:
             pkgs[pkg] = bool(importlib.util.find_spec(pkg))
 
-    os_name = platform.system()
-    hints = {
-        "pymol_install": (
-            f'"{conda_exe}" create -y -n pymol_studio -c conda-forge pymol-open-source rdkit pillow numpy'
-            if conda_exe
-            else "请先安装 Miniforge / Conda，再运行: conda create -y -n pymol_studio -c conda-forge pymol-open-source rdkit pillow numpy（预计 1–3 分钟）"
-        ),
-        "plip_install": (
-            f'"{conda_exe}" create -y -n plip -c conda-forge plip'
-            if conda_exe
-            else (
-                "docker pull pharmai/plip:latest"
-                if docker_exe
-                else "推荐使用独立 Conda 环境安装 PLIP（避免破坏现有 PyMOL/RDKit 依赖）: conda create -y -n plip -c conda-forge plip（预计 2–5 分钟；Windows 上不建议直接 pip 装 openbabel）"
-            )
-        ),
-    }
+    missing_core = []
+    if not pymol_py:
+        missing_core.append("pymol")
+    for req in ("numpy", "PIL", "rdkit"):
+        if not pkgs.get(req):
+            missing_core.append(req)
+    core_ready = (len(missing_core) == 0)
+
+    pymol_hint = (
+        f'"{conda_exe}" create -y -n pymol_studio -c conda-forge pymol-open-source rdkit pillow numpy'
+        if conda_exe
+        else "请先安装 Miniforge / Conda，再运行: conda create -y -n pymol_studio -c conda-forge pymol-open-source rdkit pillow numpy（预计 1–3 分钟）"
+    )
+    if stage == "core":
+        return {
+            "stage": "core",
+            "os": os_name,
+            "core_ready": core_ready,
+            "missing_core": missing_core,
+            "pymol_found": bool(pymol_py),
+            "pymol_python": pymol_py,
+            "packages": pkgs,
+            "conda": conda_exe,
+            "install_hints": {"pymol_install": pymol_hint},
+            "eta": {"pymol_open_source": "1–3 min (conda-forge)"},
+        }
+
+    plip_cli = _find_plip_cli(pymol_py)
+    plip_py = _probe_pkg_in_python(pymol_py, "plip") if pymol_py else False
+    plip_hint = (
+        f'"{conda_exe}" create -y -n plip -c conda-forge plip'
+        if conda_exe
+        else (
+            "docker pull pharmai/plip:latest"
+            if docker_exe
+            else "推荐使用独立 Conda 环境安装 PLIP（避免破坏现有 PyMOL/RDKit 依赖）: conda create -y -n plip -c conda-forge plip（预计 2–5 分钟；Windows 上不建议直接 pip 装 openbabel）"
+        )
+    )
+    if stage == "plip":
+        return {
+            "stage": "plip",
+            "os": os_name,
+            "plip_found": bool(plip_cli or plip_py),
+            "plip_cli": plip_cli,
+            "plip_in_pymol_python": plip_py,
+            "openbabel_in_pymol": pkgs.get("openbabel", False),
+            "conda": conda_exe,
+            "docker": docker_exe,
+            "install_hints": {"plip_install": plip_hint},
+            "eta": {"plip_isolated_env": "2–5 min (conda-forge, includes openbabel)"},
+        }
 
     return {
+        "stage": "all",
         "os": os_name,
+        "core_ready": core_ready,
+        "missing_core": missing_core,
         "pymol_found": bool(pymol_py),
         "pymol_python": pymol_py,
         "packages": pkgs,
@@ -117,7 +156,7 @@ def detect_all() -> Dict:
         "plip_in_pymol_python": plip_py,
         "conda": conda_exe,
         "docker": docker_exe,
-        "install_hints": hints,
+        "install_hints": {"pymol_install": pymol_hint, "plip_install": plip_hint},
         "eta": {
             "pymol_open_source": "1–3 min (conda-forge)",
             "plip_isolated_env": "2–5 min (conda-forge, includes openbabel)",
@@ -132,13 +171,15 @@ def _install_in_isolated_env(conda_exe: str, env_name: str, packages: List[str])
 
 
 def main():
-    p = argparse.ArgumentParser(description="Check (and optionally install in isolated conda env) PyMOL & PLIP")
+    p = argparse.ArgumentParser(description="Check (and optionally install in isolated conda env) core deps & optional PLIP")
+    p.add_argument("--stage", default="core", choices=["core", "plip", "all"], help="core=仅查必备(PyMOL/NumPy/Pillow/RDKit)，plip=按需查可选PLIP，all=全量")
     p.add_argument("--install-pymol", action="store_true", help="在独立 conda 环境 pymol_studio 中安装 pymol-open-source + rdkit + pillow + numpy")
     p.add_argument("--install-plip", action="store_true", help="在独立 conda 环境 plip 中安装 plip（不触碰现有 PyMOL 环境）")
     p.add_argument("--yes", action="store_true", help="确认执行安装（安全闸门）")
     a = p.parse_args()
 
-    info = detect_all()
+    stage_eff = "all" if (a.install_pymol or a.install_plip) else a.stage
+    info = detect_all(stage=stage_eff)
     if not (a.install_pymol or a.install_plip):
         print(json.dumps(info, ensure_ascii=False, indent=2))
         return

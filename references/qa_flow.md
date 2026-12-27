@@ -4,13 +4,26 @@
 
 ---
 
-## 0. 首次依赖探测与安全安装确认
-运行前先执行只读检查：
+## 0. 两阶段按需依赖检查（通用化必走闸门）
+
+### 阶段 1｜必备核心检查（每次启动必跑，不提 PLIP）
 ```bash
-python "<SKILL_DIR>/scripts/check_deps.py"
+python "<SKILL_DIR>/scripts/check_deps.py" --stage core
 ```
-- **若缺少 PyMOL**：先告知用户预计耗时（`conda-forge` 开源版约 1–3 分钟），获用户明确同意后再运行 `python scripts/check_deps.py --install-pymol --yes`（装入独立 `pymol_studio` 环境）。
-- **若用户要求 `--interaction-backend plip` 但未装 PLIP**：先告知用户预计耗时（`conda-forge` 约 2–5 分钟，含 `openbabel`），获同意后运行 `python scripts/check_deps.py --install-plip --yes`（独立 `plip` 环境，绝不破坏原有 PyMOL/RDKit 依赖）；否则诚实说明并使用内置 `builtin` 几何规则或导入用户外部 TSV/JSON。
+- 仅检测必备核心：**`PyMOL` + `NumPy` + `Pillow` + `RDKit`**；
+- 若 `core_ready` 为 `false`，先向用户展示缺失项与预计耗时（`conda-forge` 约 1–3 分钟），**经用户明确同意后**再执行：
+  `python "<SKILL_DIR>/scripts/check_deps.py" --install-pymol --yes`（装入独立 `pymol_studio` 环境，不碰用户原有环境）。
+
+### 阶段 2｜确认是否需要 PLIP（仅在用户未提供关键残基时按需触发）
+- **若用户已提供 `--key-residues` 或外部接触表 `--interactions-file`** → **直接跳过 PLIP 检查与安装**，立即开始渲染。
+- **若用户未提供关键残基**且需要自动识别非共价作用力/热点时，才运行：
+  ```bash
+  python "<SKILL_DIR>/scripts/check_deps.py" --stage plip
+  ```
+  - 已装 PLIP → 可直接用 `--interaction-backend plip`；
+  - 未装 PLIP → 明确给用户二选一：
+    1. **直接用零安装内置几何规则（`builtin`，秒出图）**；
+    2. **经用户同意后装入独立 `plip` conda 环境（约 2–5 分钟，含 `openbabel`）**：`python "<SKILL_DIR>/scripts/check_deps.py" --install-plip --yes`。
 
 ---
 
